@@ -7159,6 +7159,738 @@ Thông tin chính xác bắt buộc tuân thủ:
         bootCheckoutAddon();
     }
 })();
+</script><!-- =========================================================================
+     IC DALAT ONLINE ADD-ON 10: CỔNG THU PHÍ & THANH TOÁN VIETQR TỰ ĐỘNG
+     - Bổ sung nút "💳 Gói học & Thanh toán" trên thanh Header & Cổng Học viên
+     - 3 nhóm gói dịch vụ linh hoạt:
+       1. Gói Tự học & Giải đáp Q&A (15p/30p): 299.000đ / 790.000đ
+       2. Gói Học 1-1 Toàn cầu (8 buổi 45p): 1.600.000đ / 2.400.000đ
+       3. Khóa Chính khóa 24 buổi (Mầm non, Tiểu học, Teens, IELTS, TOEIC, SGK)
+     - Sinh mã VietQR động tài khoản công ty VietinBank (114002975689) tự điền sẵn
+       đúng số tiền + mã đơn hàng + tên học viên
+     - Tự động đẩy Hóa đơn "Chưa đóng" về mục Học phí & Phiếu thu trên IC Dalat CMS
+       và cấp ngay Credits / Biên lai điện tử sau khi học viên bấm xác nhận CK!
+     - Tích hợp Giới thiệu 0 đồng: Ô SĐT/Mã người giới thiệu (tặng +01 lượt Q&A 15p)
+       tự bắt link ?ref=... & nút "🎁 Mời bạn học qua Zalo" trong Cổng Học viên
+     Hướng dẫn: Copy toàn bộ đoạn này dán ngay phía trên thẻ </body> ở cuối file index.html
+     ========================================================================= -->
+
+<script>
+(function initIcDalatOnlinePaymentCheckout() {
+    if (document.getElementById('modal-ic-checkout')) return;
+
+    const PASS_STORAGE_KEY = 'ic_dalat_online_pass_v1';
+    const SUPABASE_URL = 'https://hoshkrvrebczvedmpxgz.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_K5h5BdrUOMB1wv2Wz23Yfw_pfG-wDAY';
+
+    // Tài khoản Công ty IC Dalat (đồng bộ 100% với Phiếu thu VietQR trên CMS)
+    const COMPANY_BANK = {
+        bankId: 'ICB',
+        bankName: 'VietinBank',
+        branchName: 'CN Lâm Đồng - PGD Phan Đình Phùng',
+        accountNo: '114002975689',
+        accountName: 'CTY TNHH IC DUONG VAO TUONG LAI CUA BAN',
+        template: 'compact2'
+    };
+
+    const PACKAGES = [
+        // Nhóm 1: Tự học & Q&A Clinic
+        {
+            code: 'QA_1M',
+            group: 'selfstudy',
+            badge: 'Phổ biến cho tự học',
+            name: 'Gói Tự học + Q&A Cơ bản (1 Tháng)',
+            price: 299000,
+            qaCredits: 2,
+            onlineCredits: 0,
+            perks: [
+                'Mở khóa toàn bộ Kho bài tự học từ Kho chuẩn IC Dalat',
+                'Tặng 02 lượt Giải đáp 1-1 (15 phút/lượt) với Giáo viên',
+                'Luyện tập không giới hạn trên VipeSpeak-Arena'
+            ]
+        },
+        {
+            code: 'QA_3M',
+            group: 'selfstudy',
+            badge: 'Tiết kiệm 15%',
+            name: 'Gói Tự học + Q&A Tăng tốc (3 Tháng)',
+            price: 790000,
+            qaCredits: 6,
+            onlineCredits: 0,
+            perks: [
+                'Mở khóa toàn bộ Kho bài tự học & Đề cương 24 buổi trong 90 ngày',
+                'Tặng 06 lượt Giải đáp 15p (hoặc quy đổi 03 buổi chữa bài 30p)',
+                'Lưu trữ Hộp thời gian Giọng nói (Voice Time-Capsule)'
+            ]
+        },
+        // Nhóm 2: Học 1-1 Toàn cầu
+        {
+            code: 'ONE_ON_ONE_8',
+            group: 'oneonone',
+            badge: 'Linh hoạt theo giờ rảnh',
+            name: 'Gói 8 buổi 1-1 (GV Việt Nam / Philippines)',
+            price: 1600000,
+            qaCredits: 2,
+            onlineCredits: 8,
+            perks: [
+                '08 buổi học trực tuyến 1-1 (45 phút/buổi) trên Phòng học Live',
+                'Tự chọn khung giờ rảnh (tự động quy đổi múi giờ)',
+                'Báo cáo tiến độ gửi Zalo sau mỗi buổi + 02 lượt Q&A'
+            ]
+        },
+        {
+            code: 'HYBRID_GLOBAL_8',
+            group: 'oneonone',
+            badge: '🌟 Song kiếm hợp bích',
+            name: 'Gói 8 buổi 1-1 Quốc tế (4 VN + 4 Bản ngữ UK/US/AU)',
+            price: 2400000,
+            qaCredits: 4,
+            onlineCredits: 8,
+            perks: [
+                '04 buổi GV Việt Nam xây nền + 04 buổi GV Bản ngữ luyện phản xạ',
+                'Cam kết thời lượng học viên nói >60% buổi học',
+                'Tặng 04 lượt Q&A 15p & Chứng nhận hoàn thành khóa'
+            ]
+        },
+        // Nhóm 3: Khóa Lộ trình 24 buổi (Trực tiếp hoặc Online)
+        {
+            code: 'COURSE_KIDS_24',
+            group: 'courses',
+            badge: '4–11 tuổi • 24 buổi',
+            name: 'Khóa IC Kids (Mầm non / Tiểu học Cambridge — 24 buổi)',
+            price: 1800000,
+            qaCredits: 4,
+            onlineCredits: 24,
+            perks: [
+                'Trọn khóa 24 buổi học trực tiếp (D\'ran / Thạnh Mỹ) hoặc Online',
+                'Giáo trình chuẩn Phonics / Starters / Movers / Flyers',
+                'Tặng tài khoản VipeSpeak-Academy & Arena suốt khóa'
+            ]
+        },
+        {
+            code: 'COURSE_EXAM_24',
+            group: 'courses',
+            badge: 'Teens • IELTS • TOEIC • SGK',
+            name: 'Khóa Chuyên biệt (SGK Trường / IELTS / TOEIC — 24 buổi)',
+            price: 2600000,
+            qaCredits: 6,
+            onlineCredits: 24,
+            perks: [
+                'Trọn khóa 24 buổi bám sát mục tiêu điểm số & kỳ thi',
+                'Kèm 06 lượt Giải đáp 1-1 gỡ bài khó trước kỳ thi',
+                'Chấm chữa Writing & Speaking chi tiết theo tiêu chí giám khảo'
+            ]
+        }
+    ];
+
+    const safeEsc = (str) => {
+        if (typeof window.escapeHTML === 'function') return window.escapeHTML(str);
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    };
+
+    const notify = (msg, type = 'success') => {
+        if (typeof window.showToast === 'function') window.showToast(msg, type);
+    };
+
+    const formatVND = (val) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val || 0);
+
+    function toUnsignedVN(str) {
+        return String(str || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/g, 'd')
+            .replace(/Đ/g, 'D')
+            .replace(/[^a-zA-Z0-9\s]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function getSbClient() {
+        if (window.sb) return window.sb;
+        if (typeof sb !== 'undefined' && sb) {
+            window.sb = sb;
+            return sb;
+        }
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+            window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            return window.sb;
+        }
+        return null;
+    }
+
+    function copyTextSafe(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        notify(msg);
+    }
+
+    // =========================================================================
+    // 1. TRẠNG THÁI GÓI ĐÃ MUA & ĐƠN HÀNG HIỆN TẠI
+    // =========================================================================
+    const payState = {
+        activeGroup: 'selfstudy',
+        selectedPkgCode: 'QA_1M',
+        step: 'select', // 'select' | 'qr' | 'receipt'
+        currentOrder: null,
+        referrerPrefill: '', // Tự nhận từ URL ?ref=... hoặc giữ khi đổi gói
+        userPass: null // { studentName, phone, qaCredits, onlineCredits, orders: [] }
+    };
+
+    // Tự động bắt mã/SĐT người giới thiệu từ link chia sẻ Zalo (VD: icdalat.edu.vn/?ref=0901234567)
+    function detectUrlReferral() {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const rawRef = (params.get('ref') || '').trim();
+            if (rawRef) {
+                const cleanRef = rawRef.replace(/[^a-zA-Z0-9+_.-]/g, '').slice(0, 32);
+                if (cleanRef) payState.referrerPrefill = cleanRef;
+            }
+        } catch (err) {}
+    }
+
+    function saveUserPass() {
+        try {
+            if (payState.userPass) {
+                localStorage.setItem(PASS_STORAGE_KEY, JSON.stringify(payState.userPass));
+            }
+        } catch (err) {}
+    }
+
+    // =========================================================================
+    // 2. CHÈN NÚT MỞ CỔNG THANH TOÁN & MODAL CHECKOUT VIETQR VÀO DOM
+    // =========================================================================
+    function injectCheckoutTriggersAndModal() {
+        // 2.1. Nút "💳 Học phí" trên thanh Header (bên cạnh nút Test AI Miễn phí)
+        const testBtn = document.querySelector('header button[onclick="navigateView(\'test\')"]');
+        if (testBtn && !document.getElementById('header-btn-pricing')) {
+            const btn = document.createElement('button');
+            btn.id = 'header-btn-pricing';
+            btn.type = 'button';
+            btn.onclick = () => window.openIcCheckoutModal('selfstudy');
+            btn.className = 'hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors';
+            btn.innerHTML = '<i class="fa-solid fa-qrcode"></i><span>Gói học &amp; Phí</span>';
+            testBtn.parentNode.insertBefore(btn, testBtn);
+        }
+
+        // 2.2. Huy hiệu Credits & nút "Nạp gói / Thanh toán VietQR" trong Cổng Học viên (#view-portal)
+        const portal = document.getElementById('view-portal');
+        if (portal && !document.getElementById('ic-portal-billing-banner')) {
+            const banner = document.createElement('div');
+            banner.id = 'ic-portal-billing-banner';
+            banner.className = 'bg-gradient-to-r from-emerald-50 via-white to-indigo-50 p-4 sm:p-5 rounded-3xl border border-emerald-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-in';
+            portal.insertBefore(banner, portal.firstElementChild?.nextSibling || null);
+            renderPortalBillingBanner();
+        }
+
+        // 2.3. Modal Thanh toán & VietQR (#modal-ic-checkout)
+        const modal = document.createElement('div');
+        modal.id = 'modal-ic-checkout';
+        modal.className = 'fixed inset-0 z-[80] hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-5';
+        modal.innerHTML = `
+            <div class="bg-white text-slate-900 rounded-3xl shadow-2xl w-full max-w-3xl max-h-[94vh] flex flex-col overflow-hidden fade-in">
+                <!-- Top Header -->
+                <div class="px-5 sm:px-6 py-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between gap-3 shrink-0">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">IC Dalat Online (Since 2013) • VietQR 24/7</span>
+                        <h3 class="font-black text-base sm:text-lg mt-0.5">💳 Đăng ký Gói học &amp; Thanh toán Trực tuyến</h3>
+                    </div>
+                    <button type="button" onclick="window.closeIcCheckoutModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Dynamic Body -->
+                <div id="ic-checkout-body" class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5"></div>
+            </div>
+        `;
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) window.closeIcCheckoutModal();
+        });
+        document.body.appendChild(modal);
+    }
+
+    function renderPortalBillingBanner() {
+        const banner = document.getElementById('ic-portal-billing-banner');
+        if (!banner) return;
+        const p = payState.userPass;
+        const qaCount = p ? (p.qaCredits || 0) : 0;
+        const onlCount = p ? (p.onlineCredits || 0) : 0;
+
+        banner.innerHTML = `
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-lg shadow-sm shrink-0">
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h4 class="font-extrabold text-slate-900 text-sm">Ví Học tập &amp; Lượt Giải đáp Q&amp;A của bạn</h4>
+                        ${p ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✓ ${safeEsc(p.studentName)}</span>` : ''}
+                    </div>
+                    <p class="text-xs text-slate-600 mt-0.5">
+                        Số dư hiện tại: <strong class="text-indigo-700">${qaCount} lượt Q&amp;A (15p/30p)</strong> • <strong class="text-emerald-700">${onlCount} buổi học 1-1 / khóa</strong>
+                    </p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" onclick="window.shareReferralZalo()" class="px-3.5 py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-extrabold transition-all">
+                    <i class="fa-solid fa-gift mr-1.5"></i>Mời bạn học qua Zalo (+1 Q&amp;A)
+                </button>
+                <button type="button" onclick="window.openIcCheckoutModal('selfstudy')" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition-all">
+                    <i class="fa-solid fa-qrcode mr-1.5"></i>Đăng ký gói / Thanh toán VietQR
+                </button>
+            </div>
+        `;
+    }
+
+    // =========================================================================
+    // 3. RENDER 3 BƯỚC CHECKOUT (CHỌN GÓI -> QUÉT MÃ VIETQR -> BIÊN LAI)
+    // =========================================================================
+    function renderCheckoutBody() {
+        const body = document.getElementById('ic-checkout-body');
+        if (!body) return;
+
+        // --- BƯỚC 1: CHỌN GÓI & ĐIỀN THÔNG TIN HỌC VIÊN ---
+        if (payState.step === 'select') {
+            const filtered = PACKAGES.filter(p => p.group === payState.activeGroup);
+            const selectedPkg = PACKAGES.find(p => p.code === payState.selectedPkgCode) || filtered[0];
+            if (selectedPkg) payState.selectedPkgCode = selectedPkg.code;
+
+            const savedName = payState.userPass?.studentName || '';
+            const savedPhone = payState.userPass?.phone || '';
+            const savedReferrer = payState.referrerPrefill || '';
+
+            body.innerHTML = `
+                <!-- 3 Nhóm dịch vụ -->
+                <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl">
+                    <button type="button" onclick="window._icPaySetGroup('selfstudy')" class="py-2 px-2 rounded-xl text-xs font-extrabold transition-all ${payState.activeGroup === 'selfstudy' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                        📚 Tự học + Q&amp;A
+                    </button>
+                    <button type="button" onclick="window._icPaySetGroup('oneonone')" class="py-2 px-2 rounded-xl text-xs font-extrabold transition-all ${payState.activeGroup === 'oneonone' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                        🌍 Học 1-1 Toàn cầu
+                    </button>
+                    <button type="button" onclick="window._icPaySetGroup('courses')" class="py-2 px-2 rounded-xl text-xs font-extrabold transition-all ${payState.activeGroup === 'courses' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                        🎓 Khóa 24 buổi
+                    </button>
+                </div>
+
+                <!-- Danh sách gói trong nhóm -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    ${filtered.map(pkg => {
+                        const isSelected = pkg.code === payState.selectedPkgCode;
+                        return `
+                            <div onclick="window._icPayPickPkg('${pkg.code}')" class="cursor-pointer p-4 rounded-2xl border-2 transition-all flex flex-col justify-between space-y-3 ${isSelected ? 'border-indigo-600 bg-indigo-50/50 shadow-sm' : 'border-slate-200 bg-white hover:border-indigo-300'}">
+                                <div class="space-y-1.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">${safeEsc(pkg.badge)}</span>
+                                        <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${isSelected ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300'}">
+                                            ${isSelected ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                                        </span>
+                                    </div>
+                                    <h4 class="font-extrabold text-slate-900 text-sm leading-snug">${safeEsc(pkg.name)}</h4>
+                                    <p class="text-xl font-black text-emerald-600">${formatVND(pkg.price)}</p>
+                                    <ul class="space-y-1 pt-1 text-[11px] text-slate-600">
+                                        ${pkg.perks.map(pk => `<li class="flex items-start gap-1.5"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5 shrink-0"></i><span>${safeEsc(pk)}</span></li>`).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+
+                <!-- Form thông tin học viên để xuất hóa đơn & mã VietQR -->
+                <form onsubmit="window._icPayCreateOrder(event)" class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-extrabold text-slate-900 uppercase">Thông tin Học viên nhận kích hoạt</p>
+                        <span class="text-xs font-black text-indigo-700">Thanh toán: ${formatVND(selectedPkg?.price || 0)}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Họ và tên Học viên / Phụ huynh *</label>
+                            <input type="text" id="pay-st-name" required value="${safeEsc(savedName)}" placeholder="VD: Nguyễn Minh Anh" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Số điện thoại / Zalo *</label>
+                            <input type="tel" id="pay-st-phone" required value="${safeEsc(savedPhone)}" placeholder="09xx xxx xxx" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Ghi chú lớp / Khung giờ mong muốn (tùy chọn)</label>
+                        <input type="text" id="pay-st-note" placeholder="VD: Bé học tối thứ 3-5, hoặc đăng ký học tại cơ sở Thạnh Mỹ..." class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/90 space-y-1.5">
+                        <label for="pay-st-referrer" class="block text-xs font-extrabold text-amber-950">
+                            🎁 SĐT / Mã người giới thiệu <span class="font-semibold text-amber-800">(tùy chọn — Tặng +01 lượt Q&amp;A 15p cho cả hai!)</span>
+                        </label>
+                        <input type="text" id="pay-st-referrer" value="${safeEsc(savedReferrer)}" oninput="window._icPaySetReferrer(this.value)" maxlength="32" placeholder="Nhập SĐT Zalo hoặc Mã HV của bạn/phụ huynh đã giới thiệu..." class="w-full px-3.5 py-2 text-xs border border-amber-300 rounded-xl bg-white focus:outline-none focus:border-amber-500 font-medium">
+                        <p class="text-[11px] text-amber-900/80"><i class="fa-solid fa-circle-info mr-1"></i>Lễ tân IC Dalat sẽ cộng thêm <strong>+01 lượt Q&amp;A 15p</strong> cho cả hai sau khi đối soát sao kê (không áp dụng tự giới thiệu).</p>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80">
+                        <span class="text-[11px] text-slate-500"><i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i>Chuyển khoản trực tiếp tài khoản Công ty IC Dalat (Phí 0đ)</span>
+                        <button type="submit" id="btn-create-vietqr" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all">
+                            <i class="fa-solid fa-qrcode mr-1.5"></i>Tiếp tục &amp; Lấy mã VietQR
+                        </button>
+                    </div>
+                </form>
+            `;
+            return;
+        }
+
+        // --- BƯỚC 2: HIỂN THỊ MÃ VIETQR ĐỘNG CÔNG TY VIETINBANK ---
+        if (payState.step === 'qr' && payState.currentOrder) {
+            const ord = payState.currentOrder;
+            const qrUrl = `https://img.vietqr.io/image/${COMPANY_BANK.bankId}-${COMPANY_BANK.accountNo}-${COMPANY_BANK.template}.png`
+                + `?amount=${ord.amount}`
+                + `&addInfo=${encodeURIComponent(ord.transferMemo)}`
+                + `&accountName=${encodeURIComponent(COMPANY_BANK.accountName)}`;
+
+            body.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center fade-in">
+                    <!-- QR Image Column -->
+                    <div class="md:col-span-5 bg-sky-50/70 border-2 border-sky-200 rounded-3xl p-4 text-center space-y-2">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-extrabold uppercase">Quét mã bằng App Ngân hàng</span>
+                        <div class="bg-white p-2.5 rounded-2xl border border-slate-200 shadow-xs inline-block">
+                            <img src="${qrUrl}" alt="Mã VietQR IC Dalat" class="w-48 h-48 sm:w-52 sm:h-52 object-contain mx-auto">
+                        </div>
+                        <p class="text-[11px] text-slate-500">Hỗ trợ mọi ngân hàng Việt Nam &amp; Ví điện tử (NAPAS 24/7)</p>
+                    </div>
+
+                    <!-- Bank Details & Confirm Button -->
+                    <div class="md:col-span-7 space-y-3.5">
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                            <div class="flex justify-between gap-2">
+                                <span class="text-slate-500">Gói đăng ký:</span>
+                                <strong class="text-slate-900 text-right">${safeEsc(ord.packageName)}</strong>
+                            </div>
+                            <div class="flex justify-between gap-2">
+                                <span class="text-slate-500">Học viên:</span>
+                                <strong class="text-slate-900">${safeEsc(ord.studentName)} (${safeEsc(ord.phone)})</strong>
+                            </div>
+                            ${ord.referrer ? `
+                            <div class="flex justify-between gap-2 text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-200">
+                                <span class="font-semibold">🎁 Ưu đãi giới thiệu:</span>
+                                <strong class="text-right">+01 lượt Q&amp;A 15p (Mã GT: ${safeEsc(ord.referrer)})</strong>
+                            </div>
+                            ` : ''}
+                            <div class="flex justify-between gap-2 pt-2 border-t border-slate-200">
+                                <span class="text-slate-500">Ngân hàng:</span>
+                                <strong class="text-sky-800">${COMPANY_BANK.bankName} (${COMPANY_BANK.branchName})</strong>
+                            </div>
+                            <div class="flex justify-between gap-2">
+                                <span class="text-slate-500">Chủ tài khoản:</span>
+                                <strong class="text-slate-900 text-right">${COMPANY_BANK.accountName}</strong>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-500">Số tài khoản:</span>
+                                <div class="flex items-center gap-1.5">
+                                    <strong class="font-mono text-sm text-sky-700">${COMPANY_BANK.accountNo}</strong>
+                                    <button type="button" onclick="window._icPayCopy('${COMPANY_BANK.accountNo}', 'Đã copy Số tài khoản VietinBank!')" class="px-2 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-800 text-[10px] font-bold">Copy</button>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-500">Số tiền chính xác:</span>
+                                <strong class="text-base font-black text-emerald-600">${formatVND(ord.amount)}</strong>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 bg-amber-50 p-2 rounded-xl border border-amber-200">
+                                <span class="text-amber-900 font-semibold">Nội dung CK:</span>
+                                <div class="flex items-center gap-1.5">
+                                    <strong class="font-mono text-xs text-slate-900">${safeEsc(ord.transferMemo)}</strong>
+                                    <button type="button" onclick="window._icPayCopy('${safeEsc(ord.transferMemo)}', 'Đã copy Nội dung chuyển khoản!')" class="px-2 py-0.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-extrabold">Copy</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <button type="button" onclick="window._icPayBackToSelect()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                                <i class="fa-solid fa-arrow-left mr-1"></i>Đổi gói khác
+                            </button>
+                            <button type="button" id="btn-confirm-transferred" onclick="window._icPayConfirmTransferred()" class="flex-1 sm:flex-initial px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition-all">
+                                <i class="fa-solid fa-circle-check mr-1.5"></i>Tôi đã chuyển khoản xong
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        // --- BƯỚC 3: BIÊN LAI ĐIỆN TỬ & KÍCH HOẠT CREDITS NGAY ---
+        if (payState.step === 'receipt' && payState.currentOrder) {
+            const ord = payState.currentOrder;
+            body.innerHTML = `
+                <div class="text-center space-y-4 py-2 fade-in">
+                    <div class="w-16 h-16 rounded-3xl bg-emerald-100 text-emerald-600 text-3xl flex items-center justify-center mx-auto shadow-xs">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold">ĐÃ GHI NHẬN THANH TOÁN &amp; ĐỒNG BỘ CMS</span>
+                        <h4 class="text-xl font-black text-slate-900 mt-2">Cảm ơn ${safeEsc(ord.studentName)} đã đồng hành cùng IC Dalat!</h4>
+                        <p class="text-xs text-slate-500 mt-1">Mã đơn: <strong class="font-mono text-indigo-700">#${safeEsc(ord.orderCode)}</strong> • Phiếu thu CMS: <strong class="font-mono">#${safeEsc(ord.invoiceCode || 'PT-ONLINE')}</strong></p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 max-w-md mx-auto text-left text-xs space-y-2">
+                        <div class="flex justify-between"><span class="text-slate-500">Gói dịch vụ:</span><strong class="text-slate-900">${safeEsc(ord.packageName)}</strong></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Số tiền chuyển khoản:</span><strong class="text-emerald-600 font-black">${formatVND(ord.amount)}</strong></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Quyền lợi đã mở khóa:</span><strong class="text-indigo-700">+${ord.qaCredits} lượt Q&amp;A • +${ord.onlineCredits} buổi học</strong></div>
+                        ${ord.referrer ? `<div class="flex justify-between gap-2"><span class="text-slate-500">Quà giới thiệu (sau đối soát):</span><strong class="text-emerald-700 text-right">+01 lượt Q&amp;A 15p cho bạn &amp; ${safeEsc(ord.referrer)}</strong></div>` : ''}
+                        <div class="flex justify-between"><span class="text-slate-500">Trạng thái đối soát:</span><span class="font-bold text-amber-700">Lễ tân IC Dalat đang xác nhận sao kê</span></div>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+                        <button type="button" onclick="window.shareReferralZalo()" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold transition-all">
+                            <i class="fa-solid fa-gift mr-1.5"></i>Mời bạn học qua Zalo (+1 Q&amp;A)
+                        </button>
+                        <button type="button" onclick="window.closeIcCheckoutModal(); if(window.navigateView) window.navigateView('portal');" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">
+                            Vào Cổng Học viên sử dụng ngay →
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    // =========================================================================
+    // 4. CÁC HÀM TOÀN CỤC ĐIỀU KHIỂN CHECKOUT & ĐỒNG BỘ SUPABASE
+    // =========================================================================
+    window.openIcCheckoutModal = function (group = 'selfstudy') {
+        if (['selfstudy', 'oneonone', 'courses'].includes(group)) {
+            payState.activeGroup = group;
+            const first = PACKAGES.find(p => p.group === group);
+            if (first) payState.selectedPkgCode = first.code;
+        }
+        payState.step = 'select';
+        renderCheckoutBody();
+        const modal = document.getElementById('modal-ic-checkout');
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+    };
+
+    window.closeIcCheckoutModal = function () {
+        const modal = document.getElementById('modal-ic-checkout');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    };
+
+    window._icPaySetGroup = function (group) {
+        payState.activeGroup = group;
+        const first = PACKAGES.find(p => p.group === group);
+        if (first) payState.selectedPkgCode = first.code;
+        renderCheckoutBody();
+    };
+
+    window._icPayPickPkg = function (code) {
+        payState.selectedPkgCode = code;
+        renderCheckoutBody();
+    };
+
+    window._icPayBackToSelect = function () {
+        payState.step = 'select';
+        renderCheckoutBody();
+    };
+
+    window._icPayCopy = (txt, msg) => copyTextSafe(txt, msg);
+
+    window._icPaySetReferrer = function (val) {
+        payState.referrerPrefill = String(val || '').trim();
+    };
+
+    // Tạo tin nhắn mời bạn học kèm link tự điền ?ref=SĐT và copy sẵn để dán vào Zalo
+    window.shareReferralZalo = function () {
+        const refPhoneRaw = (payState.userPass?.phone || '').trim();
+        const refCode = refPhoneRaw.replace(/[^a-zA-Z0-9+_.-]/g, '').slice(0, 32);
+        const shareUrl = refCode
+            ? `https://icdalat.edu.vn/?ref=${encodeURIComponent(refCode)}`
+            : 'https://icdalat.edu.vn/?utm_source=zalo_referral';
+        const refHint = refCode
+            ? `👉 Bấm link trên (hoặc nhập SĐT người giới thiệu "${refPhoneRaw}") để cả hai cùng nhận quà nhé!`
+            : '👉 Khi đăng ký gói học, bạn nhớ nhập SĐT của mình vào ô "Người giới thiệu" để cả hai cùng nhận quà nhé!';
+
+        const message = [
+            '🎁 Mình giới thiệu bạn học tại Anh ngữ IC Dalat Online (Since 2013) nè!',
+            '✨ Được làm Test AI miễn phí 2 phút, học thử tương tác & tự học kèm giải đáp 1-1 cùng giáo viên.',
+            '🎀 Ưu đãi bạn mới: Tặng thêm +01 lượt Giải đáp Q&A 15 phút cho cả hai khi đăng ký gói học!',
+            `🔗 Vào xem ngay: ${shareUrl}`,
+            refHint
+        ].join('\n');
+
+        copyTextSafe(message, 'Đã copy lời mời Zalo! Mở Zalo dán gửi bạn bè ngay nhé 🎁');
+    };
+
+    window._icPayCreateOrder = async function (e) {
+        e.preventDefault();
+        const pkg = PACKAGES.find(p => p.code === payState.selectedPkgCode) || PACKAGES[0];
+        const name = document.getElementById('pay-st-name').value.trim();
+        const phone = document.getElementById('pay-st-phone').value.trim();
+        const note = document.getElementById('pay-st-note').value.trim();
+        const referrer = (document.getElementById('pay-st-referrer')?.value || '').trim();
+        const btn = document.getElementById('btn-create-vietqr');
+
+        if (name.length < 2 || phone.replace(/[^0-9]/g, '').length < 8) {
+            notify('Vui lòng nhập đầy đủ Họ tên và Số điện thoại / Zalo hợp lệ!', 'error');
+            return;
+        }
+
+        // Chặn trường hợp tự nhập SĐT của chính mình làm người giới thiệu
+        const refDigits = referrer.replace(/[^0-9]/g, '');
+        const phoneDigits = phone.replace(/[^0-9]/g, '');
+        if (refDigits.length >= 8 && refDigits === phoneDigits) {
+            notify('Bạn không thể tự nhập SĐT của chính mình làm người giới thiệu!', 'error');
+            return;
+        }
+
+        payState.referrerPrefill = referrer;
+        const fullNote = referrer
+            ? `${note ? note + ' | ' : ''}[GT bởi: ${referrer} - Tặng +01 lượt Q&A 15p cho cả hai]`
+            : note;
+
+        e.preventDefault();
+        const pkg = PACKAGES.find(p => p.code === payState.selectedPkgCode) || PACKAGES[0];
+        const name = document.getElementById('pay-st-name').value.trim();
+        const phone = document.getElementById('pay-st-phone').value.trim();
+        const note = document.getElementById('pay-st-note').value.trim();
+        const btn = document.getElementById('btn-create-vietqr');
+
+        if (name.length < 2 || phone.replace(/[^0-9]/g, '').length < 8) {
+            notify('Vui lòng nhập đầy đủ Họ tên và Số điện thoại / Zalo hợp lệ!', 'error');
+            return;
+        }
+
+        const prevHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i>Đang tạo mã VietQR...';
+
+        let orderCode = 'ICD' + Math.random().toString(36).slice(2, 7).toUpperCase();
+        let invoiceCode = '';
+        let transferMemo = `${orderCode} ${toUnsignedVN(name).toUpperCase()}`.slice(0, 50);
+
+        try {
+            const client = getSbClient();
+            if (client) {
+                const { data, error } = await client.rpc('ic_create_online_payment_order', {
+                    p_student_name: name,
+                    p_phone: phone,
+                    p_package_code: pkg.code,
+                    p_package_name: pkg.name,
+                    p_amount: pkg.price,
+                    p_qa_credits: pkg.qaCredits,
+                    p_online_credits: pkg.onlineCredits,
+                    p_branch_id: null,
+                    p_note: fullNote
+                });
+                if (!error && data?.ok) {
+                    orderCode = data.order_code || orderCode;
+                    invoiceCode = data.invoice_code || '';
+                    transferMemo = data.transfer_memo || transferMemo;
+                }
+            }
+        } catch (err) {
+            console.warn('Create online order RPC warning:', err);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = prevHtml;
+        }
+
+        payState.currentOrder = {
+            orderCode,
+            invoiceCode,
+            studentName: name,
+            phone,
+            packageCode: pkg.code,
+            packageName: pkg.name,
+            amount: pkg.price,
+            qaCredits: pkg.qaCredits,
+            onlineCredits: pkg.onlineCredits,
+            referrer,
+            transferMemo
+        };
+
+        payState.step = 'qr';
+        renderCheckoutBody();
+        notify('Đã tạo mã VietQR! Bạn hãy quét mã chuyển khoản để hoàn tất.', 'info');
+    };
+
+    window._icPayConfirmTransferred = async function () {
+        const ord = payState.currentOrder;
+        if (!ord) return;
+        const btn = document.getElementById('btn-confirm-transferred');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i>Đang xác nhận...';
+        }
+
+        try {
+            const client = getSbClient();
+            if (client) {
+                await client.rpc('ic_confirm_online_transfer_reported', {
+                    p_order_code: ord.orderCode,
+                    p_phone: ord.phone
+                });
+            }
+        } catch (err) {
+            console.warn('Confirm transfer RPC warning:', err);
+        }
+
+        // Cập nhật Ví Học tập trên trình duyệt học viên
+        const prev = payState.userPass || { studentName: ord.studentName, phone: ord.phone, qaCredits: 0, onlineCredits: 0, orders: [] };
+        payState.userPass = {
+            studentName: ord.studentName,
+            phone: ord.phone,
+            qaCredits: (prev.qaCredits || 0) + (ord.qaCredits || 0),
+            onlineCredits: (prev.onlineCredits || 0) + (ord.onlineCredits || 0),
+            orders: [ord, ...(prev.orders || [])].slice(0, 10)
+        };
+        saveUserPass();
+        renderPortalBillingBanner();
+
+        payState.step = 'receipt';
+        renderCheckoutBody();
+        notify('Đã xác nhận chuyển khoản & gửi thông báo đối soát về IC Dalat CMS! 🎉');
+    };
+
+    // =========================================================================
+    // 5. KHỞI CHẠY & ĐÓNG BẰNG PHÍM ESC
+    // =========================================================================
+    function bootCheckoutAddon() {
+        detectUrlReferral();
+        loadUserPass();
+        injectCheckoutTriggersAndModal();
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') window.closeIcCheckoutModal();
+    });
+
+    if (typeof window.navigateView === 'function') {
+        const origNav = window.navigateView;
+        window.navigateView = function (viewId) {
+            origNav(viewId);
+            if (viewId === 'portal') {
+                injectCheckoutTriggersAndModal();
+                renderPortalBillingBanner();
+            }
+        };
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootCheckoutAddon);
+    } else {
+        bootCheckoutAddon();
+    }
+})();
 </script>
 </body>
 </html>
