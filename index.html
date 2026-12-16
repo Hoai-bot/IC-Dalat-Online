@@ -4483,6 +4483,687 @@
         };
     }
 })();
+</script><!-- =========================================================================
+     IC DALAT ONLINE ADD-ON 5: KẾT NỐI KHO BÀI GIẢNG 2 NGĂN VÀO PHÒNG HỌC LIVE
+     - Thêm thanh chọn bài giảng độc lập ngay trong Phòng học Live (Kids / Teens / Adults):
+       • Ngăn 1: 👤 Bài giảng của tôi (chỉ GV đăng nhập thấy bài riêng của mình)
+       • Ngăn 2: 🌟 Kho chuẩn IC Dalat (dùng chung toàn trung tâm)
+     - Hỗ trợ nạp nhanh file .json từ IC Dalat Lesson Studio V2 (kể cả chưa đăng nhập)
+     - Tự động trình chiếu đủ 8–12 Slide tương tác (Từ vựng, Lego, What's Missing,
+       Điền từ [ngoặc vuông], Đọc hiểu, Tranh biện, Thảo luận, Mini-Quiz, Nghỉ 5p)
+       và liên kết 1 chạm sang Bảng trắng vẽ chung + Copy Báo cáo Zalo!
+     Hướng dẫn: Copy toàn bộ đoạn này dán ngay phía trên thẻ </body> ở cuối file index.html
+     ========================================================================= -->
+
+<script>
+(function initIcDalatLiveCloudLessonConnector() {
+    const safeEsc = (str) => {
+        if (typeof window.escapeHTML === 'function') return window.escapeHTML(str);
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    };
+
+    const notify = (msg, type = 'success') => {
+        if (typeof window.showToast === 'function') window.showToast(msg, type);
+    };
+
+    const speak = (text, rate = 0.9) => {
+        if (!text) return;
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            u.rate = rate;
+            window.speechSynthesis.speak(u);
+        }
+    };
+
+    const copySafe = (text, msg) => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        notify(msg);
+    };
+
+    // =========================================================================
+    // 1. TRẠNG THÁI KẾT NỐI CLOUD & BÀI GIẢNG ĐANG DẠY TRÊN PHÒNG HỌC LIVE
+    // =========================================================================
+    const lcState = {
+        user: null,
+        profile: null,
+        cloudRows: [],
+        activeLesson: null,     // null = dùng chế độ mặc định (Demo 9 Slide / Teens / Adults)
+        activeRowId: '',
+        slideIdx: 0,
+        showCue: true,
+        legoHiddenIdx: -1,
+        missingHiddenIdx: -1,
+        hideHints: false,
+        fillOpen: {},
+        quizDone: {}
+    };
+
+    function getSb() {
+        return window.sb || null;
+    }
+
+    // =========================================================================
+    // 2. XÁC THỰC GIÁO VIÊN & TẢI KHO BÀI GIẢNG 2 NGĂN TỪ SUPABASE
+    // =========================================================================
+    async function checkLiveCloudAuth() {
+        const client = getSb();
+        if (!client) return;
+        try {
+            const { data: { session } } = await client.auth.getSession();
+            if (session?.user) {
+                await loadLiveTeacherProfile(session.user);
+            }
+        } catch (err) {
+            console.warn('Live cloud auth check error:', err);
+        }
+    }
+
+    async function loadLiveTeacherProfile(user) {
+        const client = getSb();
+        lcState.user = user;
+        const { data: roleRow } = await client
+            .from('ic_user_roles')
+            .select('full_name, role')
+            .eq('user_id', user.id)
+            .eq('is_active', true)
+            .maybeSingle();
+
+        lcState.profile = roleRow || { full_name: user.email, role: 'teacher' };
+        await fetchLiveCloudLessons();
+        renderLiveLessonToolbar();
+    }
+
+    async function fetchLiveCloudLessons() {
+        const client = getSb();
+        if (!client || !lcState.user) return;
+        const { data, error } = await client
+            .from('ic_lessons')
+            .select('*')
+            .order('updated_at', { ascending: false });
+        if (!error && Array.isArray(data)) {
+            lcState.cloudRows = data;
+        }
+    }
+
+    // =========================================================================
+    // 3. CHÈN THANH CHỌN BÀI GIẢNG 2 NGĂN & MODAL ĐĂNG NHẬP GV VÀO PHÒNG HỌC
+    // =========================================================================
+    function ensureLiveCloudLoginModal() {
+        if (document.getElementById('modal-live-gv-login')) return;
+        const div = document.createElement('div');
+        div.id = 'modal-live-gv-login';
+        div.className = 'fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4';
+        div.innerHTML = `
+            <div class="bg-white text-slate-900 rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden fade-in">
+                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <div>
+                        <h3 class="font-extrabold text-sm text-slate-900">🔐 Đăng nhập Giáo viên IC Dalat</h3>
+                        <p class="text-[11px] text-slate-500">Mở đúng kho bài giảng riêng của bạn</p>
+                    </div>
+                    <button type="button" onclick="window._lcCloseLogin()" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <form onsubmit="window._lcSubmitLogin(event)" class="p-5 space-y-3">
+                    <input type="email" id="lc-login-email" required placeholder="Email GV (VD: diem.gv@icdalat.vn)" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                    <input type="password" id="lc-login-pass" required placeholder="Mật khẩu" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                    <p id="lc-login-err" class="hidden text-xs text-rose-600 font-semibold"></p>
+                    <button type="submit" id="lc-login-btn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">Đăng nhập ngay</button>
+                </form>
+            </div>
+        `;
+        document.body.appendChild(div);
+    }
+
+    function ensureLiveLessonToolbar() {
+        const slidePanel = document.getElementById('ac-panel-slide');
+        if (!slidePanel) return;
+        const stageCard = slidePanel.parentElement;
+        if (!stageCard || document.getElementById('lc-cloud-toolbar')) return;
+
+        const bar = document.createElement('div');
+        bar.id = 'lc-cloud-toolbar';
+        bar.className = 'flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 text-xs';
+        stageCard.insertBefore(bar, slidePanel);
+        renderLiveLessonToolbar();
+    }
+
+    function renderLiveLessonToolbar() {
+        const bar = document.getElementById('lc-cloud-toolbar');
+        if (!bar) return;
+
+        const isLoggedIn = Boolean(lcState.user);
+        const isDir = lcState.profile?.role === 'director';
+        const privateRows = lcState.cloudRows.filter(r => r.visibility === 'private' && (r.created_by === lcState.user?.id || isDir));
+        const officialRows = lcState.cloudRows.filter(r => r.visibility === 'official');
+
+        let optionsHtml = `<option value="">✨ Bài mặc định của Phòng học</option>`;
+        if (privateRows.length) {
+            optionsHtml += `<optgroup label="👤 Bài giảng của tôi (${privateRows.length})">` +
+                privateRows.map(r => `<option value="${r.id}" ${lcState.activeRowId === r.id ? 'selected' : ''}>${r.class_tag ? `[${safeEsc(r.class_tag)}] ` : ''}${safeEsc(r.topic)} (${r.duration}p)</option>`).join('') +
+                `</optgroup>`;
+        }
+        if (officialRows.length) {
+            optionsHtml += `<optgroup label="🌟 Kho chuẩn IC Dalat (${officialRows.length})">` +
+                officialRows.map(r => `<option value="${r.id}" ${lcState.activeRowId === r.id ? 'selected' : ''}>${safeEsc(r.topic)} (${r.duration}p)</option>`).join('') +
+                `</optgroup>`;
+        }
+        if (lcState.activeRowId === '__LOCAL_JSON__' && lcState.activeLesson) {
+            optionsHtml += `<option value="__LOCAL_JSON__" selected>📂 [File JSON] ${safeEsc(lcState.activeLesson.topic)}</option>`;
+        }
+
+        bar.innerHTML = `
+            <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                <i class="fa-solid fa-book-bookmark text-indigo-600 shrink-0"></i>
+                <select id="lc-lesson-selector" onchange="window._lcSelectLesson(this.value)" class="flex-1 min-w-0 bg-white border border-indigo-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-indigo-500">
+                    ${optionsHtml}
+                </select>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700" title="Nạp file .json tải từ Lesson Studio">
+                    <i class="fa-solid fa-folder-open text-amber-600 mr-1"></i>File JSON
+                    <input type="file" accept=".json,application/json" onchange="window._lcImportJsonFile(this)" class="hidden">
+                </label>
+                ${isLoggedIn ? `
+                    <button type="button" onclick="window._lcRefreshCloud()" class="px-2 py-1.5 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[11px] font-bold" title="Đồng bộ lại bài mới từ Studio">
+                        <i class="fa-solid fa-rotate"></i>
+                    </button>
+                    <button type="button" onclick="window._lcLogout()" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-200 text-[11px] font-extrabold" title="Bấm để đăng xuất">
+                        👤 ${safeEsc((lcState.profile?.full_name || 'GV').split(' ').slice(-1)[0])}
+                    </button>
+                ` : `
+                    <button type="button" onclick="window._lcOpenLogin()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shadow-sm">
+                        <i class="fa-solid fa-lock-open mr-1"></i>Đăng nhập GV
+                    </button>
+                `}
+            </div>
+        `;
+    }
+
+    // =========================================================================
+    // 4. TRÌNH CHIẾU BÀI GIẢNG STUDIO V2 NGAY TRONG #ac-panel-slide
+    // =========================================================================
+    function renderActiveCloudLessonIntoStage() {
+        const L = lcState.activeLesson;
+        const panel = document.getElementById('ac-panel-slide');
+        const extraBadge = document.getElementById('ac-stage-extra-badge');
+        if (!L || !panel || !Array.isArray(L.slides) || !L.slides.length) return;
+
+        if (lcState.slideIdx >= L.slides.length) lcState.slideIdx = L.slides.length - 1;
+        const sl = L.slides[lcState.slideIdx];
+
+        if (extraBadge) {
+            extraBadge.textContent = `${L.programLabel || 'IC Dalat'} • ${L.duration || 90}p • Slide ${lcState.slideIdx + 1}/${L.slides.length}`;
+        }
+
+        const dotsHtml = L.slides.map((item, i) => {
+            const active = i === lcState.slideIdx;
+            return `<button type="button" onclick="window._lcGoSlide(${i})" class="min-w-[24px] h-6 px-1 rounded-lg text-[11px] font-black transition-all ${active ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-indigo-100'}">${i + 1}</button>`;
+        }).join('');
+
+        panel.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 text-[11px] font-extrabold">
+                    Slide ${lcState.slideIdx + 1}/${L.slides.length} • ${safeEsc(sl.stage || '4E')}: ${safeEsc(sl.title)} (${sl.minutes || 5}p)
+                </span>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="window.setAdaptiveStageTab && window.setAdaptiveStageTab('whiteboard')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
+                        <i class="fa-solid fa-pen-nib mr-1"></i>Mở Bảng trắng
+                    </button>
+                    <button type="button" onclick="window._lcToggleCue()" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${lcState.showCue ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-white text-slate-500 border-slate-200'}">
+                        ${lcState.showCue ? 'Ẩn gợi ý GV' : 'Hiện gợi ý GV'}
+                    </button>
+                </div>
+            </div>
+
+            ${lcState.showCue && sl.cue ? `
+                <div class="px-3 py-2 rounded-xl bg-amber-50/80 border border-amber-200 text-[11px] text-amber-950 flex items-start gap-2">
+                    <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5 shrink-0"></i>
+                    <span><strong>Gợi ý GV:</strong> ${safeEsc(sl.cue)}</span>
+                </div>
+            ` : ''}
+
+            <div class="flex-1 flex flex-col justify-center min-h-[260px] fade-in">
+                ${buildLiveStudioSlideBody(L, sl)}
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <button type="button" onclick="window._lcPrevSlide()" ${lcState.slideIdx === 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 text-xs font-bold">
+                    <i class="fa-solid fa-chevron-left mr-1"></i>Trước
+                </button>
+                <div class="flex items-center gap-1 flex-wrap justify-center">${dotsHtml}</div>
+                <button type="button" onclick="window._lcNextSlide()" ${lcState.slideIdx === L.slides.length - 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs font-bold">
+                    Tiếp<i class="fa-solid fa-chevron-right ml-1"></i>
+                </button>
+            </div>
+        `;
+    }
+
+    function buildLiveStudioSlideBody(L, sl) {
+        const themes = [
+            'bg-emerald-50 border-emerald-200 hover:bg-emerald-100 text-emerald-800',
+            'bg-sky-50 border-sky-200 hover:bg-sky-100 text-sky-800',
+            'bg-amber-50 border-amber-200 hover:bg-amber-100 text-amber-800',
+            'bg-violet-50 border-violet-200 hover:bg-violet-100 text-violet-800',
+            'bg-rose-50 border-rose-200 hover:bg-rose-100 text-rose-800',
+            'bg-indigo-50 border-indigo-200 hover:bg-indigo-100 text-indigo-800'
+        ];
+
+        if (sl.type === 'cover') {
+            return `
+                <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 text-center space-y-3">
+                    <span class="px-3 py-1 rounded-full bg-white/10 text-amber-300 text-[11px] font-bold">${safeEsc(L.programLabel || 'IC Dalat Online')}</span>
+                    <h3 class="text-xl sm:text-2xl font-black leading-snug">${safeEsc(L.topic)}</h3>
+                    <p class="text-xs text-slate-300">🎯 ${safeEsc(L.target || '')} • 📚 ${safeEsc(L.focus || '')}</p>
+                    <button type="button" onclick="window.awardClassroomStar && window.awardClassroomStar()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">
+                        ⭐ Tặng Sao khởi động buổi học!
+                    </button>
+                </div>
+            `;
+        }
+
+        if (sl.type === 'vocab') {
+            const vocab = Array.isArray(L.vocab) ? L.vocab : [];
+            const cols = vocab.length > 4 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2';
+            return `
+                <div class="grid ${cols} gap-2.5">
+                    ${vocab.map((v, i) => `
+                        <button type="button" onclick="window._lcSpeakVocab(${i})" class="p-3 rounded-2xl border-2 ${themes[i % themes.length]} flex flex-col items-center text-center gap-0.5 active:scale-95 transition-all">
+                            <span class="text-3xl select-none">${safeEsc(v.emoji || '🌟')}</span>
+                            <span class="font-black text-slate-900 text-sm">${safeEsc(v.word)}</span>
+                            ${v.ipa ? `<span class="text-[10px] font-mono text-slate-500">${safeEsc(v.ipa)}</span>` : ''}
+                            <span class="text-[11px] font-bold">${safeEsc(v.meaning)} <i class="fa-solid fa-volume-high ml-1"></i></span>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        if (sl.type === 'lego') {
+            const list = Array.isArray(L.structures) ? L.structures : [];
+            const colors = ['bg-indigo-600 text-white', 'bg-emerald-600 text-white', 'bg-amber-500 text-slate-950', 'bg-slate-800 text-white'];
+            return `
+                <div class="space-y-2.5">
+                    ${list.map((st, i) => {
+                        const hid = lcState.legoHiddenIdx === i;
+                        return `
+                            <button type="button" onclick="window._lcToggleLego(${i})" class="w-full p-3.5 rounded-2xl text-left font-bold text-xs sm:text-sm flex items-center justify-between gap-2 ${hid ? 'bg-slate-100 text-slate-500 border-2 border-dashed border-slate-400' : colors[i % colors.length]}">
+                                <span>${hid ? '❓ [Đã ẩn — Học viên đọc lại mẫu câu!]' : safeEsc(st)}</span>
+                                <i class="fa-solid ${hid ? 'fa-eye' : 'fa-volume-high'} text-xs shrink-0"></i>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        if (sl.type === 'missing') {
+            const vocab = (Array.isArray(L.vocab) ? L.vocab : []).slice(0, 6);
+            return `
+                <div class="space-y-3">
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="window._lcHideRandom()" class="px-3 py-1 rounded-xl bg-rose-600 text-white text-xs font-bold">🎲 Giấu ngẫu nhiên</button>
+                        <button type="button" onclick="window._lcRevealAll()" class="px-3 py-1 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">Mở tất cả</button>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        ${vocab.map((v, i) => {
+                            const hid = lcState.missingHiddenIdx === i;
+                            return `
+                                <div class="p-3.5 rounded-2xl border-2 ${hid ? 'border-dashed border-rose-400 bg-rose-50' : themes[i % themes.length]} text-center">
+                                    <div class="text-3xl">${hid ? '❓' : safeEsc(v.emoji || '🌟')}</div>
+                                    <p class="font-black text-xs text-slate-900 mt-1">${hid ? 'What\'s missing?' : safeEsc(v.word)}</p>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        if (sl.type === 'fillblanks') {
+            let bIdx = 0;
+            const html = safeEsc(sl.data?.passage || '').replace(/\[([^\]]+)\]/g, (_, ans) => {
+                const k = `${sl.id}_${bIdx++}`;
+                const open = Boolean(lcState.fillOpen[k]);
+                return `<button type="button" onclick="window._lcToggleFill('${k}')" class="px-2 py-0.5 mx-1 rounded-lg border-2 font-extrabold ${open ? 'bg-emerald-100 border-emerald-500 text-emerald-900' : 'bg-indigo-50 border-dashed border-indigo-400 text-indigo-700'}">${open ? ans : '______ (?)'}</button>`;
+            });
+            return `<div class="p-5 rounded-2xl bg-slate-50 border-2 border-slate-200 text-sm sm:text-base leading-loose font-medium text-slate-800">${html}</div>`;
+        }
+
+        if (sl.type === 'reading') {
+            const qs = String(sl.data?.questions || '').split('\n').filter(Boolean);
+            return `
+                <div class="space-y-3">
+                    <div class="flex justify-end">
+                        <button type="button" onclick="window._lcSpeakPassage()" class="px-3 py-1 rounded-xl bg-indigo-600 text-white text-xs font-bold"><i class="fa-solid fa-volume-high mr-1"></i>Nghe đoạn văn</button>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm leading-relaxed text-slate-800">${safeEsc(sl.data?.passage || '')}</div>
+                    ${qs.length ? `<div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs space-y-1">${qs.map(q => `<p class="font-semibold text-slate-800">${safeEsc(q)}</p>`).join('')}</div>` : ''}
+                </div>
+            `;
+        }
+
+        if (sl.type === 'strategy') {
+            return `
+                <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2">
+                    <h4 class="font-black text-sm text-indigo-950">${safeEsc(L.strategyTitle || sl.title)}</h4>
+                    <ul class="space-y-1.5 text-xs text-slate-700">
+                        ${(L.strategyTips || []).map(t => `<li><i class="fa-solid fa-check text-emerald-600 mr-1.5"></i>${safeEsc(t)}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        if (sl.type === 'express') {
+            return `
+                <div class="space-y-3">
+                    <div class="p-4 rounded-2xl bg-slate-900 text-white space-y-1.5">
+                        <div class="flex justify-between items-center gap-2">
+                            <span class="text-[10px] font-bold uppercase text-amber-300">🗣️ Nhiệm vụ Thực chiến (&gt;60% STT)</span>
+                            <button type="button" onclick="window._lcToggleHints()" class="px-2 py-0.5 rounded bg-white/15 text-[10px] font-bold">${lcState.hideHints ? 'Hiện gợi ý' : 'Ẩn gợi ý'}</button>
+                        </div>
+                        <p class="text-xs sm:text-sm font-bold leading-relaxed">${safeEsc(L.task || '')}</p>
+                    </div>
+                    ${!lcState.hideHints ? `
+                        <div class="flex flex-wrap gap-1.5">
+                            ${(L.vocab || []).map(v => `<span class="px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-[11px] font-bold text-indigo-800">${safeEsc(v.emoji || '')} ${safeEsc(v.word)}</span>`).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        if (sl.type === 'debate') {
+            const fList = String(sl.data?.forPoints || '').split('\n').filter(Boolean);
+            const aList = String(sl.data?.againstPoints || '').split('\n').filter(Boolean);
+            return `
+                <div class="space-y-3">
+                    <div class="p-3 rounded-xl bg-slate-900 text-white text-center font-extrabold text-xs sm:text-sm">"${safeEsc(sl.data?.motion || sl.title)}"</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1"><p class="font-black text-emerald-800">👍 FOR</p>${fList.map(x => `<p>• ${safeEsc(x)}</p>`).join('')}</div>
+                        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 space-y-1"><p class="font-black text-rose-800">👎 AGAINST</p>${aList.map(x => `<p>• ${safeEsc(x)}</p>`).join('')}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        if (sl.type === 'quiz') {
+            return `
+                <div class="space-y-2.5">
+                    ${(L.quiz || []).map(item => `
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                            <p class="text-xs font-bold text-slate-900">${safeEsc(item.q)}</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${item.opts.map(o => `<button type="button" onclick="window._lcPickQuiz('${item.id}', ${o.ok})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${lcState.quizDone[item.id] && o.ok ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300'}">${safeEsc(o.l)}</button>`).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        if (sl.type === 'energizer') {
+            return `
+                <div class="p-5 rounded-2xl bg-amber-50 border-2 border-amber-200 text-center space-y-2">
+                    <div class="text-4xl">🎲⚡</div>
+                    <h4 class="font-black text-base text-slate-900">${safeEsc(sl.title)}</h4>
+                    <p class="text-xs text-slate-700">${safeEsc(sl.data?.prompt || '')}</p>
+                </div>
+            `;
+        }
+
+        if (sl.type === 'whiteboard') {
+            return `
+                <div class="p-5 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-center space-y-3">
+                    <div class="text-4xl">🎨</div>
+                    <p class="text-xs sm:text-sm font-bold text-slate-800">${safeEsc(sl.data?.prompt || sl.title)}</p>
+                    <button type="button" onclick="window.setAdaptiveStageTab && window.setAdaptiveStageTab('whiteboard')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
+                        <i class="fa-solid fa-pen-nib mr-1"></i>Mở Bảng trắng vẽ chung ngay!
+                    </button>
+                </div>
+            `;
+        }
+
+        if (sl.type === 'resource') {
+            const url = sl.data?.url || 'https://arena.icdalat.edu.vn';
+            return `
+                <div class="p-5 rounded-2xl bg-slate-900 text-white text-center space-y-3">
+                    <p class="text-xs text-slate-300">${safeEsc(sl.data?.prompt || sl.title)}</p>
+                    <a href="${safeEsc(url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>Mở tài nguyên / Game ngay
+                    </a>
+                </div>
+            `;
+        }
+
+        if (sl.type === 'clinic') {
+            return `
+                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-1.5 text-xs">
+                    <p class="font-black text-rose-900 uppercase">Error Clinic • Lỗi học viên Việt hay mắc</p>
+                    <p class="text-rose-900 font-medium">${safeEsc(L.pitfall || '')}</p>
+                </div>
+            `;
+        }
+
+        if (sl.type === 'wrapup') {
+            return `
+                <div class="p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-center space-y-3">
+                    <div class="text-4xl">🎙️🏆</div>
+                    <h4 class="font-black text-base text-slate-900">HOÀN THÀNH BUỔI HỌC!</h4>
+                    <button type="button" onclick="window._lcCopyLessonZalo()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
+                        <i class="fa-regular fa-copy mr-1"></i>Copy Báo cáo Zalo bài này
+                    </button>
+                </div>
+            `;
+        }
+
+        // Discussion / Custom
+        const bodyTxt = sl.data?.questions || sl.data?.content || sl.cue || '';
+        return `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm whitespace-pre-line font-medium text-slate-800">${safeEsc(bodyTxt)}</div>`;
+    }
+
+    // =========================================================================
+    // 5. CÁC HÀM TOÀN CỤC ĐIỀU KHIỂN TRONG PHÒNG HỌC LIVE
+    // =========================================================================
+    window._lcOpenLogin = () => {
+        ensureLiveCloudLoginModal();
+        const m = document.getElementById('modal-live-gv-login');
+        if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    };
+
+    window._lcCloseLogin = () => {
+        const m = document.getElementById('modal-live-gv-login');
+        if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    };
+
+    window._lcSubmitLogin = async (e) => {
+        e.preventDefault();
+        const client = getSb();
+        if (!client) return;
+        const email = document.getElementById('lc-login-email').value.trim();
+        const password = document.getElementById('lc-login-pass').value;
+        const errEl = document.getElementById('lc-login-err');
+        const btn = document.getElementById('lc-login-btn');
+
+        errEl.classList.add('hidden');
+        btn.disabled = true;
+        btn.textContent = 'Đang đăng nhập...';
+
+        const { data, error } = await client.auth.signInWithPassword({ email, password });
+        btn.disabled = false;
+        btn.textContent = 'Đăng nhập ngay';
+
+        if (error) {
+            errEl.textContent = 'Sai email hoặc mật khẩu tài khoản IC Dalat.';
+            errEl.classList.remove('hidden');
+            return;
+        }
+        await loadLiveTeacherProfile(data.user);
+        window._lcCloseLogin();
+        notify(`Đã mở kho bài giảng riêng của ${lcState.profile?.full_name}!`);
+    };
+
+    window._lcLogout = async () => {
+        const client = getSb();
+        if (client) await client.auth.signOut();
+        lcState.user = null;
+        lcState.profile = null;
+        lcState.cloudRows = [];
+        lcState.activeLesson = null;
+        lcState.activeRowId = '';
+        renderLiveLessonToolbar();
+        notify('Đã đăng xuất giáo viên.', 'info');
+    };
+
+    window._lcRefreshCloud = async () => {
+        await fetchLiveCloudLessons();
+        renderLiveLessonToolbar();
+        notify('Đã cập nhật danh sách bài giảng mới nhất từ Cloud!', 'info');
+    };
+
+    window._lcSelectLesson = (rowId) => {
+        lcState.activeRowId = rowId;
+        lcState.slideIdx = 0;
+        lcState.legoHiddenIdx = -1;
+        lcState.missingHiddenIdx = -1;
+        lcState.hideHints = false;
+        lcState.fillOpen = {};
+        lcState.quizDone = {};
+
+        if (!rowId) {
+            lcState.activeLesson = null;
+            if (typeof window.setAdaptiveClassroomMode === 'function') {
+                window.setAdaptiveClassroomMode('kids');
+            }
+            return;
+        }
+        if (rowId === '__LOCAL_JSON__') {
+            renderActiveCloudLessonIntoStage();
+            return;
+        }
+        const row = lcState.cloudRows.find(r => r.id === rowId);
+        if (!row || !row.lesson_json) return;
+        lcState.activeLesson = row.lesson_json;
+        renderActiveCloudLessonIntoStage();
+        notify(`Đã nạp bài giảng: ${row.topic}`);
+    };
+
+    window._lcImportJsonFile = (inputEl) => {
+        const file = inputEl.files && inputEl.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                const obj = JSON.parse(String(ev.target.result || ''));
+                if (!Array.isArray(obj.slides)) throw new Error('Invalid V2');
+                lcState.activeLesson = obj;
+                lcState.activeRowId = '__LOCAL_JSON__';
+                lcState.slideIdx = 0;
+                renderLiveLessonToolbar();
+                renderActiveCloudLessonIntoStage();
+                notify(`Đã nạp file bài giảng "${obj.topic}"!`);
+            } catch (err) {
+                notify('Tệp JSON không đúng định dạng IC Dalat Lesson Studio V2.', 'error');
+            }
+        };
+        reader.readAsText(file);
+        inputEl.value = '';
+    };
+
+    window._lcGoSlide = (i) => { lcState.slideIdx = i; renderActiveCloudLessonIntoStage(); };
+    window._lcPrevSlide = () => window._lcGoSlide(Math.max(0, lcState.slideIdx - 1));
+    window._lcNextSlide = () => window._lcGoSlide(Math.min((lcState.activeLesson?.slides?.length || 1) - 1, lcState.slideIdx + 1));
+    window._lcToggleCue = () => { lcState.showCue = !lcState.showCue; renderActiveCloudLessonIntoStage(); };
+    window._lcSpeakVocab = (i) => { if (lcState.activeLesson?.vocab?.[i]) speak(lcState.activeLesson.vocab[i].word); };
+    window._lcToggleLego = (i) => {
+        if (lcState.activeLesson?.structures?.[i]) speak(lcState.activeLesson.structures[i]);
+        lcState.legoHiddenIdx = (lcState.legoHiddenIdx === i) ? -1 : i;
+        renderActiveCloudLessonIntoStage();
+    };
+    window._lcHideRandom = () => {
+        speak('Close your eyes! What is missing?');
+        const max = Math.min(6, lcState.activeLesson?.vocab?.length || 4);
+        lcState.missingHiddenIdx = Math.floor(Math.random() * max);
+        renderActiveCloudLessonIntoStage();
+    };
+    window._lcRevealAll = () => { lcState.missingHiddenIdx = -1; renderActiveCloudLessonIntoStage(); };
+    window._lcToggleFill = (k) => { lcState.fillOpen[k] = !lcState.fillOpen[k]; renderActiveCloudLessonIntoStage(); };
+    window._lcSpeakPassage = () => {
+        const sl = lcState.activeLesson?.slides?.[lcState.slideIdx];
+        if (sl?.data?.passage) speak(sl.data.passage);
+    };
+    window._lcToggleHints = () => { lcState.hideHints = !lcState.hideHints; renderActiveCloudLessonIntoStage(); };
+    window._lcPickQuiz = (qid, ok) => {
+        if (ok) {
+            lcState.quizDone[qid] = true;
+            if (typeof window.awardClassroomStar === 'function') window.awardClassroomStar();
+            notify('Chính xác! +1 ⭐ & +20 XP!');
+            renderActiveCloudLessonIntoStage();
+        } else {
+            notify('Thử chọn lại nhé! 💡', 'info');
+        }
+    };
+    window._lcCopyLessonZalo = () => {
+        const L = lcState.activeLesson;
+        if (!L) return;
+        const vocabStr = (L.vocab || []).map(v => v.word).join(', ');
+        const txt = `📌 BÁO CÁO BUỔI HỌC — IC DALAT ONLINE (SINCE 2013)\n📚 Chương trình: ${L.programLabel || ''}\n📖 Bài học: ${L.topic} (${L.duration || 90}p)\n🌟 Từ khóa đã học: ${vocabStr}\n💡 Lưu ý luyện thêm (3p): ${L.pitfall || 'Ôn tập trên VipeSpeak-Arena nhé!'}`;
+        copySafe(txt, 'Đã copy báo cáo Zalo chuẩn của bài giảng này!');
+    };
+
+    // =========================================================================
+    // 6. MÓC NỐI (HOOK) VÀO PHÒNG HỌC LIVE
+    // =========================================================================
+    if (typeof window.openLiveClassroomModal === 'function') {
+        const origOpen = window.openLiveClassroomModal;
+        window.openLiveClassroomModal = function (preferredMode) {
+            origOpen(preferredMode);
+            setTimeout(() => {
+                ensureLiveLessonToolbar();
+                renderLiveLessonToolbar();
+                if (lcState.activeLesson) renderActiveCloudLessonIntoStage();
+            }, 35);
+        };
+    }
+
+    if (typeof window.setAdaptiveClassroomMode === 'function') {
+        const origSetMode = window.setAdaptiveClassroomMode;
+        window.setAdaptiveClassroomMode = function (mode) {
+            origSetMode(mode);
+            if (lcState.activeLesson) {
+                setTimeout(renderActiveCloudLessonIntoStage, 35);
+            }
+        };
+    }
+
+    if (typeof window.setAdaptiveStageTab === 'function') {
+        const origSetStage = window.setAdaptiveStageTab;
+        window.setAdaptiveStageTab = function (tab) {
+            origSetStage(tab);
+            if (tab === 'slide' && lcState.activeLesson) {
+                setTimeout(renderActiveCloudLessonIntoStage, 35);
+            }
+        };
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', checkLiveCloudAuth);
+    } else {
+        checkLiveCloudAuth();
+    }
+})();
 </script>
 </body>
 </html>
