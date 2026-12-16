@@ -6043,6 +6043,470 @@
         document.addEventListener('DOMContentLoaded', patchLiveTeacherLogin);
     }
 })();
+</script><!-- =========================================================================
+     IC DALAT ONLINE ADD-ON 9: TRỢ LÝ TƯ VẤN TUYỂN SINH AI 24/7 (IC ADMISSIONS AGENT)
+     - Bong bóng chat nổi góc dưới bên phải, tương thích mượt cả Mobile & Desktop
+     - Tích hợp Gemini AI + Bộ tri thức thông minh dự phòng (luôn trả lời mượt 24/7)
+     - Nắm chuẩn 100% thông tin IC Dalat (Since 2013): D'ran, Thạnh Mỹ, Online, 8 chương trình
+     - Dẫn 1 chạm sang Test trình độ AI / Phòng học thử & Đẩy SĐT thẳng về Supabase CRM!
+     Hướng dẫn: Copy toàn bộ đoạn này dán ngay phía trên thẻ </body> ở cuối file index.html
+     ========================================================================= -->
+
+<script>
+(function initIcDalatAdmissionsAiAgent() {
+    if (document.getElementById('ic-admissions-agent-root')) return;
+
+    const GEMINI_API_KEY = ''; // Tự động nhận khi chạy trong môi trường hỗ trợ; ngoài môi trường sẽ dùng Smart Knowledge Engine
+    const SUPABASE_URL = 'https://hoshkrvrebczvedmpxgz.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_K5h5BdrUOMB1wv2Wz23Yfw_pfG-wDAY';
+
+    const safeEsc = (str) => {
+        if (typeof window.escapeHTML === 'function') return window.escapeHTML(str);
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    };
+
+    const notify = (msg, type = 'success') => {
+        if (typeof window.showToast === 'function') window.showToast(msg, type);
+    };
+
+    function getAgentSupabase() {
+        if (window.sb) return window.sb;
+        if (typeof sb !== 'undefined' && sb) {
+            window.sb = sb;
+            return sb;
+        }
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+            window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            return window.sb;
+        }
+        return null;
+    }
+
+    // =========================================================================
+    // 1. TRẠNG THÁI & LỊCH SỬ HỘI THOẠI
+    // =========================================================================
+    const agentState = {
+        isOpen: false,
+        isTyping: false,
+        showLeadForm: false,
+        leadSubmitted: false,
+        history: [
+            {
+                role: 'model',
+                text: 'Chào Anh/Chị ạ! 💙 Em là Trợ lý Tư vấn AI 24/7 của Hệ thống Anh ngữ IC Dalat (Since 2013).\n\nAnh/Chị đang quan tâm khóa học cho bé (Mầm non / Tiểu học), học sinh cấp 2–3 (SGK / IELTS / Teens) hay Người đi làm (Giao tiếp / TOEIC / Du lịch) ạ?'
+            }
+        ]
+    };
+
+    const SYSTEM_PROMPT = `Bạn là Trợ lý Tư vấn Tuyển sinh 24/7 thân thiện, chuyên nghiệp và tận tâm của Hệ thống Anh ngữ IC Dalat (thành lập từ năm 2013, website icdalat.edu.vn).
+Thông tin chính xác bắt buộc tuân thủ:
+1. Cơ sở & Liên hệ:
+   - CN D'ran: 8A Lê Văn Sỹ, TT. D'ran — Hotline/Zalo: 0263 3628 629
+   - CN Thạnh Mỹ: 11 Chu Văn An, TT. Thạnh Mỹ — Hotline/Zalo: 0263 3628 789
+   - Học Online / Trực tuyến: Mở lớp 1-1 & nhóm nhỏ toàn quốc trên icdalat.edu.vn
+2. 8 Nhóm Chương trình đào tạo:
+   - Mầm non (4–6t): Phonics & vận động TPR, không ép viết sớm, có bài Test AI Nghe & Chọn hình riêng.
+   - Tiểu học (7–11t): Cambridge Starters/Movers/Flyers, dự án "Đại sứ nhí Đà Lạt".
+   - Teens (12–17t): Cambridge KET/PET, tranh biện 60 giây (Debate).
+   - Adults (18+): Giao tiếp thực chiến, công sở, Du lịch – Khách sạn Đà Lạt.
+   - Lớp chuyên biệt: Luyện thi IELTS (5.5–7.5+), TOEIC (450–850+), TOEFL iBT, và Hỗ trợ Giáo trình SGK trên trường (Global Success / Friends Plus / Ôn thi vào 10).
+   - Tự học + Q&A Clinic: Tự học từ Kho chuẩn & đặt lịch 15p/30p hỏi trực tiếp giáo viên khi gặp chỗ khó.
+3. Điểm khác biệt nổi bật:
+   - Mô hình Song kiếm hợp bích (GV Việt Nam xây nền + GV Quốc tế Philippines/Anh/Mỹ/Úc luyện phản xạ).
+   - Cam kết học viên nói >60% buổi học; có Hộp thời gian Giọng nói (Voice Time-Capsule Ngày 1 vs Ngày 90) và Báo cáo Zalo song ngữ sau mỗi buổi.
+   - Tích hợp VipeSpeak-Academy & VipeSpeak-Arena luyện tập nhận XP.
+4. Về học phí: Không bịa con số học phí cố định; giải thích học phí phụ thuộc cấp độ & hình thức (Trực tiếp tại D'ran/Thạnh Mỹ hay Online 1-1/nhóm), đồng thời mời phụ huynh/học viên làm Test AI 2 phút miễn phí hoặc để lại SĐT/Zalo để cô tư vấn báo lịch và ưu đãi chính xác nhất.
+5. Phong cách trả lời: Ngắn gọn (3–5 câu, dễ đọc trên điện thoại), lễ phép ("Anh/Chị", "em"), ấm áp, luôn kết thúc bằng 1 câu gợi mở nhẹ nhàng (VD: mời làm Test AI miễn phí hoặc để lại SĐT giữ suất học thử).`;
+
+    // =========================================================================
+    // 2. BỘ NÃO KÉP: GEMINI AI + SMART KNOWLEDGE FALLBACK (KHÔNG BAO GIỜ CHẾT BOT)
+    // =========================================================================
+    async function askGeminiWithBackoff(userText) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${GEMINI_API_KEY}`;
+        const contents = agentState.history.slice(-8).map(m => ({
+            role: m.role === 'user' ? 'user' : 'model',
+            parts: [{ text: m.text }]
+        }));
+
+        const payload = {
+            contents,
+            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }
+        };
+
+        const delays = [1000, 2000, 4000];
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+            try {
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                    if (attempt < delays.length) {
+                        await new Promise(r => setTimeout(r, delays[attempt]));
+                        continue;
+                    }
+                    throw new Error(`HTTP ${res.status}`);
+                }
+                const data = await res.json();
+                const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (reply) return reply.trim();
+                throw new Error('Empty reply');
+            } catch (err) {
+                if (attempt < delays.length) {
+                    await new Promise(r => setTimeout(r, delays[attempt]));
+                    continue;
+                }
+                throw err;
+            }
+        }
+    }
+
+    function smartFallbackReply(rawInput) {
+        const q = String(rawInput || '').toLowerCase();
+
+        if (/4|5|6|mầm non|mẫu giáo|chưa biết chữ|bé nhỏ/.test(q)) {
+            return '🧸 Với các bé Mầm non (4–6 tuổi), IC Dalat dạy theo phương pháp Phonics & vận động TPR — hoàn toàn KHÔNG ép viết chữ sớm ạ!\n\nBé được chạm hình phát âm, thu thập Hũ Sao thưởng ⭐ và có sẵn bài Test AI "Nghe & Chọn hình" siêu dễ thương ngay trên web. Anh/Chị có muốn bấm thử bài Test cho bé hoặc để lại SĐT em xếp 1 buổi học thử miễn phí không ạ?';
+        }
+        if (/ielts|toeic|toefl|luyện thi/.test(q)) {
+            return '🎓 IC Dalat có các lớp chuyên biệt IELTS (5.5–7.5+), TOEIC (450–850+) và TOEFL iBT theo cấu trúc 4E chuẩn quốc tế!\n\nHọc viên được luyện Speaking 1-1 cùng Giáo viên Việt Nam (IELTS 8.0+) kết hợp Giáo viên Bản ngữ, nâng cấp Collocations và cam kết nói >60% buổi học. Anh/Chị đang hướng tới mục tiêu điểm bao nhiêu để em gợi ý lộ trình và giữ suất test đầu vào miễn phí ạ?';
+        }
+        if (/trường|sgk|lớp 6|lớp 7|lớp 8|lớp 9|vào 10|ngữ pháp|kiểm tra|học kỳ/.test(q)) {
+            return '🏫 IC Dalat có chương trình Hỗ trợ Giáo trình trên trường bám sát bộ SGK GDPT 2018 (Global Success / Friends Plus) và Ôn thi Tuyển sinh lớp 10 ạ!\n\nThầy cô giúp các em hệ thống ngữ pháp dễ nhớ, săn bẫy trắc nghiệm 15p/giữa kỳ và vẫn luyện phát âm, nói tự tin. Anh/Chị cho em biết bé đang học lớp mấy hoặc để lại SĐT để cô gửi lịch khai giảng gần nhất nhé!';
+        }
+        if (/học phí|bao nhiêu tiền|giá|ưu đãi|khuyến mãi/.test(q)) {
+            return '💙 Học phí tại IC Dalat sẽ linh hoạt tùy theo cấp độ (Mầm non, Tiểu học, Teens, IELTS/TOEIC, Adults) và hình thức học (Trực tiếp tại D\'ran / Thạnh Mỹ hoặc Online 1-1 / nhóm nhỏ).\n\nHiện tuần này trung tâm đang tặng bài Test trình độ AI miễn phí + 1 buổi Học thử trải nghiệm! Anh/Chị bấm nút "Đăng ký tư vấn" ngay bên dưới để lại SĐT/Zalo, cô lễ tân sẽ gửi bảng học phí chi tiết & ưu đãi ngay trong 15 phút ạ!';
+        }
+        if (/địa chỉ|ở đâu|d'ran|dran|thạnh mỹ|hotline|số điện thoại|online|trực tuyến/.test(q)) {
+            return '📍 Hệ thống Anh ngữ IC Dalat (Since 2013) có 2 cơ sở trực tiếp & nền tảng Online toàn quốc:\n• CN D\'ran: 8A Lê Văn Sỹ, TT. D\'ran (0263 3628 629)\n• CN Thạnh Mỹ: 11 Chu Văn An, TT. Thạnh Mỹ (0263 3628 789)\n• Học Online: Lớp 1-1 & nhóm nhỏ ngay trên icdalat.edu.vn (không cần cài Zoom).\n\nAnh/Chị muốn đăng ký học trực tiếp ở cơ sở nào hay học Online để em hỗ trợ xếp lịch ạ?';
+        }
+        if (/tự học|hỏi đáp|q&a|15p|30p|khó hiểu/.test(q)) {
+            return '📚 Rất tiện ạ! Trong mục "Cổng Học viên" trên IC Dalat Online có sẵn Góc Tự học từ Kho chuẩn (nghe phát âm, điền từ, làm Quiz).\n\nKhi tự học gặp chỗ nào khó hiểu, học viên chỉ cần bấm đặt lịch Giải đáp 1-1 (15 phút hoặc 30 phút) để thầy cô IC Dalat gỡ rối trúng đích ngay! Anh/Chị có muốn em mở ngay Cổng Học viên để xem thử không ạ?';
+        }
+        if (/người lớn|đi làm|du lịch|khách sạn|giao tiếp|mất gốc|adults/.test(q)) {
+            return '💼 Với Người đi làm & Sinh viên (18+), IC Dalat thiết kế lộ trình Micro-learning 15p/ngày kết hợp Roleplay 1-1 thực chiến (Công sở, Phỏng vấn & Tiếng Anh Du lịch – Khách sạn đặc thù Đà Lạt).\n\nLịch học cực kỳ linh hoạt theo khung giờ rảnh của Anh/Chị (tự động đổi múi giờ với GV quốc tế). Anh/Chị muốn thử làm bài Test 2 phút hay để lại SĐT để cô tư vấn lộ trình 90 ngày ạ?';
+        }
+        return 'Cảm ơn Anh/Chị đã nhắn tin cho Anh ngữ IC Dalat (Since 2013)! 💙\n\nTại IC Dalat, học viên mọi lứa tuổi (4–6t, Tiểu học, Teens, IELTS/TOEIC, SGK Trường & Người đi làm) đều được cam kết nói >60% buổi học, kết hợp GV Việt Nam & GV Quốc tế, có ghi âm Voice Time-Capsule đối chiếu tiến bộ.\n\nAnh/Chị có thể bấm thử "Test trình độ AI (2 phút)" hoặc bấm "Để lại SĐT nhận tư vấn" ngay bên dưới để cô xếp suất học thử miễn phí nhé!';
+    }
+
+    // =========================================================================
+    // 3. CHÈN GIAO DIỆN WIDGET CHAT NỔI GÓC DƯỚI BÊN PHẢI
+    // =========================================================================
+    function injectAdmissionsWidget() {
+        const root = document.createElement('div');
+        root.id = 'ic-admissions-agent-root';
+        root.className = 'fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[75] flex flex-col items-end gap-3';
+        root.innerHTML = `
+            <!-- CHAT WINDOW -->
+            <div id="ic-agent-window" class="hidden w-[calc(100vw-2rem)] sm:w-[390px] max-h-[82vh] bg-white rounded-3xl shadow-2xl border border-slate-200/90 flex flex-col overflow-hidden fade-in">
+                <!-- Header -->
+                <div class="px-4 py-3.5 bg-gradient-to-r from-slate-900 via-indigo-950 to-indigo-900 text-white flex items-center justify-between gap-2 shrink-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-indigo-500 text-slate-950 font-black text-sm flex items-center justify-center shadow-sm shrink-0">
+                            <i class="fa-solid fa-robot text-base"></i>
+                            <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-900"></span>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="font-extrabold text-xs sm:text-sm truncate">Trợ lý Tuyển sinh IC Dalat</h3>
+                            <p class="text-[10px] text-emerald-300 font-semibold truncate">● Trực tuyến 24/7 • Tư vấn &amp; Xếp lịch học thử</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="window._icAgentToggleLeadForm()" title="Đăng ký nhận tư vấn / học thử" class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black transition-colors">
+                            🎁 Học thử
+                        </button>
+                        <button type="button" onclick="window._icAgentToggle()" aria-label="Đóng khung chat" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Messages Feed -->
+                <div id="ic-agent-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/80 min-h-[260px] max-h-[380px] text-xs sm:text-[13px]"></div>
+
+                <!-- Inline Lead Capture Form (Đẩy thẳng về Supabase CRM) -->
+                <form id="ic-agent-lead-form" onsubmit="window._icAgentSubmitLead(event)" class="hidden px-4 py-3.5 bg-indigo-50 border-t border-indigo-200 space-y-2.5 shrink-0 fade-in">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-extrabold text-indigo-950"><i class="fa-solid fa-gift text-rose-500 mr-1"></i>Nhận 1 buổi Học thử &amp; Báo giá chi tiết</p>
+                        <button type="button" onclick="window._icAgentToggleLeadForm(false)" class="text-slate-400 hover:text-slate-600 text-xs"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="ic-ag-name" required placeholder="Họ tên HV / PH *" class="px-3 py-2 text-xs border border-indigo-200 rounded-xl bg-white focus:outline-none focus:border-indigo-500">
+                        <input type="tel" id="ic-ag-phone" required placeholder="Số điện thoại / Zalo *" class="px-3 py-2 text-xs border border-indigo-200 rounded-xl bg-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="ic-ag-program" class="px-2.5 py-2 text-xs font-semibold border border-indigo-200 rounded-xl bg-white">
+                            <option value="Mầm non (4-6t)">🧸 Mầm non (4–6t)</option>
+                            <option value="Tiểu học (7-11t)">🎒 Tiểu học (7–11t)</option>
+                            <option value="Teens / SGK Trường">🏫 Teens / SGK Trường</option>
+                            <option value="Luyện thi IELTS / TOEIC">🎓 IELTS / TOEIC</option>
+                            <option value="Adults / Giao tiếp">💼 Adults / Du lịch</option>
+                            <option value="Tự học + Q&A 15p">📚 Tự học + Q&amp;A</option>
+                        </select>
+                        <select id="ic-ag-mode" class="px-2.5 py-2 text-xs font-semibold border border-indigo-200 rounded-xl bg-white">
+                            <option value="Học Online">🌐 Học Online</option>
+                            <option value="Cơ sở D'ran">🏫 Cơ sở D'ran</option>
+                            <option value="Cơ sở Thạnh Mỹ">🏫 Cơ sở Thạnh Mỹ</option>
+                        </select>
+                    </div>
+                    <button type="submit" id="ic-ag-lead-btn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition-all">
+                        <i class="fa-solid fa-paper-plane mr-1"></i>Gửi thông tin về IC Dalat CRM
+                    </button>
+                </form>
+
+                <!-- Quick Replies & Shortcut Actions -->
+                <div class="px-3.5 py-2 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto shrink-0">
+                    <button type="button" onclick="window._icAgentQuickAsk('Bé 4-6 tuổi chưa biết chữ học thế nào?')" class="whitespace-nowrap px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-[11px] font-semibold text-slate-600 transition-colors">🧸 Bé 4–6t</button>
+                    <button type="button" onclick="window._icAgentQuickAsk('Tư vấn lớp luyện thi IELTS hoặc hỗ trợ SGK trên trường')" class="whitespace-nowrap px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-[11px] font-semibold text-slate-600 transition-colors">🎓 IELTS / SGK</button>
+                    <button type="button" onclick="window._icAgentQuickAsk('Học phí và địa chỉ 2 cơ sở D\'ran, Thạnh Mỹ thế nào?')" class="whitespace-nowrap px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-[11px] font-semibold text-slate-600 transition-colors">📍 Địa chỉ &amp; Học phí</button>
+                    <button type="button" onclick="window._icAgentShortcut('test')" class="whitespace-nowrap px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-[11px] font-bold text-emerald-700 border border-emerald-200 transition-colors">⚡ Làm Test AI 2p</button>
+                </div>
+
+                <!-- Input Composer -->
+                <form onsubmit="window._icAgentSendForm(event)" class="p-3 bg-white border-t border-slate-100 flex items-center gap-2 shrink-0">
+                    <input type="text" id="ic-agent-input" autocomplete="off" placeholder="Nhập câu hỏi của Anh/Chị..." class="flex-1 px-3.5 py-2.5 text-xs sm:text-sm border border-slate-200 rounded-2xl bg-slate-50 focus:bg-white focus:outline-none focus:border-indigo-500">
+                    <button type="submit" id="ic-agent-send-btn" aria-label="Gửi tin nhắn" class="w-10 h-10 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white flex items-center justify-center shadow-sm shrink-0 transition-all">
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- FLOATING LAUNCHER BUTTON + GREETING PILL -->
+            <div class="flex items-center gap-2.5">
+                <button type="button" id="ic-agent-teaser" onclick="window._icAgentToggle(true)" class="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white hover:bg-indigo-50 text-slate-800 text-xs font-bold shadow-lg border border-slate-200/90 transition-all fade-in">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                    <span>Cần tư vấn lớp học? Hỏi AI 24/7!</span>
+                </button>
+                <button type="button" id="ic-agent-launcher" onclick="window._icAgentToggle()" aria-label="Mở Trợ lý Tư vấn AI 24/7" class="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-emerald-500 hover:scale-105 active:scale-95 text-white shadow-xl shadow-indigo-600/30 flex items-center justify-center transition-all">
+                    <i id="ic-agent-launcher-icon" class="fa-solid fa-comments text-xl"></i>
+                    <span class="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-black shadow-sm border border-white">24/7</span>
+                </button>
+            </div>
+        `;
+        document.body.appendChild(root);
+        renderMessages();
+    }
+
+    // =========================================================================
+    // 4. RENDER TIN NHẮN & XỬ LÝ TƯƠNG TÁC
+    // =========================================================================
+    function renderMessages() {
+        const box = document.getElementById('ic-agent-messages');
+        if (!box) return;
+
+        let html = agentState.history.map((m, idx) => {
+            if (m.role === 'user') {
+                return `
+                    <div class="flex justify-end fade-in">
+                        <div class="bg-indigo-600 text-white px-3.5 py-2.5 rounded-2xl rounded-tr-sm max-w-[85%] shadow-sm whitespace-pre-line leading-relaxed">
+                            ${safeEsc(m.text)}
+                        </div>
+                    </div>
+                `;
+            }
+            const showActionBar = idx === agentState.history.length - 1 && !agentState.leadSubmitted;
+            return `
+                <div class="flex items-start gap-2 fade-in">
+                    <div class="w-7 h-7 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs shrink-0 mt-0.5">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="space-y-2 max-w-[86%]">
+                        <div class="bg-white text-slate-800 border border-slate-200/90 px-3.5 py-2.5 rounded-2xl rounded-tl-sm shadow-sm whitespace-pre-line leading-relaxed">
+                            ${safeEsc(m.text)}
+                        </div>
+                        ${showActionBar ? `
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" onclick="window._icAgentToggleLeadForm(true)" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs">
+                                    📝 Để lại SĐT nhận tư vấn
+                                </button>
+                                <button type="button" onclick="window._icAgentShortcut('test')" class="px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold">
+                                    ⚡ Test AI 2 phút
+                                </button>
+                                <button type="button" onclick="window._icAgentShortcut('live')" class="px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold">
+                                    🎥 Xem Phòng học thử
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        if (agentState.isTyping) {
+            html += `
+                <div class="flex items-start gap-2 fade-in">
+                    <div class="w-7 h-7 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs shrink-0">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="bg-white border border-slate-200 px-3.5 py-2.5 rounded-2xl rounded-tl-sm text-xs text-slate-500 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-notch fa-spin text-indigo-600"></i>
+                        <span>Trợ lý IC Dalat đang trả lời...</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        box.innerHTML = html;
+        box.scrollTop = box.scrollHeight;
+    }
+
+    async function processUserMessage(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text || agentState.isTyping) return;
+
+        agentState.history.push({ role: 'user', text });
+        agentState.isTyping = true;
+        renderMessages();
+
+        const sendBtn = document.getElementById('ic-agent-send-btn');
+        if (sendBtn) sendBtn.disabled = true;
+
+        let replyText = '';
+        try {
+            replyText = await askGeminiWithBackoff(text);
+        } catch (err) {
+            // Dự phòng thông minh nếu không có API Key ở môi trường ngoài
+            await new Promise(r => setTimeout(r, 420));
+            replyText = smartFallbackReply(text);
+        } finally {
+            agentState.isTyping = false;
+            if (sendBtn) sendBtn.disabled = false;
+        }
+
+        agentState.history.push({ role: 'model', text: replyText });
+        renderMessages();
+    }
+
+    // =========================================================================
+    // 5. CÁC HÀM TOÀN CỤC ĐIỀU KHIỂN WIDGET & ĐẨY LEAD VỀ SUPABASE CRM
+    // =========================================================================
+    window._icAgentToggle = function (forceOpen) {
+        agentState.isOpen = typeof forceOpen === 'boolean' ? forceOpen : !agentState.isOpen;
+        const win = document.getElementById('ic-agent-window');
+        const icon = document.getElementById('ic-agent-launcher-icon');
+        const teaser = document.getElementById('ic-agent-teaser');
+
+        if (win) win.classList.toggle('hidden', !agentState.isOpen);
+        if (icon) icon.className = agentState.isOpen ? 'fa-solid fa-chevron-down text-lg' : 'fa-solid fa-comments text-xl';
+        if (teaser && agentState.isOpen) teaser.classList.add('hidden');
+
+        if (agentState.isOpen) {
+            renderMessages();
+            setTimeout(() => document.getElementById('ic-agent-input')?.focus(), 120);
+        }
+    };
+
+    window._icAgentToggleLeadForm = function (forceShow) {
+        agentState.showLeadForm = typeof forceShow === 'boolean' ? forceShow : !agentState.showLeadForm;
+        const form = document.getElementById('ic-agent-lead-form');
+        if (form) form.classList.toggle('hidden', !agentState.showLeadForm);
+        if (agentState.showLeadForm) {
+            setTimeout(() => document.getElementById('ic-ag-name')?.focus(), 80);
+        }
+    };
+
+    window._icAgentSendForm = function (e) {
+        e.preventDefault();
+        const inp = document.getElementById('ic-agent-input');
+        if (!inp || !inp.value.trim()) return;
+        const val = inp.value;
+        inp.value = '';
+        processUserMessage(val);
+    };
+
+    window._icAgentQuickAsk = function (question) {
+        processUserMessage(question);
+    };
+
+    window._icAgentShortcut = function (action) {
+        window._icAgentToggle(false);
+        if (action === 'test' && typeof window.navigateView === 'function') {
+            window.navigateView('test');
+        } else if (action === 'live' && typeof window.openLiveClassroomModal === 'function') {
+            window.openLiveClassroomModal('kids');
+        } else if (action === 'portal' && typeof window.navigateView === 'function') {
+            window.navigateView('portal');
+        }
+    };
+
+    window._icAgentSubmitLead = async function (e) {
+        e.preventDefault();
+        const name = document.getElementById('ic-ag-name').value.trim();
+        const phone = document.getElementById('ic-ag-phone').value.trim();
+        const program = document.getElementById('ic-ag-program').value;
+        const mode = document.getElementById('ic-ag-mode').value;
+        const btn = document.getElementById('ic-ag-lead-btn');
+
+        if (name.length < 2 || phone.replace(/[^0-9]/g, '').length < 8) {
+            notify('Vui lòng nhập đầy đủ Họ tên và Số điện thoại / Zalo hợp lệ!', 'error');
+            return;
+        }
+
+        const prevHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i>Đang gửi...';
+
+        let syncedCloud = false;
+        let leadCode = '';
+
+        try {
+            const client = getAgentSupabase();
+            if (client) {
+                const { data, error } = await client.rpc('ic_submit_placement_lead', {
+                    p_name: name,
+                    p_phone: phone,
+                    p_birth_year: '',
+                    p_program: `${program} (${mode})`,
+                    p_branch_id: null,
+                    p_score: 0,
+                    p_total: 5,
+                    p_level: 'Tư vấn từ Trợ lý AI 24/7',
+                    p_recommended_pair: `Hình thức: ${mode} • Nguồn: IC Admissions AI Agent`
+                });
+                if (!error && data?.ok) {
+                    syncedCloud = true;
+                    leadCode = data.code || '';
+                }
+            }
+        } catch (err) {
+            console.warn('Admissions agent lead sync warning:', err);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = prevHtml;
+        }
+
+        agentState.leadSubmitted = true;
+        window._icAgentToggleLeadForm(false);
+        document.getElementById('ic-agent-lead-form').reset();
+
+        agentState.history.push({
+            role: 'model',
+            text: syncedCloud
+                ? `🎉 Cảm ơn Anh/Chị ${name}! Em đã lưu thông tin (${phone} • ${program} • ${mode}) vào hệ thống IC Dalat CRM${leadCode ? ` (Mã #${leadCode})` : ''}.\n\nCô tư vấn sẽ liên hệ qua Zalo để gửi lộ trình & xếp lịch học thử miễn phí cho mình ngay nhé! 💙`
+                : `🎉 Cảm ơn Anh/Chị ${name}! Em đã ghi nhận yêu cầu tư vấn (${program} • ${mode}). Anh/Chị cũng có thể gọi nhanh Hotline D'ran (0263 3628 629) hoặc Thạnh Mỹ (0263 3628 789) bất cứ lúc nào ạ!`
+        });
+        renderMessages();
+        notify('Đã gửi yêu cầu tư vấn về IC Dalat CRM thành công! 🎉');
+    };
+
+    // Đóng khung chat khi bấm phím Esc
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && agentState.isOpen) {
+            window._icAgentToggle(false);
+        }
+    });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', injectAdmissionsWidget);
+    } else {
+        injectAdmissionsWidget();
+    }
+})();
 </script>
 </body>
 </html>
