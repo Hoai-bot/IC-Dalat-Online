@@ -5887,6 +5887,83 @@
         bootSelfStudyAddon();
     }
 })();
+</script><!-- =========================================================================
+     IC DALAT ONLINE ADD-ON 7: TỰ ĐỘNG CHỌN GIỌNG NỮ TIẾNG ANH TOÀN TRANG
+     - Tự động ưu tiên giọng nữ tiếng Anh tự nhiên (Aria, Jenny, Zira, Samantha,
+       Google US/UK Female...) và loại bỏ giọng nam mặc định (Microsoft David/Mark)
+     - Áp dụng đồng bộ cho: Test trẻ em 4–6t, 9 Slide học thử, Đề cương & Tự học
+     Hướng dẫn: Dán ngay phía trên thẻ </body> ở cuối file index.html (KHÔNG xóa phần cũ)
+     ========================================================================= -->
+
+<script>
+(function initIcDalatFemaleEnglishVoice() {
+    if (!('speechSynthesis' in window)) return;
+
+    let cachedVoices = [];
+
+    function loadVoices() {
+        const list = window.speechSynthesis.getVoices() || [];
+        if (list.length) cachedVoices = list;
+        return cachedVoices;
+    }
+
+    loadVoices();
+    window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
+
+    // Chọn giọng nữ tiếng Anh tự nhiên tốt nhất có sẵn trên máy người dùng
+    function pickFemaleEnglishVoice() {
+        const voices = loadVoices();
+        const enVoices = voices.filter(v => /^en[-_]/i.test(v.lang || ''));
+        if (!enVoices.length) return null;
+
+        const femaleKeywords = [
+            'aria', 'jenny', 'samantha', 'google us english', 'google uk english female',
+            'zira', 'ava', 'sonia', 'libby', 'victoria', 'karen', 'susan', 'hazel',
+            'emma', 'tessa', 'moira', 'fiona', 'natasha', 'clara', 'female'
+        ];
+        const maleKeywords = [
+            'david', 'mark', 'george', 'guy', 'daniel', 'alex', 'james', 'ryan', 'richard', 'male'
+        ];
+
+        // 1. Ưu tiên khớp đúng danh sách giọng nữ tự nhiên
+        for (const kw of femaleKeywords) {
+            const found = enVoices.find(v => (v.name || '').toLowerCase().includes(kw));
+            if (found) return found;
+        }
+
+        // 2. Dự phòng: lấy giọng tiếng Anh bất kỳ không phải giọng nam
+        const nonMale = enVoices.find(v => {
+            const name = (v.name || '').toLowerCase();
+            return !maleKeywords.some(m => name.includes(m));
+        });
+        return nonMale || enVoices[0];
+    }
+
+    // Tự động áp dụng giọng nữ cho mọi lệnh đọc tiếng Anh trên toàn trang
+    try {
+        const nativeSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
+        window.speechSynthesis.speak = function (utterance) {
+            try {
+                if (utterance && (!utterance.lang || /^en/i.test(utterance.lang))) {
+                    const femaleVoice = pickFemaleEnglishVoice();
+                    if (femaleVoice) {
+                        utterance.voice = femaleVoice;
+                        utterance.lang = femaleVoice.lang || 'en-US';
+                    }
+                    // Tăng nhẹ cao độ để giọng cô giáo ấm và trong trẻo hơn với trẻ nhỏ
+                    if (!utterance.pitch || utterance.pitch === 1) {
+                        utterance.pitch = 1.08;
+                    }
+                }
+            } catch (err) {
+                console.warn('Female voice selector warning:', err);
+            }
+            return nativeSpeak(utterance);
+        };
+    } catch (err) {
+        console.warn('Could not wrap speechSynthesis.speak:', err);
+    }
+})();
 </script>
 </body>
 </html>
