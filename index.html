@@ -3744,6 +3744,745 @@
         bootCurriculumAddon();
     }
 })();
+</script><!-- =========================================================================
+     IC DALAT ONLINE ADD-ON 4: BỘ 9 SLIDE HỌC THỬ TƯƠNG TÁC TRONG PHÒNG HỌC LIVE
+     - Tích hợp trọn bộ 9 Slide cho Mầm non (4–6t): "Magic Box: Animals & Colors"
+     - Tích hợp trọn bộ 9 Slide cho Tiểu học (7–11t): "Little Da Lat Ambassador"
+     - Có nút chuyển Slide 1 -> 9, Gợi ý lời thoại GV (Teacher Script),
+       Game tương tác trực tiếp (Peek-a-Boo, What's Missing, Lego câu, Mini Quiz)
+       và nút Copy Báo cáo Zalo chuẩn từng độ tuổi.
+     Hướng dẫn: Copy toàn bộ đoạn này dán ngay phía trên thẻ </body> ở cuối file index.html
+     ========================================================================= -->
+
+<script>
+(function initIcDalatDemoSlidesLiveClassroom() {
+    // =========================================================================
+    // 1. TIỆN ÍCH AN TOÀN & TRẠNG THÁI BỘ SLIDE
+    // =========================================================================
+    const safeEsc = (str) => {
+        if (typeof window.escapeHTML === 'function') return window.escapeHTML(str);
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    };
+
+    const notify = (msg, type = 'success') => {
+        if (typeof window.showToast === 'function') window.showToast(msg, type);
+    };
+
+    const speak = (text, rate = 0.9) => {
+        if (!text) return;
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            u.rate = rate;
+            window.speechSynthesis.speak(u);
+        }
+    };
+
+    const awardStar = () => {
+        if (typeof window.awardClassroomStar === 'function') {
+            window.awardClassroomStar();
+        }
+    };
+
+    const copyTextSafe = (text, msg) => {
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text)
+                .then(() => notify(msg))
+                .catch(() => fallbackCopy(text, msg));
+        } else {
+            fallbackCopy(text, msg);
+        }
+    };
+
+    function fallbackCopy(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        notify(msg);
+    }
+
+    const deckState = {
+        deck: 'preschool',      // 'preschool' (4–6t) | 'primary' (7–11t)
+        slideIdx: 0,            // 0 .. 8 (Slide 1 .. Slide 9)
+        showTeacherCue: true,
+        // Trạng thái tương tác trên từng slide
+        peekRevealed: { dog: false, cat: false },
+        missingHiddenIdx: -1,
+        hideRoleplayHints: false,
+        legoHiddenIdx: -1,
+        preschoolChallengeStep: 0,
+        primaryQuizDone: {},
+        listenTouchDone: false
+    };
+
+    // =========================================================================
+    // 2. GỢI Ý LỜI THOẠI GIÁO VIÊN (TEACHER CUES) CHO 2 BỘ SLIDE 1–9
+    // =========================================================================
+    const PRESCHOOL_CUES = [
+        'Slide 1 (0–5p): Vẫy tay chào, hát ngắn "Hello, hello, how are you?", mời bé chạm hình cảm xúc & tặng Sao #1 ⭐.',
+        'Slide 2 (5–9p): Gõ màn hình "Knock, knock!" rồi chạm từng thẻ đọc chậm Phonics (d-d-dog, c-c-cat, a-a-apple, b-b-blue) kèm động tác tay.',
+        'Slide 3 (9–13p): Bấm loa hoặc giả tiếng kêu "Meow! Meow!" để bé chạm đúng con vật.',
+        'Slide 4 (13–16p): Chơi TPR! Hô "Find something BLUE! 3-2-1 GO!" cho bé chạy tìm đồ màu xanh giơ lên camera.',
+        'Slide 5 (16–20p): Chơi Peek-a-Boo! Hỏi "Who is hiding?" để bé đoán "It\'s a dog / cat!" rồi bấm mở bụi cây.',
+        'Slide 6 (20–24p): Bấm "Mở Bảng trắng vẽ chung" để bé vẽ quả táo đỏ hoặc nối hình con vật với bóng.',
+        'Slide 7 (24–28p): Chạm từng ngôi sao đếm 1-2-3 cùng bé và vỗ tay đọc nhịp bài vè (Chant).',
+        'Slide 8 (28–31p): Chơi nhanh 2 vòng Nghe & Chọn hình để bé nhận Sao #9 & #10 ⭐ (đầy hũ sao!).',
+        'Slide 9 (31–35p): Dẫn bé đọc câu ngắn thu âm 15s (Voice Time-Capsule) rồi bấm Copy Báo cáo Zalo gửi phụ huynh.'
+    ];
+
+    const PRIMARY_CUES = [
+        'Slide 1 (0–5p): Chào năng lượng cao "Welcome to IC Dalat!", hỏi cảm xúc của bé và tặng ngay Sao #1 ⭐ để phá băng.',
+        'Slide 2 (5–10p): Chạm từng thẻ phát âm chuẩn; chú ý sửa âm cuối /st/ (forest) và /l/ (cool, peaceful) kèm động tác TPR.',
+        'Slide 3 (10–15p): Bấm nghe lệnh hoặc đọc "Find the flower garden!" để bé bấm chọn đúng địa điểm và đọc to lại từ.',
+        'Slide 4 (15–19p): Luyện ghép câu Lego theo nhịp vỗ tay; bấm ẩn từng khối để kiểm tra trí nhớ của bé.',
+        'Slide 5 (19–22p): Game What\'s Missing! Hô "Close your eyes!" rồi bấm nút Giấu ngẫu nhiên 1 hình để bé đọc nguyên câu.',
+        'Slide 6 (22–29p): Bấm mở Bảng trắng! Đọc lệnh vẽ "Draw a big pine tree, 3 red flowers, a happy sun" rồi để bé thuyết trình.',
+        'Slide 7 (29–35p): Đóng vai du khách Anh hỏi đường. Lượt 1 bật gợi ý, Lượt 2 bấm "Ẩn gợi ý" để bé nói tự do 3 câu.',
+        'Slide 8 (35–37p): Chơi nhanh 3 câu VipeSpeak-Arena để nhận Sao #9 & #10 ⭐ (+50 XP).',
+        'Slide 9 (37–40p): Mời bé đọc 3 câu "Đại sứ Đà Lạt" thu âm Ngày 1 và bấm Copy Báo cáo Zalo gửi ngay cho phụ huynh.'
+    ];
+
+    // =========================================================================
+    // 3. RENDER NỘI DUNG CHI TIẾT 9 SLIDE — BỘ A: MẦM NON (4–6 TUỔI)
+    // =========================================================================
+    function renderPreschoolSlide(idx) {
+        if (idx === 0) {
+            return `
+                <div class="flex-1 flex flex-col justify-center items-center text-center space-y-4 py-2">
+                    <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">🧸 MAGIC BOX • HELLO SONG</span>
+                    <h3 class="text-2xl sm:text-3xl font-black text-slate-900">HELLO! HOW ARE YOU? 👋</h3>
+                    <div class="grid grid-cols-2 gap-4 w-full max-w-md pt-1">
+                        <button type="button" onclick="window._dsPreschoolMood('I am happy!')" class="p-5 rounded-3xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 flex flex-col items-center gap-2 active:scale-95 transition-all">
+                            <span class="text-6xl select-none">😊</span>
+                            <span class="font-black text-emerald-900 text-base">Happy!</span>
+                        </button>
+                        <button type="button" onclick="window._dsPreschoolMood('I am super happy!')" class="p-5 rounded-3xl border-2 border-amber-200 bg-amber-50 hover:bg-amber-100 flex flex-col items-center gap-2 active:scale-95 transition-all">
+                            <span class="text-6xl select-none">🤩</span>
+                            <span class="font-black text-amber-900 text-base">Super Happy!</span>
+                        </button>
+                    </div>
+                    <button type="button" onclick="window._dsHighFive()" class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-sm active:scale-95">
+                        ✋ Đập tay High-Five cùng cô (+1 ⭐)
+                    </button>
+                </div>
+            `;
+        }
+
+        if (idx === 1) {
+            const cards = [
+                { emoji: '🐶', word: 'Dog', speakTxt: 'd, d, dog! Woof, woof!', bg: 'bg-sky-50 border-sky-200 hover:bg-sky-100 text-sky-800' },
+                { emoji: '🐱', word: 'Cat', speakTxt: 'c, c, cat! Meow, meow!', bg: 'bg-amber-50 border-amber-200 hover:bg-amber-100 text-amber-800' },
+                { emoji: '🍎', word: 'Apple', speakTxt: 'a, a, apple! Crunch, crunch!', bg: 'bg-rose-50 border-rose-200 hover:bg-rose-100 text-rose-800' },
+                { emoji: '🔵', word: 'Blue', speakTxt: 'b, b, blue! Blue!', bg: 'bg-indigo-50 border-indigo-200 hover:bg-indigo-100 text-indigo-800' }
+            ];
+            return `
+                <div class="flex-1 flex flex-col justify-between space-y-3">
+                    <div class="text-center">
+                        <h3 class="text-lg sm:text-xl font-black text-slate-900">🎁 MAGIC BOX — Chạm hình nghe Phonics!</h3>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 sm:gap-4 flex-1">
+                        ${cards.map(c => `
+                            <button type="button" onclick="window._dsSpeakWord('${safeEsc(c.speakTxt)}', 0.8)" class="p-4 rounded-3xl border-2 ${c.bg} flex flex-col items-center justify-center gap-1.5 active:scale-95 transition-all shadow-sm">
+                                <span class="text-5xl sm:text-6xl select-none">${c.emoji}</span>
+                                <span class="font-black text-slate-900 text-lg sm:text-xl">${c.word} <i class="fa-solid fa-volume-high text-xs ml-1 opacity-70"></i></span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        if (idx === 2) {
+            return `
+                <div class="flex-1 flex flex-col justify-center items-center text-center space-y-4">
+                    <h3 class="text-xl sm:text-2xl font-black text-slate-900">🔊 WHO SAYS "MEOW, MEOW"?</h3>
+                    <button type="button" onclick="window._dsSpeakWord('Meow, meow! Who says meow?', 0.85)" class="px-5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-sm active:scale-95">
+                        <i class="fa-solid fa-volume-high mr-1.5"></i>Bấm nghe tiếng kêu!
+                    </button>
+                    <div class="grid grid-cols-3 gap-3 sm:gap-4 w-full max-w-lg pt-1">
+                        <button type="button" onclick="window._dsCheckListenTouch(false, 'Dog says woof woof!')" class="p-5 rounded-3xl border-2 border-sky-200 bg-sky-50 hover:bg-sky-100 flex flex-col items-center gap-1 active:scale-95">
+                            <span class="text-5xl sm:text-6xl">🐶</span>
+                            <span class="font-bold text-xs text-slate-700">Dog</span>
+                        </button>
+                        <button type="button" onclick="window._dsCheckListenTouch(true, 'Yes! Cat says meow meow!')" class="p-5 rounded-3xl border-2 ${deckState.listenTouchDone ? 'border-emerald-500 bg-emerald-100 ring-2 ring-emerald-400' : 'border-amber-200 bg-amber-50 hover:bg-amber-100'} flex flex-col items-center gap-1 active:scale-95">
+                            <span class="text-5xl sm:text-6xl">🐱</span>
+                            <span class="font-bold text-xs text-slate-700">Cat</span>
+                        </button>
+                        <button type="button" onclick="window._dsCheckListenTouch(false, 'Apple is yummy!')" class="p-5 rounded-3xl border-2 border-rose-200 bg-rose-50 hover:bg-rose-100 flex flex-col items-center gap-1 active:scale-95">
+                            <span class="text-5xl sm:text-6xl">🍎</span>
+                            <span class="font-bold text-xs text-slate-700">Apple</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        if (idx === 3) {
+            return `
+                <div class="flex-1 flex flex-col justify-center items-center text-center space-y-5 bg-sky-50/70 rounded-2xl border-2 border-sky-200 p-6">
+                    <div class="text-6xl sm:text-7xl animate-bounce">🔎🔵</div>
+                    <h3 class="text-2xl sm:text-3xl font-black text-sky-900">COLOR HUNT: FIND BLUE!</h3>
+                    <p class="text-xs sm:text-sm font-semibold text-sky-800 max-w-md">Bé hãy đứng dậy chạy tìm 1 món đồ <strong>MÀU XANH DƯƠNG (BLUE)</strong> trong phòng rồi giơ lên khoe cô nhé!</p>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button type="button" onclick="window._dsSpeakWord('Go find something blue! Three, two, one, go!', 0.85)" class="px-5 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow-sm">
+                            <i class="fa-solid fa-play mr-1.5"></i>Đọc lệnh "3-2-1 GO!"
+                        </button>
+                        <button type="button" onclick="window._dsHighFive()" class="px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm shadow-sm">
+                            ⭐ Bé tìm thấy rồi! (+1 Sao)
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        if (idx === 4) {
+            return `
+                <div class="flex-1 flex flex-col justify-center items-center text-center space-y-4">
+                    <h3 class="text-xl sm:text-2xl font-black text-slate-900">🌲 PEEK-A-BOO! WHO IS IT?</h3>
+                    <p class="text-xs text-slate-500">Bấm vào bụi cây thông để mở con vật đang trốn bên trong!</p>
+                    <div class="grid grid-cols-2 gap-4 w-full max-w-md">
+                        <button type="button" onclick="window._dsTogglePeek('dog')" class="p-6 rounded-3xl border-2 ${deckState.peekRevealed.dog ? 'border-emerald-400 bg-emerald-50' : 'border-emerald-200 bg-emerald-100/70 hover:bg-emerald-200/70'} flex flex-col items-center gap-2 transition-all active:scale-95">
+                            <span class="text-6xl select-none">${deckState.peekRevealed.dog ? '🐶' : '🌲'}</span>
+                            <span class="font-black text-base text-slate-900">${deckState.peekRevealed.dog ? "It's a Dog!" : 'Bấm mở bụi cây #1'}</span>
+                        </button>
+                        <button type="button" onclick="window._dsTogglePeek('cat')" class="p-6 rounded-3xl border-2 ${deckState.peekRevealed.cat ? 'border-amber-400 bg-amber-50' : 'border-emerald-200 bg-emerald-100/70 hover:bg-emerald-200/70'} flex flex-col items-center gap-2 transition-all active:scale-95">
+                            <span class="text-6xl select-none">${deckState.peekRevealed.cat ? '🐱' : '🌲'}</span>
+                            <span class="font-black text-base text-slate-900">${deckState.peekRevealed.cat ? "It's a Cat!" : 'Bấm mở bụi cây #2'}</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        if (idx === 5) {
+            return `
+                <div class="flex-1 flex flex-col justify-center items-center text-center space-y-4 bg-indigo-50/60 rounded-2xl border-2 border-indigo-200 p-5">
+                    <div class="flex items-center gap-5 text-5xl">
+                        <span>🐶</span><span>🐱</span><span>🍎</span>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-black text-slate-900">🖍️ DRAW &amp; MATCH ON WHITEBOARD!</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 max-w-md">Mở Bảng trắng để bé dùng chuột hoặc ngón tay vẽ quả táo đỏ <strong>🍎 Red Apple</strong> hoặc vẽ chú chó con dễ thương!</p>
+                    <button type="button" onclick="window.setAdaptiveStageTab && window.setAdaptiveStageTab('whiteboard')" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md active:scale-95">
+                        <i class="fa-solid fa-pen-nib mr-1.5"></i>Mở Bảng trắng vẽ chung ngay!
+                    </button>
+                </div>
+            `;
+        }
+
+        if (idx === 6) {
+            return `
+                <div class="flex-1 flex flex-col justify-center items-center text-center space-y-4">
+                    <h3 class="text-xl sm:text-2xl font-black text-slate-900">⭐ COUNT 1 – 2 – 3 &amp; CHANT!</h3>
+                    <div class="grid grid-cols-3 gap-3 w-full max-w-md">
+                        <button type="button" onclick="window._dsSpeakWord('One! One star!', 0.85)" class="p-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 active:scale-95">
+                            <div class="text-3xl">⭐</div>
+                            <p class="font-black text-slate-900 mt-1">1 • One</p>
+                        </button>
+                        <button type="button" onclick="window._dsSpeakWord('Two! Two stars!', 0.85)" class="p-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 active:scale-95">
+                            <div class="text-3xl">⭐⭐</div>
+                            <p class="font-black text-slate-900 mt-1">2 • Two</p>
+                        </button>
+                        <button type="button" onclick="window._dsSpeakWord('Three! Three stars!', 0.85)" class="p-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 active:scale-95">
+                            <div class="text-3xl">⭐⭐⭐</div>
+                            <p class="font-black text-slate-900 mt-1">3 • Three</p>
+                        </button>
+                    </div>
+                    <button type="button" onclick="window._dsSpeakWord('One, two, three! Look at me! Dog, cat, apple, I am happy!', 0.85)" class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm">
+                        🎵 Nghe &amp; Vỗ tay đọc nhịp Chant!
+                    </button>
+                </div>
+            `;
+        }
+
+        if (idx === 7) {
+            const round = deckState.preschoolChallengeStep % 2;
+            const cfg = round === 0
+                ? { q: 'Vòng 1/2: Bé chạm vào quả APPLE nhé!', audio: 'Touch the apple!', a: { e: '🍎', l: 'Apple', ok: true }, b: { e: '🍌', l: 'Banana', ok: false } }
+                : { q: 'Vòng 2/2: Bé chạm vào màu BLUE nhé!', audio: 'Touch the color blue!', a: { e: '🔴', l: 'Red', ok: false }, b: { e: '🔵', l: 'Blue', ok: true } };
+            return `
+                <div class="flex-1 flex flex-col justify-center items-center text-center space-y-4">
+                    <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">🏆 MINI STAR CHALLENGE</span>
+                    <h3 class="text-lg sm:text-xl font-black text-slate-900">${cfg.q}</h3>
+                    <button type="button" onclick="window._dsSpeakWord('${cfg.audio}', 0.82)" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">
+                        <i class="fa-solid fa-volume-high mr-1"></i>Nghe cô đọc
+                    </button>
+                    <div class="grid grid-cols-2 gap-4 w-full max-w-md">
+                        <button type="button" onclick="window._dsPreschoolChallengePick(${cfg.a.ok})" class="p-6 rounded-3xl border-2 border-slate-200 bg-slate-50 hover:bg-amber-50 flex flex-col items-center gap-1 active:scale-95">
+                            <span class="text-6xl">${cfg.a.e}</span>
+                            <span class="font-bold text-sm text-slate-700">${cfg.a.l}</span>
+                        </button>
+                        <button type="button" onclick="window._dsPreschoolChallengePick(${cfg.b.ok})" class="p-6 rounded-3xl border-2 border-slate-200 bg-slate-50 hover:bg-amber-50 flex flex-col items-center gap-1 active:scale-95">
+                            <span class="text-6xl">${cfg.b.e}</span>
+                            <span class="font-bold text-sm text-slate-700">${cfg.b.l}</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Slide 9: Voice Time-Capsule & Copy Preschool Zalo Report
+        return `
+            <div class="flex-1 flex flex-col justify-center items-center text-center space-y-4 bg-gradient-to-br from-amber-50 to-emerald-50 rounded-2xl border-2 border-amber-200 p-5">
+                <div class="text-5xl">🎙️🏅</div>
+                <h3 class="text-xl sm:text-2xl font-black text-slate-900">MY FIRST VOICE — NGÀY 1!</h3>
+                <div class="p-3.5 rounded-2xl bg-white border border-amber-200 max-w-lg text-sm font-bold text-slate-800 italic">
+                    "Hello! My name is [Tên bé]. I'm happy! Dog, cat, apple, blue. Bye-bye!"
+                </div>
+                <div class="flex flex-wrap justify-center gap-2.5 pt-1">
+                    <button type="button" onclick="window._dsSpeakWord('Hello! I am happy! Dog, cat, apple, blue. Bye bye!', 0.85)" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold">
+                        <i class="fa-solid fa-volume-high mr-1"></i>Nghe mẫu câu
+                    </button>
+                    <button type="button" onclick="window._dsCopyDemoZalo('preschool')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
+                        <i class="fa-regular fa-copy mr-1"></i>Copy Báo cáo Zalo Mầm non
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    // =========================================================================
+    // 4. RENDER NỘI DUNG CHI TIẾT 9 SLIDE — BỘ B: TIỂU HỌC (7–11 TUỔI)
+    // =========================================================================
+    function renderPrimarySlide(idx) {
+        const vocab4 = [
+            { emoji: '🌲', word: 'Pine forest', ipa: '/paɪn ˈfɒr.ɪst/', vi: 'Rừng thông', bg: 'bg-emerald-50 border-emerald-200 hover:bg-emerald-100 text-emerald-800' },
+            { emoji: '🌸', word: 'Flower garden', ipa: '/ˈflaʊ.ər ˈɡɑː.dən/', vi: 'Vườn hoa', bg: 'bg-pink-50 border-pink-200 hover:bg-pink-100 text-pink-800' },
+            { emoji: '🌬️', word: 'Cool weather', ipa: '/kuːl ˈweð.ər/', vi: 'Thời tiết mát mẻ', bg: 'bg-sky-50 border-sky-200 hover:bg-sky-100 text-sky-800' },
+            { emoji: '😌', word: 'Peaceful', ipa: '/ˈpiːs.fəl/', vi: 'Yên bình', bg: 'bg-amber-50 border-amber-200 hover:bg-amber-100 text-amber-800' }
+        ];
+
+        if (idx === 0) {
+            return `
+                <div class="flex-1 flex flex-col justify-center items-center text-center space-y-4 py-2">
+                    <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">🎒 IC KIDS TIỂU HỌC • DEMO LESSON</span>
+                    <h3 class="text-2xl sm:text-3xl font-black text-slate-900">LITTLE DA LAT AMBASSADOR 🌲🌸</h3>
+                    <p class="text-xs sm:text-sm text-slate-600">Nhiệm vụ hôm nay: Trở thành <strong>Đại sứ nhí Đà Lạt</strong> và thu thập trọn bộ <strong>10/10 ⭐</strong>!</p>
+                    <div class="flex flex-wrap justify-center gap-3 pt-1">
+                        <button type="button" onclick="window._dsPreschoolMood('I am happy today!')" class="px-4 py-3 rounded-2xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 font-bold text-sm">😊 Happy</button>
+                        <button type="button" onclick="window._dsPreschoolMood('I am super excited!')" class="px-4 py-3 rounded-2xl border-2 border-amber-200 bg-amber-50 hover:bg-amber-100 font-bold text-sm">🤩 Super Excited</button>
+                        <button type="button" onclick="window._dsPreschoolMood('I am a little sleepy, let us wake up!')" class="px-4 py-3 rounded-2xl border-2 border-sky-200 bg-sky-50 hover:bg-sky-100 font-bold text-sm">😴 Sleepy</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        if (idx === 1) {
+            return `
+                <div class="flex-1 flex flex-col justify-between space-y-3">
+                    <div class="text-center">
+                        <h3 class="text-base sm:text-lg font-black text-slate-900">Touch &amp; Say: 4 Từ khóa Vàng về Đà Lạt</h3>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 flex-1">
+                        ${vocab4.map(v => `
+                            <button type="button" onclick="window._dsSpeakWord('${v.word}', 0.88)" class="p-3.5 rounded-2xl border-2 ${v.bg} flex flex-col items-center justify-center gap-1 active:scale-95 transition-all">
+                                <span class="text-4xl sm:text-5xl select-none">${v.emoji}</span>
+                                <span class="font-black text-slate-900 text-sm sm:text-base mt-1">${v.word}</span>
+                                <span class="text-[11px] text-slate-500 font-mono">${v.ipa}</span>
+                                <span class="text-xs font-bold">${v.vi} <i class="fa-solid fa-volume-high ml-1"></i></span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        if (idx === 2) {
+            return `
+                <div class="flex-1 flex flex-col justify-center items-center text-center space-y-4">
+                    <h3 class="text-lg sm:text-xl font-black text-slate-900">🔎 LISTEN &amp; FIND IT!</h3>
+                    <button type="button" onclick="window._dsSpeakWord('Where is the flower garden? Touch the flower garden!', 0.88)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+                        <i class="fa-solid fa-volume-high mr-1"></i>Nghe câu hỏi của cô
+                    </button>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
+                        ${vocab4.map((v, i) => `
+                            <button type="button" onclick="window._dsCheckListenTouch(${i === 1}, '${v.word}!')" class="p-4 rounded-2xl border-2 ${v.bg} flex flex-col items-center gap-1 active:scale-95">
+                                <span class="text-4xl">${v.emoji}</span>
+                                <span class="text-xs font-bold text-slate-800">${v.word}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        if (idx === 3) {
+            const blocks = [
+                { txt: 'Welcome to Da Lat!', color: 'bg-indigo-600 text-white' },
+                { txt: 'There is a pine forest 🌲 and a flower garden 🌸.', color: 'bg-emerald-600 text-white' },
+                { txt: 'I love Da Lat because it is cool and peaceful! 🌬️😌', color: 'bg-amber-500 text-slate-950' }
+            ];
+            return `
+                <div class="flex-1 flex flex-col justify-center space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-base sm:text-lg font-black text-slate-900">🧱 SENTENCE BUILDER (Lắp ghép câu Lego)</h3>
+                        <span class="text-[11px] text-slate-500">Bấm từng khối để che/hiện kiểm tra trí nhớ</span>
+                    </div>
+                    <div class="space-y-2.5">
+                        ${blocks.map((b, i) => {
+                            const isHidden = deckState.legoHiddenIdx === i;
+                            return `
+                                <button type="button" onclick="window._dsToggleLego(${i}, '${safeEsc(b.txt)}')" class="w-full p-4 rounded-2xl font-extrabold text-sm sm:text-base text-left shadow-sm transition-all flex items-center justify-between gap-2 ${isHidden ? 'bg-slate-200 text-slate-500 border-2 border-dashed border-slate-400' : b.color}">
+                                    <span>${isHidden ? '❓ [Đã ẩn — Bé hãy đọc lại câu này nhé!]' : b.txt}</span>
+                                    <i class="fa-solid ${isHidden ? 'fa-eye' : 'fa-volume-high'} text-xs opacity-80"></i>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        if (idx === 4) {
+            return `
+                <div class="flex-1 flex flex-col justify-between space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-base sm:text-lg font-black text-slate-900">👀 GAME: WHAT'S MISSING?</h3>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="window._dsHideRandomMissing()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">🎲 Giấu ngẫu nhiên 1 hình</button>
+                            <button type="button" onclick="window._dsRevealMissing()" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">Mở tất cả</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1">
+                        ${vocab4.map((v, i) => {
+                            const hidden = deckState.missingHiddenIdx === i;
+                            return `
+                                <div class="p-4 rounded-2xl border-2 ${hidden ? 'border-dashed border-rose-400 bg-rose-50' : v.bg} flex flex-col items-center justify-center text-center gap-1.5">
+                                    <span class="text-5xl">${hidden ? '❓' : v.emoji}</span>
+                                    <span class="font-black text-xs sm:text-sm text-slate-900">${hidden ? 'What\'s missing?' : v.word}</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        if (idx === 5) {
+            return `
+                <div class="flex-1 flex flex-col justify-center items-center text-center space-y-4 bg-emerald-50/70 rounded-2xl border-2 border-emerald-200 p-5">
+                    <h3 class="text-xl sm:text-2xl font-black text-slate-900">🎨 DRAWING DICTATION — MY DREAM DA LAT</h3>
+                    <div class="flex flex-wrap justify-center gap-2 text-xs">
+                        <button type="button" onclick="window._dsSpeakWord('Draw a big green pine tree!', 0.88)" class="px-3 py-1.5 rounded-xl bg-white border border-emerald-200 font-bold text-emerald-800">1. Draw a big pine tree 🌲</button>
+                        <button type="button" onclick="window._dsSpeakWord('Draw three red flowers!', 0.88)" class="px-3 py-1.5 rounded-xl bg-white border border-emerald-200 font-bold text-rose-700">2. Draw 3 red flowers 🌸</button>
+                        <button type="button" onclick="window._dsSpeakWord('Draw a happy yellow sun!', 0.88)" class="px-3 py-1.5 rounded-xl bg-white border border-emerald-200 font-bold text-amber-700">3. Draw a happy sun ☀️</button>
+                    </div>
+                    <button type="button" onclick="window.setAdaptiveStageTab && window.setAdaptiveStageTab('whiteboard')" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md active:scale-95">
+                        <i class="fa-solid fa-pen-nib mr-1.5"></i>Mở Bảng trắng vẽ cùng học viên!
+                    </button>
+                </div>
+            `;
+        }
+
+        if (idx === 6) {
+            return `
+                <div class="flex-1 flex flex-col justify-center space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-base sm:text-lg font-black text-slate-900">🗣️ ROLEPLAY: ĐẠI SỨ NHÍ ĐÀ LẠT</h3>
+                        <button type="button" onclick="window._dsToggleRoleplayHints()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                            ${deckState.hideRoleplayHints ? '👁️ Hiện gợi ý (Lượt 1)' : '🙈 Ẩn gợi ý (Lượt 2)'}
+                        </button>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white font-black flex items-center justify-center shrink-0">🇬🇧</div>
+                        <div class="flex-1">
+                            <p class="text-xs font-bold text-indigo-700">Du khách Anh (Teacher Oliver) hỏi:</p>
+                            <p class="text-sm sm:text-base font-extrabold text-slate-900">"Excuse me! What can I see in Da Lat?"</p>
+                        </div>
+                        <button type="button" onclick="window._dsSpeakWord('Excuse me! What can I see in Da Lat?', 0.9)" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shrink-0"><i class="fa-solid fa-volume-high"></i></button>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5 text-xs sm:text-sm">
+                        <p class="font-extrabold text-emerald-800">🌟 Bé trả lời (3 câu tự tin):</p>
+                        ${deckState.hideRoleplayHints
+                            ? '<p class="text-slate-600 italic font-semibold">Đã ẩn gợi ý — Bé tự tin nói lại theo trí nhớ để nhận +2 ⭐ nhé!</p>'
+                            : '<p class="font-bold text-slate-800">1️⃣ "Welcome to Da Lat!"</p><p class="font-bold text-slate-800">2️⃣ "There is a pine forest and a flower garden."</p><p class="font-bold text-slate-800">3️⃣ "I love Da Lat because it is cool and peaceful!"</p>'
+                        }
+                    </div>
+                </div>
+            `;
+        }
+
+        if (idx === 7) {
+            const qs = [
+                { id: 'q1', q: '1. "There _______ a flower garden."', opts: [{ l: 'is', ok: true }, { l: 'are', ok: false }] },
+                { id: 'q2', q: '2. Thời tiết Đà Lạt như thế nào?', opts: [{ l: 'It is cool! 🌬️', ok: true }, { l: 'It is very hot! 🔥', ok: false }] },
+                { id: 'q3', q: '3. "Peaceful" có nghĩa là gì?', opts: [{ l: 'Ồn ào', ok: false }, { l: 'Yên bình 😌', ok: true }] }
+            ];
+            return `
+                <div class="flex-1 flex flex-col justify-center space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base sm:text-lg font-black text-slate-900">🏆 VIPESPEAK-ARENA MINI CHALLENGE</h3>
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">+50 XP</span>
+                    </div>
+                    <div class="space-y-2.5">
+                        ${qs.map(item => `
+                            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <span class="text-xs sm:text-sm font-bold text-slate-800">${item.q}</span>
+                                <div class="flex gap-2 shrink-0">
+                                    ${item.opts.map(o => `
+                                        <button type="button" onclick="window._dsPrimaryQuizPick('${item.id}', ${o.ok})" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${deckState.primaryQuizDone[item.id] && o.ok ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-500'}">
+                                            ${o.l}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Slide 9: Voice Time-Capsule Day 1 & Copy Primary Zalo Report
+        return `
+            <div class="flex-1 flex flex-col justify-center items-center text-center space-y-4 bg-gradient-to-br from-indigo-50 to-emerald-50 rounded-2xl border-2 border-indigo-200 p-5">
+                <div class="text-5xl">🎙️🏆</div>
+                <h3 class="text-xl sm:text-2xl font-black text-slate-900">VOICE TIME-CAPSULE — NGÀY 1!</h3>
+                <div class="p-3.5 rounded-2xl bg-white border border-indigo-200 max-w-lg text-xs sm:text-sm font-bold text-slate-800 italic leading-relaxed">
+                    "Hello! My name is [Tên bé]. Welcome to Da Lat! There is a pine forest and a flower garden. I love Da Lat because it is cool and peaceful!"
+                </div>
+                <div class="flex flex-wrap justify-center gap-2.5 pt-1">
+                    <button type="button" onclick="window._dsSpeakWord('Hello! Welcome to Da Lat! There is a pine forest and a flower garden. I love Da Lat because it is cool and peaceful!', 0.9)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+                        <i class="fa-solid fa-volume-high mr-1"></i>Nghe mẫu chuẩn
+                    </button>
+                    <button type="button" onclick="window._dsCopyDemoZalo('primary')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
+                        <i class="fa-regular fa-copy mr-1"></i>Copy Báo cáo Zalo Tiểu học
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    // =========================================================================
+    // 5. HÀM RENDER KHUNG TRÌNH CHIẾU 9 SLIDE VÀO #ac-panel-slide (KIDS MODE)
+    // =========================================================================
+    function isKidsModeActive() {
+        const kidsBtn = document.querySelector('.ac-mode-btn[data-ac-mode="kids"]');
+        return Boolean(kidsBtn && kidsBtn.className.includes('bg-indigo-600'));
+    }
+
+    function renderDemoDeckIntoKidsPanel() {
+        if (!isKidsModeActive()) return;
+        const panel = document.getElementById('ac-panel-slide');
+        const extraBadge = document.getElementById('ac-stage-extra-badge');
+        if (!panel) return;
+
+        const isPre = deckState.deck === 'preschool';
+        const cueText = isPre ? PRESCHOOL_CUES[deckState.slideIdx] : PRIMARY_CUES[deckState.slideIdx];
+        if (extraBadge) {
+            extraBadge.textContent = `Giáo án Học thử 9 Slide • ${isPre ? 'Mầm non (4–6t)' : 'Tiểu học (7–11t)'}`;
+        }
+
+        const slideBody = isPre
+            ? renderPreschoolSlide(deckState.slideIdx)
+            : renderPrimarySlide(deckState.slideIdx);
+
+        const dotsHtml = Array.from({ length: 9 }, (_, i) => {
+            const active = i === deckState.slideIdx;
+            return `<button type="button" onclick="window._dsGoSlide(${i})" class="w-6 h-6 rounded-lg text-[11px] font-black transition-all ${active ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-indigo-100'}">${i + 1}</button>`;
+        }).join('');
+
+        panel.innerHTML = `
+            <!-- TOP BAR: Chọn bộ giáo án (Mầm non 4–6t vs Tiểu học 7–11t) + Bật/tắt Gợi ý GV -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
+                    <button type="button" onclick="window._dsSwitchDeck('preschool')" class="px-3 py-1 rounded-lg text-[11px] font-extrabold transition-all ${isPre ? 'bg-amber-400 text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                        🧸 Mầm non (4–6t)
+                    </button>
+                    <button type="button" onclick="window._dsSwitchDeck('primary')" class="px-3 py-1 rounded-lg text-[11px] font-extrabold transition-all ${!isPre ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                        🎒 Tiểu học (7–11t)
+                    </button>
+                </div>
+                <button type="button" onclick="window._dsToggleTeacherCue()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${deckState.showTeacherCue ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-white text-slate-500 border-slate-200'}">
+                    <i class="fa-solid fa-chalkboard-user mr-1"></i>${deckState.showTeacherCue ? 'Ẩn gợi ý GV' : 'Hiện gợi ý GV'}
+                </button>
+            </div>
+
+            <!-- TEACHER CUE BANNER (Gợi ý lời thoại ngắn cho GV Việt & Quốc tế) -->
+            ${deckState.showTeacherCue ? `
+                <div class="px-3 py-2 rounded-xl bg-indigo-50/80 border border-indigo-200 text-[11px] text-indigo-950 flex items-start gap-2">
+                    <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5 shrink-0"></i>
+                    <span><strong>Gợi ý GV:</strong> ${safeEsc(cueText)}</span>
+                </div>
+            ` : ''}
+
+            <!-- SLIDE CONTENT STAGE -->
+            <div class="flex-1 flex flex-col justify-center min-h-[260px] fade-in">
+                ${slideBody}
+            </div>
+
+            <!-- BOTTOM SLIDE NAVIGATION (Slide 1 -> Slide 9) -->
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <button type="button" onclick="window._dsPrevSlide()" ${deckState.slideIdx === 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 text-xs font-bold transition-all">
+                    <i class="fa-solid fa-chevron-left mr-1"></i>Trước
+                </button>
+                <div class="flex items-center gap-1 flex-wrap justify-center">${dotsHtml}</div>
+                <button type="button" onclick="window._dsNextSlide()" ${deckState.slideIdx === 8 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs font-bold transition-all">
+                    Tiếp<i class="fa-solid fa-chevron-right ml-1"></i>
+                </button>
+            </div>
+        `;
+    }
+
+    // =========================================================================
+    // 6. CÁC HÀM TƯƠNG TÁC TOÀN CỤC CHO BỘ SLIDE
+    // =========================================================================
+    window._dsSwitchDeck = function (deckKey) {
+        deckState.deck = deckKey === 'primary' ? 'primary' : 'preschool';
+        deckState.slideIdx = 0;
+        deckState.peekRevealed = { dog: false, cat: false };
+        deckState.missingHiddenIdx = -1;
+        deckState.legoHiddenIdx = -1;
+        deckState.hideRoleplayHints = false;
+        deckState.listenTouchDone = false;
+        renderDemoDeckIntoKidsPanel();
+    };
+
+    window._dsGoSlide = function (idx) {
+        deckState.slideIdx = Math.max(0, Math.min(8, idx));
+        renderDemoDeckIntoKidsPanel();
+    };
+
+    window._dsPrevSlide = () => window._dsGoSlide(deckState.slideIdx - 1);
+    window._dsNextSlide = () => window._dsGoSlide(deckState.slideIdx + 1);
+
+    window._dsToggleTeacherCue = function () {
+        deckState.showTeacherCue = !deckState.showTeacherCue;
+        renderDemoDeckIntoKidsPanel();
+    };
+
+    window._dsSpeakWord = (txt, rate) => speak(txt, rate);
+
+    window._dsPreschoolMood = function (phrase) {
+        speak(phrase, 0.85);
+        awardStar();
+    };
+
+    window._dsHighFive = function () {
+        speak('High five! Great job! You get a star!', 0.9);
+        awardStar();
+    };
+
+    window._dsCheckListenTouch = function (isCorrect, phrase) {
+        speak(phrase, 0.88);
+        if (isCorrect) {
+            deckState.listenTouchDone = true;
+            awardStar();
+            notify('Chính xác rồi! Bé giỏi quá ⭐');
+            renderDemoDeckIntoKidsPanel();
+        } else {
+            notify('Bé thử nghe lại và chạm hình khác nhé! 💡', 'info');
+        }
+    };
+
+    window._dsTogglePeek = function (animal) {
+        deckState.peekRevealed[animal] = !deckState.peekRevealed[animal];
+        if (deckState.peekRevealed[animal]) {
+            speak(animal === 'dog' ? 'Peek a boo! It is a dog! Woof, woof!' : 'Peek a boo! It is a cat! Meow, meow!', 0.85);
+            awardStar();
+        }
+        renderDemoDeckIntoKidsPanel();
+    };
+
+    window._dsPreschoolChallengePick = function (isCorrect) {
+        if (isCorrect) {
+            speak('Awesome! Superstar!', 0.9);
+            awardStar();
+            deckState.preschoolChallengeStep++;
+            notify('Đúng rồi! Chuyển sang vòng tiếp theo ⭐');
+            renderDemoDeckIntoKidsPanel();
+        } else {
+            speak('Try again!', 0.85);
+            notify('Thử chạm lại hình kia nhé bé! 💡', 'info');
+        }
+    };
+
+    window._dsToggleLego = function (idx, text) {
+        speak(text.replace(/[🌲🌸🌬️😌]/g, ''), 0.88);
+        deckState.legoHiddenIdx = (deckState.legoHiddenIdx === idx) ? -1 : idx;
+        renderDemoDeckIntoKidsPanel();
+    };
+
+    window._dsHideRandomMissing = function () {
+        speak('Close your eyes! What is missing?', 0.9);
+        deckState.missingHiddenIdx = Math.floor(Math.random() * 4);
+        renderDemoDeckIntoKidsPanel();
+    };
+
+    window._dsRevealMissing = function () {
+        deckState.missingHiddenIdx = -1;
+        renderDemoDeckIntoKidsPanel();
+    };
+
+    window._dsToggleRoleplayHints = function () {
+        deckState.hideRoleplayHints = !deckState.hideRoleplayHints;
+        renderDemoDeckIntoKidsPanel();
+    };
+
+    window._dsPrimaryQuizPick = function (qid, isCorrect) {
+        if (isCorrect) {
+            deckState.primaryQuizDone[qid] = true;
+            awardStar();
+            notify('Chính xác! +1 ⭐ & +20 XP VipeSpeak-Arena!');
+            renderDemoDeckIntoKidsPanel();
+        } else {
+            notify('Chưa chính xác, bé thử chọn lại nhé!', 'info');
+        }
+    };
+
+    window._dsCopyDemoZalo = function (type) {
+        const text = type === 'preschool'
+            ? '📌 BÁO CÁO BUỔI HỌC THỬ MẦM NON (4–6t) — IC DALAT (SINCE 2013)\n🧸 Chủ đề: Magic Box: Cute Animals & Happy Colors\n🌟 Kết quả: Bé tương tác vận động rất vui, thu thập trọn vẹn 10/10 ⭐, bắt chước rõ 4 từ mới (dog, cat, apple, blue) và nói tự tin "Hello! I\'m happy!".\n🎯 Lộ trình đề xuất: IC Kids Mầm non (Phonics + TPR) kết hợp GV Việt Nam & GV Philippines.'
+            : '📌 BÁO CÁO BUỔI HỌC THỬ TIỂU HỌC (7–11t) — IC DALAT (SINCE 2013)\n🎒 Chủ đề: Little Da Lat Ambassador (Đại sứ nhí Đà Lạt)\n🌟 Kết quả: Bé đạt 10/10 ⭐, tỷ lệ nói đạt 68% buổi học, nhớ ngay 4 từ khóa (pine forest, flower garden, cool weather, peaceful) và nói trọn vẹn 3 câu giới thiệu Đà Lạt!\n🎯 Lộ trình đề xuất: IC Kids Tiểu học (Starters/Movers) mô hình Song kiếm hợp bích + VipeSpeak-Arena.';
+        copyTextSafe(text, 'Đã copy báo cáo học thử chuẩn gửi Zalo Phụ huynh!');
+    };
+
+    // =========================================================================
+    // 7. MÓC NỐI (HOOK) VÀO PHÒNG HỌC LIVE ĐA CHẾ ĐỘ
+    // =========================================================================
+    if (typeof window.openLiveClassroomModal === 'function') {
+        const origOpen = window.openLiveClassroomModal;
+        window.openLiveClassroomModal = function (preferredMode) {
+            if (preferredMode === 'preschool') {
+                deckState.deck = 'preschool';
+                deckState.slideIdx = 0;
+                origOpen('kids');
+            } else {
+                origOpen(preferredMode);
+            }
+            setTimeout(renderDemoDeckIntoKidsPanel, 20);
+        };
+    }
+
+    if (typeof window.setAdaptiveClassroomMode === 'function') {
+        const origSetMode = window.setAdaptiveClassroomMode;
+        window.setAdaptiveClassroomMode = function (mode) {
+            origSetMode(mode);
+            if (mode === 'kids') {
+                setTimeout(renderDemoDeckIntoKidsPanel, 20);
+            }
+        };
+    }
+
+    if (typeof window.setAdaptiveStageTab === 'function') {
+        const origSetStage = window.setAdaptiveStageTab;
+        window.setAdaptiveStageTab = function (tab) {
+            origSetStage(tab);
+            if (tab === 'slide' && isKidsModeActive()) {
+                setTimeout(renderDemoDeckIntoKidsPanel, 20);
+            }
+        };
+    }
+})();
 </script>
 </body>
 </html>
