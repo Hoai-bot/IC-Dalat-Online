@@ -5964,6 +5964,85 @@
         console.warn('Could not wrap speechSynthesis.speak:', err);
     }
 })();
+</script><!-- =========================================================================
+     IC DALAT ONLINE ADD-ON 8: VÁ LỖI ĐĂNG NHẬP GIÁO VIÊN & MỞ KHÓA SUPABASE CLOUD
+     - Tự động gắn biến kết nối Supabase (sb) ra window.sb để Phòng học Live
+       và Góc Tự học / Q&A hoạt động ngay lập tức
+     - Chuẩn hóa email tự động (bỏ khoảng trắng thừa, viết thường) khi đăng nhập
+     - Hướng dẫn: Copy toàn bộ đoạn này dán ngay phía trên thẻ </body> ở cuối file
+       index.html (KHÔNG cần xóa các Add-on cũ phía trên)
+     ========================================================================= -->
+
+<script>
+(function initIcDalatFixTeacherLogin() {
+    // 1. Gắn ngay kết nối Supabase ra window.sb (khắc phục lỗi nút Đăng nhập bấm không phản hồi)
+    function ensureGlobalSupabaseClient() {
+        if (window.sb) return window.sb;
+        if (typeof sb !== 'undefined' && sb) {
+            window.sb = sb;
+            return window.sb;
+        }
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+            window.sb = window.supabase.createClient(
+                'https://hoshkrvrebczvedmpxgz.supabase.co',
+                'sb_publishable_K5h5BdrUOMB1wv2Wz23Yfw_pfG-wDAY'
+            );
+            return window.sb;
+        }
+        return null;
+    }
+
+    // Chạy ngay lập tức trước khi DOMContentLoaded của các Add-on khác kích hoạt
+    ensureGlobalSupabaseClient();
+
+    // 2. Bọc an toàn hàm đăng nhập Giáo viên trong Phòng học Live
+    function patchLiveTeacherLogin() {
+        if (typeof window._lcSubmitLogin === 'function' && !window._lcSubmitLogin.__icPatched) {
+            const origSubmit = window._lcSubmitLogin;
+            const wrappedSubmit = async function (e) {
+                const client = ensureGlobalSupabaseClient();
+                const emailInput = document.getElementById('lc-login-email');
+                const errEl = document.getElementById('lc-login-err');
+
+                if (!client) {
+                    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+                    if (errEl) {
+                        errEl.textContent = 'Không kết nối được máy chủ Supabase. Vui lòng tải lại trang (F5).';
+                        errEl.classList.remove('hidden');
+                    }
+                    return;
+                }
+
+                // Tự động chuẩn hóa email (tránh lỗi gõ dư dấu cách hoặc viết hoa đầu dòng trên điện thoại)
+                if (emailInput && emailInput.value) {
+                    emailInput.value = emailInput.value.trim().toLowerCase();
+                }
+
+                return origSubmit(e);
+            };
+            wrappedSubmit.__icPatched = true;
+            window._lcSubmitLogin = wrappedSubmit;
+        }
+
+        // Xóa thông báo lỗi cũ mỗi khi mở lại hộp thoại đăng nhập
+        if (typeof window._lcOpenLogin === 'function' && !window._lcOpenLogin.__icPatched) {
+            const origOpen = window._lcOpenLogin;
+            const wrappedOpen = function () {
+                ensureGlobalSupabaseClient();
+                origOpen();
+                const errEl = document.getElementById('lc-login-err');
+                if (errEl) errEl.classList.add('hidden');
+            };
+            wrappedOpen.__icPatched = true;
+            window._lcOpenLogin = wrappedOpen;
+        }
+    }
+
+    patchLiveTeacherLogin();
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', patchLiveTeacherLogin);
+    }
+})();
 </script>
 </body>
 </html>
