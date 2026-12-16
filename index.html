@@ -367,8 +367,8 @@
                     <div class="bg-gradient-to-r from-indigo-600 to-emerald-600 p-6 text-white flex items-center justify-between gap-4">
                         <div>
                             <span class="text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-0.5 rounded-full">IC Dalat AI Assessment</span>
-                            <h2 class="text-xl sm:text-2xl font-extrabold mt-2">Đánh giá Năng lực Tiếng Anh nhanh</h2>
-                            <p class="text-xs text-indigo-100 mt-1">5 câu hỏi thực chiến • Xếp khung CEFR &amp; gửi lộ trình trực tiếp cho đội ngũ IC Dalat tư vấn</p>
+                            <h2 class="text-xl sm:text-2xl font-extrabold mt-2">Đánh giá Năng lực Tiếng Anh theo Độ tuổi</h2>
+                            <p class="text-xs text-indigo-100 mt-1">Bài test Nghe &amp; Chọn hình riêng cho Bé 4–6 tuổi • Test chuẩn CEFR cho Tiểu học, Teens &amp; Người lớn</p>
                         </div>
                         <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-2xl shrink-0">
                             <i class="fa-solid fa-wand-magic-sparkles"></i>
@@ -593,7 +593,7 @@
     <!-- ================= FOOTER THƯƠNG HIỆU IC DALAT (SINCE 2013) ================= -->
     <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-12 gap-8">
-            <div class="md:col-span-5 space-y-3">
+            <div class="md:col-span-4 space-y-3">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 text-white font-extrabold text-sm flex items-center justify-center">IC</div>
                     <div>
@@ -602,15 +602,26 @@
                     </div>
                 </div>
                 <p class="text-xs text-slate-400 leading-relaxed max-w-md">
-                    Tiên phong kết hợp đội ngũ Giáo viên Việt Nam &amp; Quốc tế cùng công nghệ AI và hệ sinh thái VipeSpeak, mang chuẩn Tiếng Anh toàn cầu đến mọi học viên tại Lâm Đồng và toàn quốc.
+                    Ngoại ngữ IC tự hào là trung tâm Anh ngữ chất lượng tại Huyện Đơn Dương, tiên phong kết nối Giáo viên Việt Nam &amp; Quốc tế cùng công nghệ AI cho học viên trực tiếp và trực tuyến toàn quốc.
+                </p>
+                <p class="text-xs text-slate-300 pt-1">
+                    <i class="fa-regular fa-envelope text-amber-400 mr-1.5"></i>
+                    <a href="mailto:icdalat@gmail.com" class="hover:text-white transition-colors font-medium">icdalat@gmail.com</a>
                 </p>
             </div>
 
-            <div class="md:col-span-4 space-y-2.5 text-xs">
-                <p class="font-bold text-white uppercase tracking-wider text-[11px]">Hệ thống Cơ sở Trực tiếp</p>
-                <div id="footer-branches-list" class="space-y-2 text-slate-400">
-                    <p><i class="fa-solid fa-location-dot text-emerald-400 mr-1.5"></i><strong>CS1 - Cơ sở D'ran:</strong> Thị trấn D'ran, Huyện Đơn Dương, Lâm Đồng</p>
-                    <p><i class="fa-solid fa-location-dot text-indigo-400 mr-1.5"></i><strong>CS2 - Cơ sở Thạnh Mỹ:</strong> Thị trấn Thạnh Mỹ, Huyện Đơn Dương, Lâm Đồng</p>
+            <div class="md:col-span-5 space-y-2.5 text-xs">
+                <p class="font-bold text-white uppercase tracking-wider text-[11px]">Thông tin liên hệ &amp; Hệ thống Cơ sở</p>
+                <div id="footer-branches-list" class="space-y-3 text-slate-400">
+                    <div class="space-y-1">
+                        <p class="text-slate-200 font-semibold"><i class="fa-solid fa-location-dot text-emerald-400 mr-1.5"></i>CN D'Ran: 8A Lê Văn Sỹ, TT. D'ran</p>
+                        <p class="pl-5"><i class="fa-solid fa-phone text-emerald-400 mr-1.5"></i><a href="tel:+842633628629" class="text-slate-300 hover:text-white font-medium">+84 263 3628 629</a></p>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-slate-200 font-semibold"><i class="fa-solid fa-location-dot text-indigo-400 mr-1.5"></i>CN Thạnh Mỹ: 11 Chu Văn An, TT. Thạnh Mỹ</p>
+                        <p class="pl-5"><i class="fa-solid fa-phone text-indigo-400 mr-1.5"></i><a href="tel:+842633628789" class="text-slate-300 hover:text-white font-medium">+84 263 3628 789</a></p>
+                    </div>
+                    <p class="text-emerald-300 font-medium pt-0.5"><i class="fa-solid fa-globe mr-1.5"></i>Học Online / Trực tuyến: Mở lớp 1-1 &amp; Nhóm toàn quốc</p>
                 </div>
             </div>
 
@@ -971,45 +982,168 @@
             }
         ];
 
-        const QUIZ_QUESTIONS = [
-            {
-                q: '1. [Giao tiếp thực tế] A tourist asks: "Excuse me, how can I get to Xuan Huong Lake?" — Câu trả lời tự nhiên nhất là:',
-                options: [
-                    'Yes, it is a very big lake.',
-                    'Go straight for 5 minutes and turn left. It’s right there!',
-                    'I went to the lake yesterday with my friends.',
-                    'You are welcome to Da Lat.'
-                ],
-                correct: 1
+        // 3 bộ bài Test riêng biệt theo độ tuổi (đặc biệt bài Nghe & Chọn hình cho Bé 4–6 tuổi)
+        const QUIZ_TRACKS = {
+            preschool: {
+                id: 'preschool',
+                title: 'Bé Mầm non (4 – 6 tuổi)',
+                subtitle: 'Nghe phát âm & Chạm chọn hình — Không cần biết đọc chữ!',
+                badge: '🔊 Nghe & Chọn hình',
+                defaultProgram: 'IC Kids Mầm non (4-6t)',
+                mode: 'visual',
+                questions: [
+                    {
+                        q: 'Bé hãy nghe cô đọc và chạm vào quả đúng nhé!',
+                        audioText: 'Apple! Touch the apple!',
+                        hintWord: 'Apple',
+                        options: [
+                            { emoji: '🍎', label: 'Apple', bg: 'bg-rose-50 border-rose-200 hover:bg-rose-100' },
+                            { emoji: '🍌', label: 'Banana', bg: 'bg-amber-50 border-amber-200 hover:bg-amber-100' },
+                            { emoji: '🍇', label: 'Grapes', bg: 'bg-purple-50 border-purple-200 hover:bg-purple-100' },
+                            { emoji: '🍉', label: 'Watermelon', bg: 'bg-emerald-50 border-emerald-200 hover:bg-emerald-100' }
+                        ],
+                        correct: 0
+                    },
+                    {
+                        q: 'Con vật nào kêu "Woof Woof" và có tên như cô vừa đọc?',
+                        audioText: 'Dog! Where is the dog?',
+                        hintWord: 'Dog',
+                        options: [
+                            { emoji: '🐱', label: 'Cat', bg: 'bg-amber-50 border-amber-200 hover:bg-amber-100' },
+                            { emoji: '🐶', label: 'Dog', bg: 'bg-sky-50 border-sky-200 hover:bg-sky-100' },
+                            { emoji: '🐰', label: 'Rabbit', bg: 'bg-pink-50 border-pink-200 hover:bg-pink-100' },
+                            { emoji: '🐘', label: 'Elephant', bg: 'bg-indigo-50 border-indigo-200 hover:bg-indigo-100' }
+                        ],
+                        correct: 1
+                    },
+                    {
+                        q: 'Bé hãy nghe và chọn đúng MÀU SẮC nhé!',
+                        audioText: 'Blue! Choose the color blue!',
+                        hintWord: 'Blue',
+                        options: [
+                            { emoji: '🔴', label: 'Red', bg: 'bg-rose-50 border-rose-200 hover:bg-rose-100' },
+                            { emoji: '🟡', label: 'Yellow', bg: 'bg-amber-50 border-amber-200 hover:bg-amber-100' },
+                            { emoji: '🔵', label: 'Blue', bg: 'bg-sky-50 border-sky-200 hover:bg-sky-100' },
+                            { emoji: '🟢', label: 'Green', bg: 'bg-emerald-50 border-emerald-200 hover:bg-emerald-100' }
+                        ],
+                        correct: 2
+                    },
+                    {
+                        q: 'Bé cùng đếm số ngôi sao giống số cô đọc nhé!',
+                        audioText: 'Three! Count three stars!',
+                        hintWord: 'Three (3)',
+                        options: [
+                            { emoji: '⭐', label: 'One', bg: 'bg-slate-50 border-slate-200 hover:bg-slate-100' },
+                            { emoji: '⭐⭐', label: 'Two', bg: 'bg-indigo-50 border-indigo-200 hover:bg-indigo-100' },
+                            { emoji: '⭐⭐⭐', label: 'Three', bg: 'bg-amber-50 border-amber-200 hover:bg-amber-100' },
+                            { emoji: '⭐⭐⭐⭐⭐', label: 'Five', bg: 'bg-emerald-50 border-emerald-200 hover:bg-emerald-100' }
+                        ],
+                        correct: 2
+                    },
+                    {
+                        q: 'Bạn nhỏ nào đang có cảm xúc giống từ cô đọc?',
+                        audioText: 'Happy! Show me a happy face!',
+                        hintWord: 'Happy',
+                        options: [
+                            { emoji: '😢', label: 'Sad', bg: 'bg-sky-50 border-sky-200 hover:bg-sky-100' },
+                            { emoji: '😠', label: 'Angry', bg: 'bg-rose-50 border-rose-200 hover:bg-rose-100' },
+                            { emoji: '😴', label: 'Sleepy', bg: 'bg-violet-50 border-violet-200 hover:bg-violet-100' },
+                            { emoji: '😊', label: 'Happy', bg: 'bg-emerald-50 border-emerald-200 hover:bg-emerald-100' }
+                        ],
+                        correct: 3
+                    }
+                ]
             },
-            {
-                q: '2. [Ngữ pháp] Yesterday, Minh Anh _______ her first online lesson with a teacher from London.',
-                options: ['has', 'have', 'had', 'having'],
-                correct: 2
+            kids: {
+                id: 'kids',
+                title: 'Tiểu học (7 – 11 tuổi)',
+                subtitle: 'Từ vựng, nghe hiểu & giao tiếp Starters / Movers / Flyers',
+                badge: '🎒 IC Kids (7–11t)',
+                defaultProgram: 'IC Kids (7-11t)',
+                mode: 'text',
+                questions: [
+                    {
+                        q: '1. [Chào hỏi] Teacher says: "Hello! How are you today?" — Con trả lời thế nào?',
+                        audioText: 'Hello! How are you today?',
+                        options: [
+                            'I am nine years old.',
+                            'I am fine, thank you! And you?',
+                            'My name is Nam.',
+                            'It is a red pen.'
+                        ],
+                        correct: 1
+                    },
+                    {
+                        q: '2. [Từ vựng] Con vật nào biết bay (can fly)?',
+                        options: ['A fish 🐟', 'A bird 🐦', 'A lion 🦁', 'A turtle 🐢'],
+                        correct: 1
+                    },
+                    {
+                        q: '3. [Ngữ pháp cơ bản] There _______ three apples on the table.',
+                        options: ['is', 'am', 'are', 'be'],
+                        correct: 2
+                    },
+                    {
+                        q: '4. [Hành động] Look! Lan is _______ a book in the classroom right now.',
+                        options: ['read', 'reads', 'reading', 'to read'],
+                        correct: 2
+                    },
+                    {
+                        q: '5. [Đọc hiểu ngắn] "My favorite subject is English because I like singing songs." — Bạn nhỏ thích môn gì?',
+                        options: ['Môn Toán', 'Môn Tiếng Anh', 'Môn Mỹ thuật', 'Môn Thể dục'],
+                        correct: 1
+                    }
+                ]
             },
-            {
-                q: '3. [Từ vựng] Da Lat is famous for its cool weather and _______ atmosphere.',
-                options: ['peaceful', 'peacefully', 'peace', 'peaced'],
-                correct: 0
-            },
-            {
-                q: '4. [Phản xạ công sở / Teens] If I _______ more time, I would practice speaking English every evening.',
-                options: ['have', 'had', 'will have', 'am having'],
-                correct: 1
-            },
-            {
-                q: '5. [Đọc hiểu nhanh] "At IC Dalat, students speak for over 60% of every class." — Câu này có nghĩa là:',
-                options: [
-                    'Học viên chỉ nghe giáo viên giảng 60% thời gian.',
-                    'Học viên được trực tiếp nói tiếng Anh hơn 60% thời lượng mỗi buổi học.',
-                    'Lớp học chỉ kéo dài 60 phút.',
-                    '60% học viên của trung tâm sống ở nước ngoài.'
-                ],
-                correct: 1
+            teens_adults: {
+                id: 'teens_adults',
+                title: 'Thiếu niên & Người lớn (12+ tuổi)',
+                subtitle: 'Giao tiếp thực chiến, ngữ pháp & đánh giá khung CEFR / IELTS',
+                badge: '🚀 Teens & Adults (12+)',
+                defaultProgram: 'IC Teens (12-17t)',
+                mode: 'text',
+                questions: [
+                    {
+                        q: '1. [Giao tiếp thực tế] A tourist asks: "Excuse me, how can I get to Xuan Huong Lake?" — Câu trả lời tự nhiên nhất là:',
+                        options: [
+                            'Yes, it is a very big lake.',
+                            'Go straight for 5 minutes and turn left. It’s right there!',
+                            'I went to the lake yesterday with my friends.',
+                            'You are welcome to Da Lat.'
+                        ],
+                        correct: 1
+                    },
+                    {
+                        q: '2. [Ngữ pháp] Yesterday, Minh Anh _______ her first online lesson with a teacher from London.',
+                        options: ['has', 'have', 'had', 'having'],
+                        correct: 2
+                    },
+                    {
+                        q: '3. [Từ vựng] Da Lat is famous for its cool weather and _______ atmosphere.',
+                        options: ['peaceful', 'peacefully', 'peace', 'peaced'],
+                        correct: 0
+                    },
+                    {
+                        q: '4. [Phản xạ công sở / Teens] If I _______ more time, I would practice speaking English every evening.',
+                        options: ['have', 'had', 'will have', 'am having'],
+                        correct: 1
+                    },
+                    {
+                        q: '5. [Đọc hiểu nhanh] "At IC Dalat, students speak for over 60% of every class." — Câu này có nghĩa là:',
+                        options: [
+                            'Học viên chỉ nghe giáo viên giảng 60% thời gian.',
+                            'Học viên được trực tiếp nói tiếng Anh hơn 60% thời lượng mỗi buổi học.',
+                            'Lớp học chỉ kéo dài 60 phút.',
+                            '60% học viên của trung tâm sống ở nước ngoài.'
+                        ],
+                        correct: 1
+                    }
+                ]
             }
-        ];
+        };
 
         let activeTier = 'all';
+        let selectedQuizTrack = null; // null = màn hình chọn độ tuổi
         let currentQuizIdx = 0;
         let quizScore = 0;
         let userXp = 1250;
@@ -1034,7 +1168,7 @@
         ];
 
         // ==========================================
-        // 3. LOAD PUBLIC BRANCHES FROM SUPABASE
+        // 3. LOAD PUBLIC BRANCHES FROM SUPABASE (GIỮ NGUYÊN SĐT CHÍNH THỨC Ở FOOTER)
         // ==========================================
         async function loadPublicBranches() {
             if (!sb) return;
@@ -1042,17 +1176,6 @@
                 const { data, error } = await sb.rpc('ic_get_public_branches');
                 if (!error && Array.isArray(data) && data.length > 0) {
                     publicBranches = data;
-                    const footerEl = document.getElementById('footer-branches-list');
-                    if (footerEl) {
-                        footerEl.innerHTML = publicBranches.map(b => `
-                            <p>
-                                <i class="fa-solid fa-location-dot text-emerald-400 mr-1.5"></i>
-                                <strong>${escapeHTML(b.short_name || b.name)}:</strong>
-                                ${escapeHTML(b.address || 'Đơn Dương, Lâm Đồng')}
-                                ${b.hotline ? ` • <span class="text-slate-300">${escapeHTML(b.hotline)}</span>` : ''}
-                            </p>
-                        `).join('');
-                    }
                 }
             } catch (err) {
                 console.warn('Public branches RPC chưa kích hoạt, dùng danh sách mặc định.');
@@ -1327,7 +1450,56 @@
         // ==========================================
         // 7. AI PLACEMENT TEST -> ĐẨY THẬT VÀO SUPABASE CRM
         // ==========================================
-        function getQuizAssessment(score) {
+        function getActiveQuizTrack() {
+            return selectedQuizTrack ? QUIZ_TRACKS[selectedQuizTrack] : null;
+        }
+
+        function speakQuizAudio(text) {
+            if (!text) return;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'en-US';
+                utter.rate = selectedQuizTrack === 'preschool' ? 0.82 : 0.92;
+                window.speechSynthesis.speak(utter);
+            } else {
+                showToast('Trình duyệt không hỗ trợ đọc âm thanh tự động.', 'info');
+            }
+        }
+
+        function startQuizTrack(trackKey) {
+            if (!QUIZ_TRACKS[trackKey]) return;
+            selectedQuizTrack = trackKey;
+            currentQuizIdx = 0;
+            quizScore = 0;
+            renderQuizQuestion();
+        }
+
+        function getQuizAssessment(score, trackKey) {
+            if (trackKey === 'preschool') {
+                if (score >= 4) {
+                    return {
+                        level: 'Pre-Starters Plus (Phản xạ nghe & nhận diện rất tốt ⭐)',
+                        pair: 'Cô Nguyễn Thu Hà (VN - Chuyên Kids) + Teacher Mia Santos (Philippines)'
+                    };
+                }
+                return {
+                    level: 'Pre-Starters / Phonics (Làm quen tiếng Anh qua hình ảnh & âm thanh)',
+                    pair: 'Cô Nguyễn Thu Hà (VN - Chuyên Kids) + Teacher Mia Santos (Philippines)'
+                };
+            }
+            if (trackKey === 'kids') {
+                if (score >= 4) {
+                    return {
+                        level: 'Cambridge Movers / Flyers (Tiểu học nâng cao)',
+                        pair: 'Cô Nguyễn Thu Hà (VN) + Teacher Mia Santos (Philippines)'
+                    };
+                }
+                return {
+                    level: 'Cambridge Starters (Xây nền từ vựng & phát âm chuẩn)',
+                    pair: 'Cô Nguyễn Thu Hà (VN) + Teacher Mia Santos (Philippines)'
+                };
+            }
             if (score >= 4) {
                 return {
                     level: 'B1–B2 (Giao tiếp & IELTS)',
@@ -1348,23 +1520,100 @@
 
         function renderQuizQuestion() {
             const box = document.getElementById('quiz-container');
-            if (currentQuizIdx >= QUIZ_QUESTIONS.length) {
+            const track = getActiveQuizTrack();
+
+            // Màn hình 0: Chọn độ tuổi phù hợp trước khi bắt đầu
+            if (!track) {
+                box.innerHTML = `
+                    <div class="space-y-5 fade-in">
+                        <div class="text-center space-y-1">
+                            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Chọn độ tuổi để làm đúng bài Test phù hợp</h3>
+                            <p class="text-xs sm:text-sm text-slate-500">Mỗi lứa tuổi có hình thức kiểm tra riêng — Bé 4–6 tuổi chỉ cần nghe và chạm vào hình!</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <button type="button" onclick="startQuizTrack('preschool')" class="text-left p-5 rounded-2xl border-2 border-amber-200 bg-amber-50/70 hover:bg-amber-100/70 hover:border-amber-400 transition-all space-y-2.5 group">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-400 text-white text-2xl flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">🧸</div>
+                                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-amber-800 border border-amber-200">🔊 Nghe &amp; Chọn hình</span>
+                                <h4 class="font-extrabold text-slate-900 text-base">Bé 4 – 6 tuổi</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">Không cần biết đọc chữ. Bé nghe cô phát âm rồi chạm vào hình quả, con vật, màu sắc!</p>
+                            </button>
+                            <button type="button" onclick="startQuizTrack('kids')" class="text-left p-5 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/70 hover:border-emerald-400 transition-all space-y-2.5 group">
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white text-2xl flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">🎒</div>
+                                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-emerald-800 border border-emerald-200">Starters / Movers</span>
+                                <h4 class="font-extrabold text-slate-900 text-base">Tiểu học (7 – 11t)</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">Kiểm tra từ vựng, phản xạ chào hỏi và ngữ pháp cơ bản chuẩn Cambridge Kids.</p>
+                            </button>
+                            <button type="button" onclick="startQuizTrack('teens_adults')" class="text-left p-5 rounded-2xl border-2 border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/70 hover:border-indigo-400 transition-all space-y-2.5 group">
+                                <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white text-2xl flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">🚀</div>
+                                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-indigo-800 border border-indigo-200">CEFR / IELTS</span>
+                                <h4 class="font-extrabold text-slate-900 text-base">Teens &amp; Người lớn</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">Đánh giá giao tiếp thực tế, ngữ pháp, đọc hiểu cho học sinh cấp 2-3 &amp; người đi làm.</p>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const questions = track.questions;
+            if (currentQuizIdx >= questions.length) {
                 renderQuizResult();
                 return;
             }
-            const item = QUIZ_QUESTIONS[currentQuizIdx];
-            const pct = Math.round((currentQuizIdx / QUIZ_QUESTIONS.length) * 100);
 
+            const item = questions[currentQuizIdx];
+            const pct = Math.round((currentQuizIdx / questions.length) * 100);
+
+            // Giao diện đặc biệt cho Bé 4–6 tuổi: Nghe phát âm + Chọn 4 thẻ hình lớn
+            if (track.mode === 'visual') {
+                box.innerHTML = `
+                    <div class="space-y-5 fade-in">
+                        <div class="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500">
+                            <button type="button" onclick="resetQuiz(false)" class="text-indigo-600 hover:underline"><i class="fa-solid fa-arrow-left mr-1"></i>Đổi độ tuổi</button>
+                            <span>🧸 Bé 4–6 tuổi • Câu ${currentQuizIdx + 1} / ${questions.length}</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-amber-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-amber-500 rounded-full transition-all" style="width: ${pct}%"></div>
+                        </div>
+
+                        <div class="text-center space-y-3 bg-amber-50/70 border border-amber-200 rounded-3xl p-5">
+                            <p class="text-sm sm:text-base font-bold text-slate-800">${escapeHTML(item.q)}</p>
+                            <button type="button" onclick="speakQuizAudio('${escapeHTML(item.audioText)}')" class="inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm sm:text-base shadow-md transition-all active:scale-95">
+                                <i class="fa-solid fa-volume-high text-lg animate-pulse"></i>
+                                <span>Bấm nghe cô đọc</span>
+                            </button>
+                            <p class="text-[11px] text-slate-500">Phụ huynh có thể bấm nghe lại nhiều lần (Từ khóa: <strong>${escapeHTML(item.hintWord)}</strong>)</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                            ${item.options.map((opt, idx) => `
+                                <button type="button" onclick="answerQuiz(${idx})" class="p-5 sm:p-6 rounded-3xl border-2 ${opt.bg} transition-all flex flex-col items-center justify-center gap-2 active:scale-95 shadow-sm">
+                                    <span class="text-5xl sm:text-6xl leading-none select-none">${opt.emoji}</span>
+                                    <span class="text-xs font-bold text-slate-500 mt-1">${escapeHTML(opt.label)}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                // Tự động đọc câu hỏi cho bé ngay khi mở câu mới
+                setTimeout(() => speakQuizAudio(item.audioText), 250);
+                return;
+            }
+
+            // Giao diện cho Tiểu học (7–11t) và Teens/Người lớn (12+)
             box.innerHTML = `
                 <div class="space-y-5 fade-in">
-                    <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
-                        <span>Câu hỏi ${currentQuizIdx + 1} / ${QUIZ_QUESTIONS.length}</span>
-                        <span>Tiến độ: ${pct}%</span>
+                    <div class="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500">
+                        <button type="button" onclick="resetQuiz(false)" class="text-indigo-600 hover:underline"><i class="fa-solid fa-arrow-left mr-1"></i>Đổi độ tuổi</button>
+                        <span>${escapeHTML(track.badge)} • Câu ${currentQuizIdx + 1} / ${questions.length}</span>
                     </div>
                     <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                         <div class="h-full bg-indigo-600 rounded-full transition-all" style="width: ${pct}%"></div>
                     </div>
-                    <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${escapeHTML(item.q)}</h3>
+                    <div class="flex items-start justify-between gap-3">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${escapeHTML(item.q)}</h3>
+                        ${item.audioText ? `<button type="button" onclick="speakQuizAudio('${escapeHTML(item.audioText)}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold shrink-0"><i class="fa-solid fa-volume-high mr-1"></i>Nghe</button>` : ''}
+                    </div>
                     <div class="space-y-2.5">
                         ${item.options.map((opt, idx) => `
                             <button type="button" onclick="answerQuiz(${idx})" class="w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/60 text-sm font-medium text-slate-800 transition-all flex items-center gap-3">
@@ -1378,7 +1627,10 @@
         }
 
         function answerQuiz(choiceIdx) {
-            if (choiceIdx === QUIZ_QUESTIONS[currentQuizIdx].correct) {
+            const track = getActiveQuizTrack();
+            if (!track) return;
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            if (choiceIdx === track.questions[currentQuizIdx].correct) {
                 quizScore++;
             }
             currentQuizIdx++;
@@ -1387,11 +1639,19 @@
 
         function renderQuizResult() {
             const box = document.getElementById('quiz-container');
-            const { level, pair } = getQuizAssessment(quizScore);
+            const track = getActiveQuizTrack() || QUIZ_TRACKS.teens_adults;
+            const totalQ = track.questions.length;
+            const { level, pair } = getQuizAssessment(quizScore, track.id);
 
-            const branchOptions = publicBranches.length
-                ? publicBranches.map(b => `<option value="${escapeHTML(b.id)}">${escapeHTML(b.short_name || b.name)}</option>`).join('')
-                : `<option value="">Cơ sở gần nhất (D'ran / Thạnh Mỹ / Online)</option>`;
+            // Luôn có lựa chọn "Học Online / Trực tuyến" cùng các cơ sở trực tiếp (D'ran & Thạnh Mỹ)
+            const physicalOptions = publicBranches.length
+                ? publicBranches.map(b => `<option value="${escapeHTML(b.id)}">🏫 ${escapeHTML(b.short_name || b.name)}</option>`).join('')
+                : `<option value="">🏫 CS1 - Cơ sở D'ran</option><option value="">🏫 CS2 - Cơ sở Thạnh Mỹ</option>`;
+            const branchOptions = `<option value="ONLINE">🌐 Học Online / Trực tuyến</option>${physicalOptions}`;
+
+            const starDisplay = track.mode === 'visual'
+                ? `<p class="text-2xl tracking-widest mt-1">${'⭐'.repeat(Math.max(1, quizScore))}</p>`
+                : '';
 
             box.innerHTML = `
                 <div class="space-y-6 fade-in">
@@ -1399,8 +1659,9 @@
                         <div class="w-16 h-16 rounded-3xl bg-emerald-100 text-emerald-600 text-3xl flex items-center justify-center mx-auto">
                             <i class="fa-solid fa-trophy"></i>
                         </div>
-                        <p class="text-xs font-bold uppercase tracking-wider text-emerald-600">Hoàn thành bài đánh giá AI</p>
-                        <h3 class="text-2xl font-black text-slate-900">Điểm của bạn: ${quizScore} / ${QUIZ_QUESTIONS.length}</h3>
+                        <p class="text-xs font-bold uppercase tracking-wider text-emerald-600">Hoàn thành bài đánh giá • ${escapeHTML(track.title)}</p>
+                        <h3 class="text-2xl font-black text-slate-900">Kết quả: ${quizScore} / ${totalQ}</h3>
+                        ${starDisplay}
                         <p class="text-sm font-semibold text-indigo-700">Trình độ dự kiến: ${escapeHTML(level)}</p>
                     </div>
 
@@ -1420,19 +1681,23 @@
                             <input type="tel" id="lead-phone" required placeholder="Số điện thoại / Zalo *" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-indigo-500">
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <input type="text" id="lead-age" placeholder="Năm sinh / Tuổi (VD: 2015)" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-indigo-500">
+                            <input type="text" id="lead-age" placeholder="${track.id === 'preschool' ? 'Năm sinh bé (VD: 2021)' : 'Năm sinh / Tuổi (VD: 2015)'}" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-indigo-500">
                             <select id="lead-program" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-indigo-500">
-                                <option value="IC Kids (4-11t)">IC Kids (4–11 tuổi)</option>
-                                <option value="IC Teens (12-17t)">IC Teens (12–17 tuổi)</option>
+                                <option value="IC Kids Mầm non (4-6t)" ${track.id === 'preschool' ? 'selected' : ''}>IC Kids Mầm non (4–6 tuổi)</option>
+                                <option value="IC Kids (7-11t)" ${track.id === 'kids' ? 'selected' : ''}>IC Kids Tiểu học (7–11 tuổi)</option>
+                                <option value="IC Teens (12-17t)" ${track.id === 'teens_adults' ? 'selected' : ''}>IC Teens (12–17 tuổi)</option>
                                 <option value="IC Adults (18+)">IC Adults (18+)</option>
                                 <option value="IC Dalat Online 1-1">Học Online 1-1 Toàn cầu</option>
                             </select>
-                            <select id="lead-branch" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-indigo-500">
+                            <select id="lead-branch" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-indigo-500 font-medium">
                                 ${branchOptions}
                             </select>
                         </div>
                         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                            <button type="button" onclick="resetQuiz()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold">Làm lại Test</button>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="resetQuiz(false)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold">Đổi độ tuổi</button>
+                                <button type="button" onclick="resetQuiz(true)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold">Làm lại</button>
+                            </div>
                             <button type="submit" id="btn-submit-crm-lead" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-all">
                                 <i class="fa-solid fa-cloud-arrow-up"></i>
                                 <span>Lưu kết quả &amp; Đăng ký học thử</span>
@@ -1450,19 +1715,28 @@
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang lưu vào CRM...';
 
-            const { level, pair } = getQuizAssessment(quizScore);
+            const track = getActiveQuizTrack() || QUIZ_TRACKS.teens_adults;
+            const { level, pair } = getQuizAssessment(quizScore, track.id);
             const branchVal = document.getElementById('lead-branch').value;
+            const isOnlineMode = branchVal === 'ONLINE';
+            const rawProgram = document.getElementById('lead-program').value;
+            const finalProgram = isOnlineMode && !rawProgram.toLowerCase().includes('online')
+                ? `${rawProgram} (Online)`
+                : rawProgram;
+            const finalPair = isOnlineMode
+                ? `Hình thức: Học Online / Trực tuyến • ${pair}`
+                : `Hình thức: Học trực tiếp tại cơ sở • ${pair}`;
 
             const payload = {
                 p_name: document.getElementById('lead-name').value.trim(),
                 p_phone: document.getElementById('lead-phone').value.trim(),
                 p_birth_year: document.getElementById('lead-age').value.trim(),
-                p_program: document.getElementById('lead-program').value,
-                p_branch_id: branchVal || null,
+                p_program: finalProgram,
+                p_branch_id: (!branchVal || isOnlineMode) ? null : branchVal,
                 p_score: quizScore,
-                p_total: QUIZ_QUESTIONS.length,
+                p_total: track.questions.length,
                 p_level: level,
-                p_recommended_pair: pair
+                p_recommended_pair: finalPair
             };
 
             try {
@@ -1480,7 +1754,7 @@
                         <p class="text-xs text-slate-600">Mã hồ sơ: <strong class="font-mono text-indigo-700">${escapeHTML(data?.code || 'ONL')}</strong> • Lễ tân IC Dalat sẽ liên hệ qua Zalo trong thời gian sớm nhất.</p>
                         <div class="pt-2 flex justify-center gap-2">
                             <button type="button" onclick="navigateView('teachers')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Xem Giáo viên Toàn cầu</button>
-                            <button type="button" onclick="resetQuiz()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold">Làm bài Test mới</button>
+                            <button type="button" onclick="resetQuiz(false)" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold">Làm bài Test khác</button>
                         </div>
                     </div>
                 `;
@@ -1493,7 +1767,9 @@
             }
         }
 
-        function resetQuiz() {
+        function resetQuiz(keepTrack = false) {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            if (!keepTrack) selectedQuizTrack = null;
             currentQuizIdx = 0;
             quizScore = 0;
             renderQuizQuestion();
