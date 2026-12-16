@@ -2995,6 +2995,755 @@
             if (state.stageTab === 'whiteboard') resizeAndRedrawWhiteboard();
         });
     })();
-    </script>
+    </script><!-- =========================================================================
+     IC DALAT ONLINE ADD-ON 3: LỘ TRÌNH & ĐỀ CƯƠNG CHI TIẾT (CURRICULUM EXPLORER)
+     - Tự động thêm tab "Đề cương" lên thanh điều hướng (Desktop & Mobile) + nút mở ở Trang chủ
+     - Hiển thị đầy đủ 5 lộ trình (Mầm non 4–6t, Tiểu học, Teens, Adults, IC Future Labs)
+     - Xem chi tiết giáo trình 24 buổi (Accordion) + Trải nghiệm thử hoạt động tương tác từng cấp độ
+     - Nối trực tiếp sang Phòng học Live đúng chế độ (Kids/Teens/Adults) & Test AI theo độ tuổi
+     Hướng dẫn: Copy toàn bộ đoạn này dán ngay phía trên thẻ </body> ở cuối file index.html
+     ========================================================================= -->
+
+<script>
+(function initIcDalatCurriculumExplorer() {
+    // =========================================================================
+    // 1. DỮ LIỆU ĐỀ CƯƠNG 5 LỘ TRÌNH CHUẨN IC DALAT (SINCE 2013)
+    // =========================================================================
+    const safeEsc = (str) => {
+        if (typeof window.escapeHTML === 'function') return window.escapeHTML(str);
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    };
+
+    const notify = (msg, type = 'success') => {
+        if (typeof window.showToast === 'function') window.showToast(msg, type);
+    };
+
+    const speak = (text) => {
+        if (typeof window.speakEnglishWord === 'function') {
+            window.speakEnglishWord(text);
+        } else if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            u.rate = 0.9;
+            window.speechSynthesis.speak(u);
+        }
+    };
+
+    const CURRICULUM_TRACKS = {
+        preschool: {
+            id: 'preschool',
+            tabLabel: '🧸 Mầm non (4–6t)',
+            badge: 'IC Kids Mầm non • Phonics & Pre-Starters',
+            title: 'Làm quen Tiếng Anh Tự nhiên qua Âm thanh & Vận động',
+            goal: 'Nhận diện 26 âm chữ cái (Phonics), phản xạ nghe – nói 150–200 từ vựng và 30 mẫu câu ngắn mà không ép viết sớm.',
+            materials: 'Oxford Phonics World (1–3) + Super Safari + Flashcards Audio tương tác IC Dalat',
+            teachers: '70% GV Việt Nam (hiểu tâm lý bé) + 30% GV Philippines (năng lượng cao, múa hát)',
+            duration: '24 buổi / khóa (1–2 tiết 45p/buổi)',
+            liveMode: 'kids',
+            quizTrack: 'preschool',
+            accent: 'amber',
+            units: [
+                {
+                    sessions: 'Buổi 1 – 4',
+                    title: 'Unit 1: Hello, Me! (Chào hỏi & Cảm xúc)',
+                    vocab: 'Happy, sad, sleepy, hello, goodbye • Âm /a/, /b/, /c/',
+                    structure: '"Hello! My name is..." • "I\'m happy!"',
+                    output: 'Thu âm Voice Time-Capsule Ngày 1: Bé tự giới thiệu tên & cảm xúc (15s).'
+                },
+                {
+                    sessions: 'Buổi 5 – 8',
+                    title: 'Unit 2: Colors & Numbers 1–10 (Màu sắc & Đếm số)',
+                    vocab: 'Red, blue, yellow, green, one → ten • Âm /d/, /e/, /f/',
+                    structure: '"It\'s blue!" • "I see three stars."',
+                    output: 'Trò chơi TPR chạy tìm đồ vật đúng màu giơ lên camera.'
+                },
+                {
+                    sessions: 'Buổi 9 – 12',
+                    title: 'Unit 3: Yummy Fruits & Food (Trái cây & Món ngon)',
+                    vocab: 'Apple, banana, milk, cake, yummy • Âm /g/, /h/, /i/',
+                    structure: '"I like apples!" • "Yummy!"',
+                    output: 'Đóng vai đi siêu thị mini chọn 3 món bé thích bằng tiếng Anh.'
+                },
+                {
+                    sessions: 'Buổi 13 – 16',
+                    title: 'Unit 4: Cute Animals (Thế giới Động vật)',
+                    vocab: 'Dog, cat, bird, rabbit, elephant • Âm /j/, /k/, /l/',
+                    structure: '"It\'s a puppy. It says woof!"',
+                    output: 'Game Mystery Box đoán con vật & nhận sao thưởng ⭐.'
+                },
+                {
+                    sessions: 'Buổi 17 – 20',
+                    title: 'Unit 5: My Family & Toys (Gia đình & Đồ chơi)',
+                    vocab: 'Mom, dad, baby, ball, teddy bear • Âm /m/, /n/, /o/',
+                    structure: '"This is my mom." • "This is my ball."',
+                    output: 'Bé cầm ảnh gia đình giới thiệu 3 người thân trước lớp.'
+                },
+                {
+                    sessions: 'Buổi 21 – 24',
+                    title: 'Unit 6: My Beautiful Da Lat & Showcase (Tổng kết)',
+                    vocab: 'Flower, pine tree, cold, sun • Ôn tập tổng hợp',
+                    structure: '"I live in Da Lat. I love flowers!"',
+                    output: 'Lễ tốt nghiệp nhỏ: Bé hát 1 bài & thu âm Ngày 90 so sánh với Ngày 1.'
+                }
+            ]
+        },
+        kids: {
+            id: 'kids',
+            tabLabel: '🎒 Tiểu học (7–11t)',
+            badge: 'IC Kids Tiểu học • Cambridge Starters / Movers / Flyers',
+            title: 'Phát triển Toàn diện 4 Kỹ năng & Tự tin Thuyết trình',
+            goal: 'Đạt chuẩn Cambridge YLE (Pre-A1 → A2, mục tiêu 12–15 khiên), chắc ngữ pháp ở trường và giao tiếp tự tin với GV quốc tế.',
+            materials: 'Academy Stars (Macmillan) / Family & Friends + Fun for YLE + VipeSpeak-Academy & Arena',
+            teachers: 'Song kiếm hợp bích: 1 buổi GV Việt Nam (Nền tảng) + 1 buổi GV Philippines/Bản ngữ (Phản xạ)',
+            duration: '24 buổi / cấp độ (3 chặng: Starters → Movers → Flyers)',
+            liveMode: 'kids',
+            quizTrack: 'kids',
+            accent: 'emerald',
+            units: [
+                {
+                    sessions: 'Buổi 1 – 4',
+                    title: 'Unit 1: School & My Dream Room (Trường học & Phòng của em)',
+                    vocab: 'Classroom, bookshelf, next to, between, there is/are',
+                    structure: '"There are three books on my desk."',
+                    output: 'Drawing Dictation: Nghe mô tả và vẽ phòng mơ ước trên Bảng trắng.'
+                },
+                {
+                    sessions: 'Buổi 5 – 8',
+                    title: 'Unit 2: Daily Routines & Hobbies (Thói quen & Sở thích)',
+                    vocab: 'Wake up, practice, favorite subject, Present Simple / Continuous',
+                    structure: '"I usually read books, but right now I\'m drawing."',
+                    output: 'Thi đấu tốc độ từ vựng trên VipeSpeak-Arena (+XP).'
+                },
+                {
+                    sessions: 'Buổi 9 – 12',
+                    title: 'Unit 3: Yesterday\'s Adventure (Kể chuyện Quá khứ đơn)',
+                    vocab: 'Visited, went, saw, ate, Past Simple (có/bất quy tắc)',
+                    structure: '"Yesterday I went to Xuan Huong Lake with my family."',
+                    output: 'Picture Storytelling: Kể chuyện nối tiếp qua 4 bức tranh.'
+                },
+                {
+                    sessions: 'Buổi 13 – 16',
+                    title: 'Unit 4: Little Da Lat Ambassador (Đại sứ nhí Đà Lạt)',
+                    vocab: 'Pine forest, peaceful, flower garden, cool weather',
+                    structure: '"You should visit Da Lat Flower Garden!"',
+                    output: 'Roleplay 24/7 cùng Trợ lý AI & GV nước ngoài.'
+                },
+                {
+                    sessions: 'Buổi 17 – 20',
+                    title: 'Unit 5: Health, Sports & Future Plans (Sức khỏe & Dự định)',
+                    vocab: 'Must/mustn\'t, be going to, so sánh hơn & nhất',
+                    structure: '"You must drink water. I\'m going to play football."',
+                    output: 'Viết đoạn văn 50–70 từ chuẩn Cambridge Flyers.'
+                },
+                {
+                    sessions: 'Buổi 21 – 24',
+                    title: 'Unit 6: Cambridge Mock Test & Mini Tour Guide Project',
+                    vocab: 'Tổng ôn 4 kỹ năng Nghe – Nói – Đọc – Viết chuẩn đề thi thật',
+                    structure: 'Thuyết trình 2 phút + Hỏi đáp Q&A trực tiếp cùng GV Bản ngữ',
+                    output: 'Báo cáo kết quả 4 kỹ năng + Video thuyết trình gửi phụ huynh.'
+                }
+            ]
+        },
+        teens: {
+            id: 'teens',
+            tabLabel: '🚀 Teens (12–17t)',
+            badge: 'IC Teens • KET / PET / IELTS Foundation & Debate',
+            title: 'Bứt phá Điểm số, Tư duy Phản biện & Tranh biện Toàn cầu',
+            goal: 'Chinh phục KET/PET (A2–B1) đến IELTS 5.5–7.0+ (B2–C1), thành thạo thuyết trình & tranh biện bấm giờ 60s bằng tiếng Anh.',
+            materials: 'Cambridge Prepare! / Mindset for IELTS + Bộ chủ đề Debate IC Teens + AI Chấm Writing',
+            teachers: 'GV Việt Nam (IELTS 8.0+ / Thạc sĩ) + GV Bản ngữ Anh/Mỹ/Úc luyện Speaking & Debate',
+            duration: '24 buổi / chặng (Tỷ lệ Học viên nói > 60% mỗi buổi)',
+            liveMode: 'teens',
+            quizTrack: 'teens_adults',
+            accent: 'indigo',
+            units: [
+                {
+                    sessions: 'Buổi 1 – 4',
+                    title: 'Unit 1: Technology & AI in Education (Công nghệ & AI)',
+                    vocab: 'Artificial intelligence, shortcut, critical thinking, Conditionals 1–2',
+                    structure: '"From my perspective, AI should be used as a tutor, not a shortcut."',
+                    output: '60-Second Hot Seat Debate bấm giờ trực tiếp trên Phòng học Live.'
+                },
+                {
+                    sessions: 'Buổi 5 – 8',
+                    title: 'Unit 2: Eco-Tourism & Environment (Môi trường & Du lịch xanh)',
+                    vocab: 'Carbon footprint, sustainable, biodiversity, Passive Voice',
+                    structure: '"Pine forests must be protected for future generations."',
+                    output: 'IELTS Speaking Part 2 (2 phút): Miêu tả cảnh đẹp Đà Lạt.'
+                },
+                {
+                    sessions: 'Buổi 9 – 12',
+                    title: 'Unit 3: Social Media & Mental Health (Mạng xã hội)',
+                    vocab: 'Digital detox, peer pressure, Modals of deduction (might have)',
+                    structure: '"On the other hand, excessive screen time can harm sleep quality."',
+                    output: 'IELTS Writing Task 2: Bài luận Advantage – Disadvantage (250 từ).'
+                },
+                {
+                    sessions: 'Buổi 13 – 16',
+                    title: 'Unit 4: Error Detective & Pronunciation Clinic (Sửa lỗi chuyên sâu)',
+                    vocab: 'Nối âm, trọng âm câu, âm đuôi /ed/ & /s/, sửa lỗi dịch word-by-word',
+                    structure: 'Phân tích bản ghi âm & bài tập 3 phút AI nhặt lỗi cá nhân',
+                    output: 'Nâng cấp độ trôi chảy (Fluency) & ngữ điệu tự nhiên.'
+                },
+                {
+                    sessions: 'Buổi 17 – 20',
+                    title: 'Unit 5: Global Citizen & Future Careers (Nghề nghiệp tương lai)',
+                    vocab: 'Adaptability, entrepreneurship, Future Perfect, Signposting language',
+                    structure: '"To begin with... Moving on to my second point..."',
+                    output: 'Thuyết trình định hướng nghề nghiệp 3 phút phong cách TEDx.'
+                },
+                {
+                    sessions: 'Buổi 21 – 24',
+                    title: 'Unit 6: Full 4-Skill Mock Test & Debate Finals',
+                    vocab: 'Chiến thuật làm bài thi Cambridge / IELTS dưới áp lực thời gian',
+                    structure: 'Thi thử Speaking 1-1 cùng Giám khảo Bản ngữ (UK/US/AU)',
+                    output: 'Bảng điểm chi tiết 4 kỹ năng + Lộ trình tăng band tiếp theo.'
+                }
+            ]
+        },
+        adults: {
+            id: 'adults',
+            tabLabel: '💼 Adults (18+)',
+            badge: 'IC Adults • Giao tiếp, Công sở & Du lịch – Khách sạn',
+            title: 'Micro-Learning 15p/ngày — Nói Trôi chảy trong 90 Ngày',
+            goal: 'Xóa bỏ nỗi sợ nói tiếng Anh; tự tin giao tiếp công sở, phỏng vấn, họp online và đón tiếp khách quốc tế tại Đà Lạt & toàn cầu.',
+            materials: 'Speakout / Business Partner + Bộ kịch bản Thực chiến IC Dalat Hospitality & Business',
+            teachers: 'Đặt lịch 1-1 linh hoạt 24/7 (Việt Nam / Philippines / Bản ngữ Mỹ – Úc – Anh)',
+            duration: '24 buổi (3 nhánh: Mất gốc • Công sở • Du lịch – Khách sạn)',
+            liveMode: 'adults',
+            quizTrack: 'teens_adults',
+            accent: 'sky',
+            units: [
+                {
+                    sessions: 'Buổi 1 – 4',
+                    title: 'Module 1: Confident First Impressions & Small Talk',
+                    vocab: 'Hospitality, networking, polite openers, pronunciation reset',
+                    structure: '"We\'d be delighted to welcome your team to Da Lat!"',
+                    output: 'Thu âm Ngày 1 (Voice Time-Capsule) & xây phản xạ không dịch nhẩm.'
+                },
+                {
+                    sessions: 'Buổi 5 – 8',
+                    title: 'Module 2: Da Lat Tourism, Hotel & F&B Practical English',
+                    vocab: 'Itinerary, room upgrade, specialty coffee, dietary request',
+                    structure: '"Let me walk you through our itinerary for tomorrow."',
+                    output: 'Executive Roleplay: Check-in khách sạn & tư vấn lịch trình.'
+                },
+                {
+                    sessions: 'Buổi 9 – 12',
+                    title: 'Module 3: Handling Complaints & Difficult Situations',
+                    vocab: 'Apologize sincerely, compensation, resolve promptly, empathy',
+                    structure: '"I completely understand your concern. Let me fix this right away."',
+                    output: 'Xử lý tình huống khách phàn nàn chuyên nghiệp cùng GV Mỹ/Anh.'
+                },
+                {
+                    sessions: 'Buổi 13 – 16',
+                    title: 'Module 4: Online Meetings, Emails & Presentations',
+                    vocab: 'Agenda, action items, follow up, visual data verbs',
+                    structure: '"Could you share your thoughts on this proposal?"',
+                    output: 'Bring Your Own Work: Chỉnh sửa trực tiếp Email/Slide công việc thật.'
+                },
+                {
+                    sessions: 'Buổi 17 – 20',
+                    title: 'Module 5: Job Interviews (STAR Method) & Negotiation',
+                    vocab: 'Achievements, strengths, win-win solution, salary expectation',
+                    structure: '"In my previous role, I led a team that increased sales by 30%."',
+                    output: 'Phỏng vấn thử 1-1 & nhận góp ý chi tiết từng câu trả lời.'
+                },
+                {
+                    sessions: 'Buổi 21 – 24',
+                    title: 'Module 6: 90-Day Fluency Showcase & Real Talk',
+                    vocab: 'Tổng hợp collocations & idioms giao tiếp tự nhiên như bản xứ',
+                    structure: 'Trò chuyện tự do 20 phút không kịch bản cùng GV Bản ngữ',
+                    output: 'Đối chiếu Voice Time-Capsule Ngày 1 vs Ngày 90 — nghe rõ sự bứt phá.'
+                }
+            ]
+        },
+        labs: {
+            id: 'labs',
+            tabLabel: '💻 IC Future Labs',
+            badge: 'Module Vệ tinh CLIL • Học Kỹ năng Thế kỷ 21 BẰNG Tiếng Anh',
+            title: 'Coding Scratch, Tư duy AI, Thuyết trình & Tài chính Nhí',
+            goal: 'Dùng Tiếng Anh làm công cụ thực hành thật qua các CLB Cuối tuần ngắn hạn (4–8 buổi/chuyên đề), tạo sản phẩm số mang về khoe gia đình.',
+            materials: 'Scratch MIT (English UI) + AI Prompting Cards + TEDx Kids Framework',
+            teachers: 'Giáo viên STEAM / CNTT song ngữ & GV Quốc tế hướng dẫn theo dự án (Project-Based)',
+            duration: 'CLB Cuối tuần / Mini-Camp (4 – 8 buổi / chuyên đề)',
+            liveMode: 'kids',
+            quizTrack: 'kids',
+            accent: 'violet',
+            units: [
+                {
+                    sessions: 'Chuyên đề 1 (4 buổi)',
+                    title: '💻 IC Coding Lab: Lập trình Game Scratch bằng Tiếng Anh (7–13t)',
+                    vocab: 'Events, Loops (Forever/Repeat), Variables, Coordinates (X/Y), If-Then',
+                    structure: '"When the green flag is clicked, the sprite moves 10 steps!"',
+                    output: 'Sản phẩm thật: Tự lập trình Mini-Game "Da Lat Flower Catcher".'
+                },
+                {
+                    sessions: 'Chuyên đề 2 (4 buổi)',
+                    title: '🤖 IC AI Literacy: Tư duy AI An toàn & Hiệu quả (10–17t)',
+                    vocab: 'Prompt, fact-check, digital safety, creative co-pilot',
+                    structure: '"Act as an English coach and help me improve this paragraph."',
+                    output: 'Biết dùng AI làm gia sư học tập mà không gian lận hay lệ thuộc.'
+                },
+                {
+                    sessions: 'Chuyên đề 3 (4 buổi)',
+                    title: '🎤 IC Public Speaking: Tự tin Thuyết trình TEDx Kids (8–17t)',
+                    vocab: 'Eye contact, voice projection, Hook – Story – Message',
+                    structure: '"Imagine a world where every kid can speak two languages..."',
+                    output: 'Quay 1 Video thuyết trình 2 phút chuyên nghiệp gửi tặng gia đình.'
+                },
+                {
+                    sessions: 'Chuyên đề 4 (4 buổi)',
+                    title: '🌱 IC Money Smart & Life Skills: Tài chính & Quản lý Thời gian',
+                    vocab: 'Needs vs. Wants, budget, saving jar, teamwork, priority',
+                    structure: '"We need to save 30% of our budget for materials."',
+                    output: 'Lập kế hoạch gian hàng hội chợ giả lập & gọi vốn bằng tiếng Anh.'
+                }
+            ]
+        }
+    };
+
+    let activeTrackKey = 'preschool';
+    let openUnitIndex = 0;
+    let labStars = 0;
+
+    // =========================================================================
+    // 2. CHÈN NÚT ĐIỀU HƯỚNG & SECTION #view-curriculum VÀO DOM GỐC
+    // =========================================================================
+    function injectCurriculumNavAndSection() {
+        // 2.1. Desktop Nav (chèn ngay sau nút "Trang chủ")
+        const desktopHomeBtn = document.querySelector('header nav button[data-nav="home"]');
+        if (desktopHomeBtn && !document.querySelector('header nav button[data-nav="curriculum"]')) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.nav = 'curriculum';
+            btn.setAttribute('onclick', "navigateView('curriculum')");
+            btn.className = 'nav-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+            btn.textContent = 'Đề cương 24 buổi';
+            desktopHomeBtn.insertAdjacentElement('afterend', btn);
+        }
+
+        // 2.2. Mobile Nav (chèn ngay sau nút "Trang chủ")
+        const mobileHomeBtn = document.querySelector('header button[data-nav-mobile="home"]');
+        if (mobileHomeBtn && !document.querySelector('header button[data-nav-mobile="curriculum"]')) {
+            const mBtn = document.createElement('button');
+            mBtn.type = 'button';
+            mBtn.dataset.navMobile = 'curriculum';
+            mBtn.setAttribute('onclick', "navigateView('curriculum')");
+            mBtn.className = 'nav-m-btn px-2 py-1.5 rounded-lg flex items-center gap-1 text-slate-500';
+            mBtn.innerHTML = '<i class="fa-solid fa-book-open"></i><span>Đề cương</span>';
+            mobileHomeBtn.insertAdjacentElement('afterend', mBtn);
+        }
+
+        // 2.3. Thêm nút "Xem Đề cương chi tiết 24 buổi" nổi bật trên Trang chủ (Hero)
+        const heroPortalBtn = document.querySelector('#view-home button[onclick="navigateView(\'portal\')"]');
+        if (heroPortalBtn && !document.getElementById('hero-btn-curriculum')) {
+            const cBtn = document.createElement('button');
+            cBtn.id = 'hero-btn-curriculum';
+            cBtn.type = 'button';
+            cBtn.setAttribute('onclick', "navigateView('curriculum')");
+            cBtn.className = 'inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 font-semibold text-sm border border-amber-300/30 transition-all';
+            cBtn.innerHTML = '<i class="fa-solid fa-book-open"></i><span>Xem Đề cương 24 buổi</span>';
+            heroPortalBtn.insertAdjacentElement('afterend', cBtn);
+        }
+
+        // 2.4. Chèn <section id="view-curriculum"> vào <main>
+        const mainEl = document.querySelector('main');
+        if (mainEl && !document.getElementById('view-curriculum')) {
+            const sec = document.createElement('section');
+            sec.id = 'view-curriculum';
+            sec.className = 'view-section hidden space-y-6 fade-in';
+            sec.innerHTML = `
+                <!-- Header Banner: Triết lý 4E & Bộ chọn 5 lộ trình -->
+                <div class="bg-white p-5 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-5">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                <i class="fa-solid fa-layer-group"></i> IC Dalat Master Syllabus • Cấu trúc 4E Độc quyền
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Lộ trình &amp; Đề cương Chi tiết 24 Buổi</h2>
+                            <p class="text-xs sm:text-sm text-slate-500">Chọn cấp độ để xem giáo trình từng chặng và <strong>trải nghiệm thử hoạt động học tập</strong> ngay bên dưới!</p>
+                        </div>
+                        <!-- 4E Mini Badges -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0 text-center">
+                            <div class="px-2.5 py-2 rounded-xl bg-amber-50 border border-amber-200/80">
+                                <p class="text-[10px] font-black text-amber-700">E1 • 10p</p>
+                                <p class="text-[11px] font-bold text-slate-800">Engage</p>
+                            </div>
+                            <div class="px-2.5 py-2 rounded-xl bg-sky-50 border border-sky-200/80">
+                                <p class="text-[10px] font-black text-sky-700">E2 • 20p</p>
+                                <p class="text-[11px] font-bold text-slate-800">Explore</p>
+                            </div>
+                            <div class="px-2.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200/80">
+                                <p class="text-[10px] font-black text-emerald-700">E3 • &gt;60%</p>
+                                <p class="text-[11px] font-bold text-slate-800">Express</p>
+                            </div>
+                            <div class="px-2.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200/80">
+                                <p class="text-[10px] font-black text-indigo-700">E4 • 15p</p>
+                                <p class="text-[11px] font-bold text-slate-800">Evaluate</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5 Track Tabs -->
+                    <div id="ce-track-tabs" class="flex flex-wrap gap-2 pt-3 border-t border-slate-100"></div>
+                </div>
+
+                <!-- Dynamic Content Grid: Left (Overview + 24-Session Accordion) | Right (Interactive Activity Sandbox) -->
+                <div id="ce-main-content" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"></div>
+            `;
+            mainEl.appendChild(sec);
+        }
+    }
+
+    // =========================================================================
+    // 3. RENDER TABS, ĐỀ CƯƠNG 24 BUỔI & SANDBOX TRẢI NGHIỆM TƯƠNG TÁC
+    // =========================================================================
+    function renderTrackTabs() {
+        const wrap = document.getElementById('ce-track-tabs');
+        if (!wrap) return;
+        wrap.innerHTML = Object.values(CURRICULUM_TRACKS).map(t => {
+            const active = t.id === activeTrackKey;
+            const cls = active
+                ? 'px-4 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-indigo-600 text-white shadow-sm transition-all'
+                : 'px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all';
+            return `<button type="button" onclick="window.selectCurriculumTrack('${t.id}')" class="${cls}">${safeEsc(t.tabLabel)}</button>`;
+        }).join('');
+    }
+
+    function renderActivitySandboxHTML(trackId) {
+        if (trackId === 'preschool') {
+            const cards = [
+                { emoji: '🍎', word: 'Apple', vi: 'Quả táo', bg: 'bg-rose-50 border-rose-200 hover:bg-rose-100' },
+                { emoji: '🐶', word: 'Puppy', vi: 'Chó con', bg: 'bg-amber-50 border-amber-200 hover:bg-amber-100' },
+                { emoji: '🌲', word: 'Pine tree', vi: 'Cây thông', bg: 'bg-emerald-50 border-emerald-200 hover:bg-emerald-100' },
+                { emoji: '🌸', word: 'Flower', vi: 'Bông hoa', bg: 'bg-pink-50 border-pink-200 hover:bg-pink-100' }
+            ];
+            return `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 uppercase">Hoạt động mẫu • Bé 4–6 tuổi</span>
+                        <span id="ce-kids-star-counter" class="text-xs font-black text-amber-600">⭐ ${labStars} sao</span>
+                    </div>
+                    <div>
+                        <h4 class="font-extrabold text-slate-900 text-base">Touch &amp; Say: Chạm hình nghe phát âm!</h4>
+                        <p class="text-xs text-slate-500 mt-0.5">Bé chạm vào từng hình bên dưới để nghe giọng chuẩn bản xứ và tích sao thưởng.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        ${cards.map(c => `
+                            <button type="button" onclick="window.ceKidsTapCard('${c.word}')" class="p-4 rounded-2xl border-2 ${c.bg} flex flex-col items-center gap-1 transition-all active:scale-95">
+                                <span class="text-4xl select-none">${c.emoji}</span>
+                                <span class="font-black text-slate-900 text-sm mt-1">${c.word}</span>
+                                <span class="text-[11px] font-semibold text-slate-600">${c.vi} <i class="fa-solid fa-volume-high text-amber-600 ml-1"></i></span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        if (trackId === 'kids') {
+            return `
+                <div class="space-y-4">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 uppercase">Hoạt động mẫu • VipeSpeak-Arena Mini</span>
+                    <div>
+                        <h4 class="font-extrabold text-slate-900 text-base">Thử thách Ghép câu Quá khứ đơn (+20 XP)</h4>
+                        <p class="text-xs text-slate-500 mt-0.5">Chọn đáp án đúng để hoàn thành câu kể chuyện của "Đại sứ nhí Đà Lạt":</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                        <p class="text-sm font-bold text-slate-800">"Yesterday, I _______ to Xuan Huong Lake and _______ many beautiful flowers."</p>
+                        <div class="grid grid-cols-1 gap-2">
+                            <button type="button" onclick="window.ceCheckKidsQuiz(this, false)" class="text-left px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 text-xs font-semibold text-slate-700 transition-all">A. go / see</button>
+                            <button type="button" onclick="window.ceCheckKidsQuiz(this, true)" class="text-left px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 text-xs font-semibold text-slate-700 transition-all">B. went / saw</button>
+                            <button type="button" onclick="window.ceCheckKidsQuiz(this, false)" class="text-left px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 text-xs font-semibold text-slate-700 transition-all">C. going / seeing</button>
+                        </div>
+                        <p id="ce-kids-quiz-feedback" class="hidden text-xs font-semibold p-2.5 rounded-xl"></p>
+                    </div>
+                </div>
+            `;
+        }
+
+        if (trackId === 'teens') {
+            return `
+                <div class="space-y-4">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-800 uppercase">Hoạt động mẫu • Error Detective &amp; Debate</span>
+                    <div>
+                        <h4 class="font-extrabold text-slate-900 text-base">Thám tử săn lỗi IELTS (Bấm để xem bản nâng cấp)</h4>
+                        <p class="text-xs text-slate-500 mt-0.5">So sánh câu học sinh Việt hay nói với câu nâng cấp Band 7.0+ chuẩn IC Teens:</p>
+                    </div>
+                    <div class="space-y-2.5">
+                        <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-1">
+                            <p class="text-[11px] font-bold text-rose-700">❌ Câu hay mắc lỗi (dịch từng chữ):</p>
+                            <p class="text-xs font-semibold text-slate-800 italic">"I very like using AI because it very good for study."</p>
+                        </div>
+                        <button type="button" onclick="window.ceRevealTeensUpgrade()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-all">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Xem &amp; Nghe bản nâng cấp Band 7.0+
+                        </button>
+                        <div id="ce-teens-upgrade-box" class="hidden p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5 fade-in">
+                            <p class="text-[11px] font-bold text-emerald-800">✅ Bản nâng cấp IC Teens (Band 7.0+):</p>
+                            <p class="text-xs font-bold text-slate-900">"From my perspective, AI is a remarkable tool that accelerates independent learning."</p>
+                            <p class="text-[11px] text-emerald-700">Sửa lỗi: bỏ <em>very like</em> → dùng <em>From my perspective / accelerates</em>.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        if (trackId === 'adults') {
+            const phrases = [
+                { tag: 'Đón tiếp đối tác', en: 'We would be delighted to welcome your team to Da Lat.', vi: 'Chúng tôi rất hân hạnh được đón tiếp đoàn đến Đà Lạt.' },
+                { tag: 'Xử lý phàn nàn', en: 'I completely understand your concern. Let me resolve this right away.', vi: 'Tôi hoàn toàn hiểu sự bất tiện này. Để tôi xử lý ngay lập tức.' },
+                { tag: 'Họp trực tuyến', en: 'Let me walk you through the key highlights of our proposal.', vi: 'Để tôi điểm qua các nội dung chính trong đề xuất của chúng tôi.' }
+            ];
+            return `
+                <div class="space-y-4">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800 uppercase">Hoạt động mẫu • Shadowing Công sở &amp; Du lịch</span>
+                    <div>
+                        <h4 class="font-extrabold text-slate-900 text-base">Bộ mẫu câu Thực chiến 1 chạm nghe chuẩn</h4>
+                        <p class="text-xs text-slate-500 mt-0.5">Bấm vào từng tình huống để nghe ngữ điệu bản xứ và luyện nhại giọng (Shadowing):</p>
+                    </div>
+                    <div class="space-y-2.5">
+                        ${phrases.map(p => `
+                            <button type="button" onclick="window.ceSpeakAdultPhrase('${safeEsc(p.en)}')" class="w-full text-left p-3.5 rounded-2xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 transition-all space-y-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-bold uppercase text-sky-700">${safeEsc(p.tag)}</span>
+                                    <i class="fa-solid fa-volume-high text-sky-600 text-xs"></i>
+                                </div>
+                                <p class="text-xs font-bold text-slate-900">"${safeEsc(p.en)}"</p>
+                                <p class="text-[11px] text-slate-500">${safeEsc(p.vi)}</p>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // IC Future Labs: Interactive English Scratch Block Preview
+        return `
+            <div class="space-y-4">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-violet-100 text-violet-800 uppercase">Hoạt động mẫu • Scratch Coding bằng Tiếng Anh</span>
+                <div>
+                    <h4 class="font-extrabold text-slate-900 text-base">Thử chạy khối lệnh Coding bằng Tiếng Anh!</h4>
+                    <p class="text-xs text-slate-500 mt-0.5">Trẻ học từ vựng (<em>Clicked, Repeat, Say</em>) tự nhiên thông qua lắp ghép khối lệnh:</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-900 text-white space-y-2 font-mono text-xs">
+                    <div class="px-3 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold flex items-center gap-2">
+                        <i class="fa-solid fa-flag text-emerald-900"></i>
+                        <span>WHEN green flag clicked</span>
+                    </div>
+                    <div class="ml-3 px-3 py-2 rounded-xl bg-violet-500 text-white font-bold">
+                        SAY "Welcome to IC Dalat Future Labs!"
+                    </div>
+                    <div class="ml-3 px-3 py-2 rounded-xl bg-sky-500 text-slate-950 font-bold">
+                        REPEAT (3) → Collect 🌸 Da Lat Flower (+10 pts)
+                    </div>
+                </div>
+                <button type="button" onclick="window.ceRunScratchDemo()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-sm transition-all active:scale-95">
+                    <i class="fa-solid fa-play mr-1.5"></i>Bấm Cờ Xanh để chạy thử chương trình!
+                </button>
+                <div id="ce-scratch-output" class="hidden p-3.5 rounded-2xl bg-violet-50 border border-violet-200 text-center space-y-1 fade-in">
+                    <p class="text-2xl">🤖 🌸🌸🌸</p>
+                    <p class="text-xs font-extrabold text-violet-900">"Welcome to IC Dalat Future Labs!" • Score: 30 pts!</p>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderCurriculumContent() {
+        const container = document.getElementById('ce-main-content');
+        const track = CURRICULUM_TRACKS[activeTrackKey];
+        if (!container || !track) return;
+
+        renderTrackTabs();
+
+        const unitsHtml = track.units.map((u, idx) => {
+            const isOpen = idx === openUnitIndex;
+            return `
+                <div class="rounded-2xl border ${isOpen ? 'border-indigo-300 bg-indigo-50/30' : 'border-slate-200 bg-white'} overflow-hidden transition-all">
+                    <button type="button" onclick="window.toggleCurriculumUnit(${idx})" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50/80 transition-colors">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold shrink-0 ${isOpen ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">${safeEsc(u.sessions)}</span>
+                            <h4 class="font-bold text-slate-900 text-xs sm:text-sm truncate">${safeEsc(u.title)}</h4>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform ${isOpen ? 'rotate-180 text-indigo-600' : ''}"></i>
+                    </button>
+                    ${isOpen ? `
+                        <div class="px-4 sm:px-5 pb-4 pt-1 border-t border-indigo-100/80 space-y-2 text-xs text-slate-700 fade-in">
+                            <p><strong class="text-slate-900"><i class="fa-solid fa-spell-check text-indigo-500 mr-1.5"></i>Từ vựng &amp; Kiến thức:</strong> ${safeEsc(u.vocab)}</p>
+                            <p><strong class="text-slate-900"><i class="fa-solid fa-comments text-emerald-500 mr-1.5"></i>Mẫu câu thực hành:</strong> <span class="italic">${safeEsc(u.structure)}</span></p>
+                            <p class="p-2.5 rounded-xl bg-white border border-indigo-100 text-indigo-900"><strong><i class="fa-solid fa-trophy text-amber-500 mr-1.5"></i>Sản phẩm đầu ra:</strong> ${safeEsc(u.output)}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+
+        container.innerHTML = `
+            <!-- LEFT 7 COLS: THÔNG TIN LỘ TRÌNH + ĐỀ CƯƠNG 24 BUỔI -->
+            <div class="lg:col-span-7 space-y-5">
+                <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${safeEsc(track.badge)}</span>
+                    <h3 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug">${safeEsc(track.title)}</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${safeEsc(track.goal)}</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs">
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                            <p class="font-bold text-slate-900 mb-0.5"><i class="fa-solid fa-book text-indigo-600 mr-1.5"></i>Giáo trình &amp; Học liệu</p>
+                            <p class="text-slate-600">${safeEsc(track.materials)}</p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                            <p class="font-bold text-slate-900 mb-0.5"><i class="fa-solid fa-chalkboard-user text-emerald-600 mr-1.5"></i>Đội ngũ giảng dạy</p>
+                            <p class="text-slate-600">${safeEsc(track.teachers)}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                        <span class="text-xs font-bold text-slate-500"><i class="fa-regular fa-calendar-check text-indigo-500 mr-1.5"></i>${safeEsc(track.duration)}</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="window.ceStartTrackQuiz('${track.quizTrack}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-all">
+                                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Làm Test độ tuổi này
+                            </button>
+                            <button type="button" onclick="window.openLiveClassroomModal('${track.liveMode}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-all">
+                                <i class="fa-solid fa-video mr-1"></i>Vào thử Phòng học
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 24-Session Interactive Syllabus Accordion -->
+                <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-3.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-extrabold text-slate-900 text-base">Chi tiết Nội dung Học theo Từng Chặng</h3>
+                        <span class="text-[11px] text-slate-400 font-medium">Bấm từng chặng để xem chi tiết</span>
+                    </div>
+                    <div class="space-y-2.5">${unitsHtml}</div>
+                </div>
+            </div>
+
+            <!-- RIGHT 5 COLS: SANDBOX TRẢI NGHIỆM HOẠT ĐỘNG + TÀI LIỆU CHUẨN -->
+            <div class="lg:col-span-5 space-y-5">
+                <div class="bg-white p-5 sm:p-6 rounded-3xl border-2 border-indigo-200/80 shadow-sm">
+                    ${renderActivitySandboxHTML(track.id)}
+                </div>
+
+                <!-- Bộ 4 tài liệu chuẩn đi kèm mỗi buổi học -->
+                <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-5 sm:p-6 rounded-3xl shadow-sm space-y-3.5">
+                    <p class="text-xs font-bold uppercase tracking-wider text-amber-300"><i class="fa-solid fa-briefcase mr-1.5"></i>Bộ 4 Học liệu Chuẩn mỗi buổi học</p>
+                    <ul class="space-y-2.5 text-xs text-slate-200">
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-5 h-5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold flex items-center justify-center shrink-0">1</span>
+                            <span><strong>Slide tương tác 70% hình ảnh:</strong> Chạm nghe phát âm chuẩn &amp; vẽ trực tiếp trên Bảng trắng.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-5 h-5 rounded-md bg-sky-500/20 text-sky-300 font-bold flex items-center justify-center shrink-0">2</span>
+                            <span><strong>Student Mission Sheet (1 trang):</strong> Tóm tắt 5 từ khóa vàng &amp; thử thách nói 15s (không chép phạt).</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-300 font-bold flex items-center justify-center shrink-0">3</span>
+                            <span><strong>Voice Time-Capsule &amp; Arena:</strong> Lưu giọng nói đối chiếu Ngày 1 vs Ngày 90 &amp; đấu trường XP.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-5 h-5 rounded-md bg-indigo-500/20 text-indigo-300 font-bold flex items-center justify-center shrink-0">4</span>
+                            <span><strong>Báo cáo Zalo song ngữ:</strong> AI tự dịch nhận xét của GV nước ngoài gửi thẳng phụ huynh.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        `;
+    }
+
+    // =========================================================================
+    // 4. CÁC HÀM TƯƠNG TÁC GLOBAL CHO CURRICULUM EXPLORER
+    // =========================================================================
+    window.selectCurriculumTrack = function (trackKey) {
+        if (!CURRICULUM_TRACKS[trackKey]) return;
+        activeTrackKey = trackKey;
+        openUnitIndex = 0;
+        renderCurriculumContent();
+    };
+
+    window.toggleCurriculumUnit = function (idx) {
+        openUnitIndex = (openUnitIndex === idx) ? -1 : idx;
+        renderCurriculumContent();
+    };
+
+    window.ceStartTrackQuiz = function (quizTrackKey) {
+        if (typeof window.navigateView === 'function') window.navigateView('test');
+        if (typeof window.startQuizTrack === 'function') window.startQuizTrack(quizTrackKey);
+    };
+
+    window.ceKidsTapCard = function (word) {
+        speak(word);
+        labStars++;
+        const el = document.getElementById('ce-kids-star-counter');
+        if (el) el.textContent = `⭐ ${labStars} sao`;
+    };
+
+    window.ceCheckKidsQuiz = function (btn, isCorrect) {
+        const fb = document.getElementById('ce-kids-quiz-feedback');
+        if (!fb) return;
+        fb.classList.remove('hidden');
+        if (isCorrect) {
+            btn.className = 'text-left px-3.5 py-2.5 rounded-xl bg-emerald-100 border-2 border-emerald-500 text-xs font-bold text-emerald-900 transition-all';
+            fb.className = 'text-xs font-bold p-2.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200';
+            fb.textContent = '🎉 Chính xác (+20 XP)! Quá khứ của "go" là "went" và "see" là "saw".';
+            speak('Yesterday, I went to Xuan Huong Lake and saw many beautiful flowers.');
+            notify('Tuyệt vời! Bạn trả lời chính xác (+20 XP)!');
+        } else {
+            btn.className = 'text-left px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-300 text-xs font-semibold text-rose-700 transition-all';
+            fb.className = 'text-xs font-semibold p-2.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200';
+            fb.textContent = '💡 Gợi ý: Có chữ "Yesterday" (hôm qua) nên ta chia động từ ở thì Quá khứ đơn nhé!';
+        }
+    };
+
+    window.ceRevealTeensUpgrade = function () {
+        const box = document.getElementById('ce-teens-upgrade-box');
+        if (box) box.classList.remove('hidden');
+        speak('From my perspective, AI is a remarkable tool that accelerates independent learning.');
+    };
+
+    window.ceSpeakAdultPhrase = function (phrase) {
+        speak(phrase);
+    };
+
+    window.ceRunScratchDemo = function () {
+        const out = document.getElementById('ce-scratch-output');
+        if (out) out.classList.remove('hidden');
+        speak('Welcome to IC Dalat Future Labs!');
+        notify('Chương trình Scratch đã chạy thành công! Score: +30 pts 🌸');
+    };
+
+    // =========================================================================
+    // 5. MÓC NỐI (HOOK) VÀO navigateView & KHỞI CHẠY
+    // =========================================================================
+    if (typeof window.navigateView === 'function') {
+        const origNavigateView = window.navigateView;
+        window.navigateView = function (viewId) {
+            injectCurriculumNavAndSection();
+            origNavigateView(viewId);
+            if (viewId === 'curriculum') {
+                renderCurriculumContent();
+            }
+        };
+    }
+
+    function bootCurriculumAddon() {
+        injectCurriculumNavAndSection();
+        renderCurriculumContent();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootCurriculumAddon);
+    } else {
+        bootCurriculumAddon();
+    }
+})();
+</script>
 </body>
 </html>
