@@ -8212,6 +8212,234 @@ Thông tin chính xác bắt buộc tuân thủ:
         observer.observe(document.body, { childList: true, subtree: true });
     }
 })();
+</script><!-- =========================================================================
+     IC DALAT ONLINE ADD-ON 11: TÍCH HỢP VIDEO & ÂM THANH 2 CHIỀU (JITSI MEET)
+     - Nhúng trực tiếp luồng gọi Video/Audio 2 chiều vào cột phải Phòng học Live
+     - Mỗi lớp tự động có 1 mã phòng riêng (VD: ic-dalat-ielts-minhanh) để nhiều
+       giáo viên dạy song song không bao giờ bị trùng phòng hay lẫn tiếng
+     - Có nút "Copy link phòng cho HV" và nút "Mở rộng" để dễ nhìn rõ mặt nhau
+     Hướng dẫn: Copy toàn bộ đoạn này dán ngay phía trên thẻ </body> ở cuối file index.html
+     ========================================================================= -->
+
+<script>
+(function initIcDalatLiveJitsiVideo() {
+    const JITSI_BASE = 'https://meet.jit.si/';
+    const STORAGE_KEY = 'ic_dalat_last_room_slug';
+
+    const safeEsc = (str) => {
+        if (typeof window.escapeHTML === 'function') return window.escapeHTML(str);
+        return String(str ?? '')
+            .replace(/&/g, '&')
+            .replace(/</g, '<')
+            .replace(/>/g, '>')
+            .replace(/"/g, '"')
+            .replace(/'/g, ''');
+    };
+
+    const notify = (msg, type = 'success') => {
+        if (typeof window.showToast === 'function') window.showToast(msg, type);
+    };
+
+    function sanitizeRoomSlug(raw) {
+        const cleaned = String(raw || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9-]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 48);
+        return cleaned || 'ic-dalat-ielts-01';
+    }
+
+    function getDefaultRoomSlug() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) return sanitizeRoomSlug(saved);
+        } catch (err) {}
+        return 'ic-dalat-ielts-' + Math.floor(100 + Math.random() * 900);
+    }
+
+    function buildJitsiUrl(roomSlug) {
+        const safeRoom = sanitizeRoomSlug(roomSlug);
+        return `${JITSI_BASE}${safeRoom}#config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false&interfaceConfig.SHOW_JITSI_WATERMARK=false&interfaceConfig.SHOW_BRAND_WATERMARK=false`;
+    }
+
+    function copySafe(text, msg) {
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text)
+                .then(() => notify(msg))
+                .catch(() => fallbackCopy(text, msg));
+        } else {
+            fallbackCopy(text, msg);
+        }
+    }
+
+    function fallbackCopy(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        notify(msg);
+    }
+
+    let jitsiActive = false;
+    let jitsiExpanded = false;
+    let currentRoomSlug = getDefaultRoomSlug();
+
+    function injectJitsiPanelIntoClassroom() {
+        const modal = document.getElementById('modal-classroom');
+        if (!modal) return;
+        const rightCol = modal.querySelector('.lg\\:col-span-4');
+        if (!rightCol || document.getElementById('ic-jitsi-panel')) return;
+
+        // Ẩn 2 thẻ avatar mô phỏng tĩnh để nhường chỗ cho khung gọi thật
+        const firstChild = rightCol.firstElementChild;
+        if (firstChild && firstChild.classList.contains('grid')) {
+            firstChild.classList.add('hidden');
+        }
+
+        const panel = document.createElement('div');
+        panel.id = 'ic-jitsi-panel';
+        panel.className = 'bg-slate-950 rounded-2xl border border-emerald-500/40 overflow-hidden shadow-lg flex flex-col';
+        panel.innerHTML = `
+            <div class="px-3 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span id="ic-jitsi-dot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+                    <span class="text-[11px] font-extrabold text-white truncate">Video/Audio 2 chiều</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" id="ic-jitsi-expand-btn" onclick="window._icJitsiToggleExpand()" class="hidden px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200" title="Phóng to / Thu gọn khung hình">
+                        <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+                    </button>
+                    <button type="button" onclick="window._icJitsiCopyLink()" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-[10px] font-bold text-white" title="Copy link mời học viên vào cùng phòng">
+                        <i class="fa-regular fa-copy mr-1"></i>Link HV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thanh nhập mã phòng riêng cho từng lớp (tránh đụng phòng giữa nhiều GV) -->
+            <div class="px-2.5 py-2 bg-slate-900/70 border-b border-slate-800 flex items-center gap-1.5">
+                <input type="text" id="ic-jitsi-room-input" value="${safeEsc(currentRoomSlug)}" placeholder="Mã phòng (VD: ic-ielts-lan)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-mono font-bold text-emerald-300 focus:outline-none focus:border-emerald-500">
+                <button type="button" id="ic-jitsi-join-btn" onclick="window._icJitsiToggleJoin()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black shrink-0 transition-all">
+                    Kết nối
+                </button>
+            </div>
+
+            <!-- Vùng hiển thị Iframe Video thật -->
+            <div id="ic-jitsi-stage" class="relative w-full h-56 bg-slate-950 flex flex-col items-center justify-center p-4 text-center transition-all">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-xl mb-2.5">
+                    <i class="fa-solid fa-video"></i>
+                </div>
+                <p class="text-xs font-bold text-white">Chưa bật kết nối âm thanh / hình ảnh</p>
+                <p class="text-[11px] text-slate-400 mt-1 leading-snug">Đặt mã phòng riêng cho lớp rồi bấm <strong class="text-emerald-300">Kết nối</strong> để nói chuyện 2 chiều trực tiếp!</p>
+            </div>
+        `;
+
+        rightCol.insertBefore(panel, rightCol.firstChild);
+    }
+
+    function renderJitsiStage() {
+        const stage = document.getElementById('ic-jitsi-stage');
+        const dot = document.getElementById('ic-jitsi-dot');
+        const joinBtn = document.getElementById('ic-jitsi-join-btn');
+        const expandBtn = document.getElementById('ic-jitsi-expand-btn');
+        if (!stage) return;
+
+        if (jitsiActive) {
+            const url = buildJitsiUrl(currentRoomSlug);
+            stage.className = `relative w-full ${jitsiExpanded ? 'h-[420px]' : 'h-60'} bg-black transition-all`;
+            stage.innerHTML = `
+                <iframe
+                    src="${safeEsc(url)}"
+                    allow="camera; microphone; fullscreen; display-capture; autoplay"
+                    class="w-full h-full border-0"
+                    title="IC Dalat Live Video"
+                ></iframe>
+            `;
+            if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
+            if (joinBtn) {
+                joinBtn.textContent = 'Ngắt kết nối';
+                joinBtn.className = 'px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-black shrink-0 transition-all';
+            }
+            if (expandBtn) expandBtn.classList.remove('hidden');
+        } else {
+            stage.className = 'relative w-full h-56 bg-slate-950 flex flex-col items-center justify-center p-4 text-center transition-all';
+            stage.innerHTML = `
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-xl mb-2.5">
+                    <i class="fa-solid fa-video"></i>
+                </div>
+                <p class="text-xs font-bold text-white">Đã sẵn sàng gọi 2 chiều (Jitsi HD)</p>
+                <p class="text-[11px] text-slate-400 mt-1 leading-snug">Đặt mã phòng riêng cho từng lớp rồi bấm <strong class="text-emerald-300">Kết nối</strong>. Có thể mở thêm tab mới để chia sẻ toàn màn hình.</p>
+                <a href="${JITSI_BASE}${safeEsc(currentRoomSlug)}" target="_blank" rel="noopener noreferrer" class="mt-2.5 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-300 hover:text-indigo-200 hover:underline">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Mở cuộc gọi ở tab riêng
+                </a>
+            `;
+            if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-500 shrink-0';
+            if (joinBtn) {
+                joinBtn.textContent = 'Kết nối';
+                joinBtn.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black shrink-0 transition-all';
+            }
+            if (expandBtn) expandBtn.classList.add('hidden');
+        }
+    }
+
+    window._icJitsiToggleJoin = function () {
+        const inp = document.getElementById('ic-jitsi-room-input');
+        if (inp) {
+            currentRoomSlug = sanitizeRoomSlug(inp.value);
+            inp.value = currentRoomSlug;
+            try { localStorage.setItem(STORAGE_KEY, currentRoomSlug); } catch (err) {}
+        }
+        jitsiActive = !jitsiActive;
+        renderJitsiStage();
+        notify(
+            jitsiActive
+                ? `Đã kết nối phòng gọi: ${currentRoomSlug} (bấm Allow để cấp quyền Mic/Cam)`
+                : 'Đã ngắt kết nối luồng Video/Audio.',
+            'info'
+        );
+    };
+
+    window._icJitsiCopyLink = function () {
+        const inp = document.getElementById('ic-jitsi-room-input');
+        const slug = sanitizeRoomSlug(inp ? inp.value : currentRoomSlug);
+        const link = `${JITSI_BASE}${slug}`;
+        copySafe(link, `Đã copy link phòng học (${slug})! Gửi Zalo cho học viên bấm vào là gặp nhau.`);
+    };
+
+    window._icJitsiToggleExpand = function () {
+        jitsiExpanded = !jitsiExpanded;
+        renderJitsiStage();
+    };
+
+    // Tự động gắn khung video khi mở Phòng học Live & tự ngắt mic/cam khi rời lớp
+    if (typeof window.openLiveClassroomModal === 'function') {
+        const origOpen = window.openLiveClassroomModal;
+        window.openLiveClassroomModal = function (preferredMode) {
+            origOpen(preferredMode);
+            setTimeout(() => {
+                injectJitsiPanelIntoClassroom();
+                renderJitsiStage();
+            }, 60);
+        };
+    }
+
+    if (typeof window.closeModal === 'function') {
+        const origClose = window.closeModal;
+        window.closeModal = function (id) {
+            if (id === 'modal-classroom' && jitsiActive) {
+                jitsiActive = false;
+                jitsiExpanded = false;
+                renderJitsiStage();
+            }
+            return origClose(id);
+        };
+    }
+})();
 </script>
 </body>
 </html>
