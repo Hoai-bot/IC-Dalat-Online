@@ -8143,6 +8143,75 @@ Thông tin chính xác bắt buộc tuân thủ:
         bootBridge();
     }
 })();
+</script><!-- =========================================================================
+     IC DALAT ONLINE ADD-ON 10: CẬP NHẬT ĐÚNG 3 LINK HỆ SINH THÁI THỰC TẾ
+     - VipeSpeak-Academy: https://vibe-speak.vercel.app/
+     - VipeSpeak-Arena:   https://vipespeak-arena.vercel.app/
+     - IC Dalat CMS:      https://ic-dalat-cms.vercel.app/
+     Hướng dẫn: Copy toàn bộ đoạn này dán ngay phía trên thẻ </body> ở cuối file index.html
+     ========================================================================= -->
+
+<script>
+(function initIcDalatFixEcosystemLinks() {
+    const LINK_MAP = {
+        'academy.icdalat.edu.vn': 'https://vibe-speak.vercel.app/',
+        'arena.icdalat.edu.vn': 'https://vipespeak-arena.vercel.app/',
+        'cms.icdalat.edu.vn': 'https://ic-dalat-cms.vercel.app/'
+    };
+
+    function patchLinksInRoot(root) {
+        if (!root || typeof root.querySelectorAll !== 'function') return;
+        const anchors = root.querySelectorAll('a[href]');
+        anchors.forEach((a) => {
+            const href = a.getAttribute('href') || '';
+            for (const oldDomain of Object.keys(LINK_MAP)) {
+                if (href.includes(oldDomain)) {
+                    a.setAttribute('href', LINK_MAP[oldDomain]);
+                    a.setAttribute('target', '_blank');
+                    a.setAttribute('rel', 'noopener noreferrer');
+                    break;
+                }
+            }
+        });
+    }
+
+    // 1. Vá toàn bộ link có sẵn ngay khi tải trang
+    function runInitialPatch() {
+        patchLinksInRoot(document);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', runInitialPatch);
+    } else {
+        runInitialPatch();
+    }
+
+    // 2. Tự động vá các link được sinh động sau đó (VD: slide tài nguyên trong Phòng học Live)
+    if (window.MutationObserver && document.body) {
+        const observer = new MutationObserver((mutations) => {
+            for (const m of mutations) {
+                for (const node of m.addedNodes) {
+                    if (node.nodeType === 1) {
+                        if (node.tagName === 'A') {
+                            const href = node.getAttribute('href') || '';
+                            for (const oldDomain of Object.keys(LINK_MAP)) {
+                                if (href.includes(oldDomain)) {
+                                    node.setAttribute('href', LINK_MAP[oldDomain]);
+                                    node.setAttribute('target', '_blank');
+                                    node.setAttribute('rel', 'noopener noreferrer');
+                                    break;
+                                }
+                            }
+                        } else {
+                            patchLinksInRoot(node);
+                        }
+                    }
+                }
+            }
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+    }
+})();
 </script>
 </body>
 </html>
