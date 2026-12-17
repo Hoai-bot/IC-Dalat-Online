@@ -8440,6 +8440,68 @@ Thông tin chính xác bắt buộc tuân thủ:
         };
     }
 })();
+</script><!-- =========================================================================
+     IC DALAT ONLINE ADD-ON 12: TỰ ĐỘNG ẨN NÚT TƯ VẤN AI 24/7 KHI MỞ PHÒNG HỌC / MODAL
+     - Khắc phục triệt để lỗi bong bóng chat 24/7 đè lên nút "Rời lớp" / nút ở góc dưới bên phải
+     - Tự động ẩn khi mở: Phòng học Live, Modal Đặt lịch, Tự học, Q&A, Đăng nhập GV
+     - Tự động hiện lại ngay khi đóng các cửa sổ trên
+     Hướng dẫn: Copy toàn bộ đoạn này dán ngay phía trên thẻ </body> ở cuối file index.html
+     ========================================================================= -->
+
+<script>
+(function initIcDalatAutoHideAgentInModals() {
+    const MODAL_IDS = [
+        'modal-classroom',
+        'modal-booking',
+        'modal-apply-teacher',
+        'modal-self-study-player',
+        'modal-qa-clinic',
+        'modal-live-gv-login'
+    ];
+
+    function isAnyModalOpen() {
+        return MODAL_IDS.some((id) => {
+            const el = document.getElementById(id);
+            return el && !el.classList.contains('hidden');
+        });
+    }
+
+    function syncAgentVisibility() {
+        const agentRoot = document.getElementById('ic-admissions-agent-root');
+        if (!agentRoot) return;
+        if (isAnyModalOpen()) {
+            agentRoot.classList.add('hidden');
+            // Đóng luôn khung chat nếu đang mở để tránh vướng màn hình
+            if (typeof window._icAgentToggle === 'function') {
+                const win = document.getElementById('ic-agent-window');
+                if (win && !win.classList.contains('hidden')) {
+                    window._icAgentToggle(false);
+                }
+            }
+        } else {
+            agentRoot.classList.remove('hidden');
+        }
+    }
+
+    // Kiểm tra ngay khi tải trang và theo dõi mọi thay đổi mở/đóng modal
+    function startWatching() {
+        syncAgentVisibility();
+        if (window.MutationObserver && document.body) {
+            const observer = new MutationObserver(syncAgentVisibility);
+            observer.observe(document.body, {
+                attributes: true,
+                attributeFilter: ['class'],
+                subtree: true
+            });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startWatching);
+    } else {
+        startWatching();
+    }
+})();
 </script>
 </body>
 </html>
