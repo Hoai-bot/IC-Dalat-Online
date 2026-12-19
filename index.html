@@ -309,12 +309,12 @@
                     <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
                         <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg mb-4"><i class="fa-solid fa-video"></i></div>
                         <h3 class="font-bold text-slate-900 text-base">4. Phòng học Zero-Friction</h3>
-                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">1 chạm vào lớp ngay trên trình duyệt, không cài Zoom, tự đổi múi giờ toàn cầu chuẩn ngày/giờ và nạp sẵn giáo án IC Dalat.</p>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">Mở 1 chạm Google Meet / Zoom / Jitsi (tab riêng không ngắt 5p), chia sẻ bảng trắng &amp; giáo án tương tác IC Dalat sắc nét.</p>
                     </div>
                     <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
                         <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg mb-4"><i class="fa-solid fa-language"></i></div>
-                        <h3 class="font-bold text-slate-900 text-base">5. AI Dịch nhận xét gửi Zalo</h3>
-                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">Giáo viên nước ngoài gõ nhận xét bằng tiếng Anh → AI tự dịch song ngữ lịch sự gửi thẳng Zalo phụ huynh Việt Nam.</p>
+                        <h3 class="font-bold text-slate-900 text-base">5. Báo cáo Zalo song ngữ</h3>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">Giáo viên ghi nhận xét ngay trong lớp &amp; bấm 1 chạm Copy báo cáo gọn đẹp gửi thẳng Zalo phụ huynh Việt Nam.</p>
                     </div>
                     <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
                         <div class="w-11 h-11 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center text-lg mb-4"><i class="fa-solid fa-qrcode"></i></div>
@@ -751,10 +751,10 @@
         </div>
     </div>
 
-    <!-- ================= MODAL 3: LIVE CLASSROOM (Được nâng cấp động sang Adaptive 3 chế độ + Whiteboard + Jitsi) ================= -->
-    <div id="modal-classroom" onclick="handleBackdropClick(event, 'modal-classroom')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3 sm:p-5"></div>
+    <!-- ================= MODAL 3: LIVE CLASSROOM (PHƯƠNG ÁN A — KHÔNG TỰ ĐÓNG KHI VẼ TRƯỢT BẢNG) ================= -->
+    <div id="modal-classroom" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-2 sm:p-4"></div>
 
-    <!-- Toast Notification Container (nâng z-index lên trên mọi modal & pointer-events-none để không chắn click) -->
+    <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-[95] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
     <!-- ================= SCRIPT 1: CORE APP LOGIC + SUPABASE + FEMALE VOICE ================= -->
@@ -777,19 +777,27 @@
         window.escapeHTML = escapeHTML;
 
         function copyToClipboardSafe(text, msg) {
-            try {
-                const ta = document.createElement('textarea');
-                ta.value = String(text ?? '');
-                ta.style.position = 'fixed';
-                ta.style.opacity = '0';
-                document.body.appendChild(ta);
-                ta.focus();
-                ta.select();
-                document.execCommand('copy');
-                ta.remove();
-                showToast(msg || 'Đã sao chép!');
-            } catch (err) {
-                showToast('Không thể sao chép tự động, bạn vui lòng copy thủ công.', 'error');
+            const done = () => showToast(msg || 'Đã sao chép!');
+            const fallback = () => {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = String(text ?? '');
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                    done();
+                } catch (err) {
+                    showToast('Không thể sao chép tự động, bạn vui lòng copy thủ công.', 'error');
+                }
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(String(text ?? '')).then(done).catch(fallback);
+            } else {
+                fallback();
             }
         }
         window.copyToClipboardSafe = copyToClipboardSafe;
@@ -1770,7 +1778,11 @@
         // Global Listeners & Init
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
-                ['modal-booking', 'modal-apply-teacher', 'modal-classroom'].forEach(window.closeModal);
+                if (typeof window._acIsFocusMode === 'function' && window._acIsFocusMode()) {
+                    window.toggleClassroomFocusMode();
+                    return;
+                }
+                ['modal-booking', 'modal-apply-teacher'].forEach(window.closeModal);
                 if (typeof window._ssClosePlayer === 'function') window._ssClosePlayer();
                 if (typeof window._ssCloseQaModal === 'function') window._ssCloseQaModal();
                 if (typeof window._lcCloseLogin === 'function') window._lcCloseLogin();
@@ -1795,21 +1807,54 @@
         });
     </script>
 
-    <!-- ================= SCRIPT 2: ADAPTIVE LIVE CLASSROOM (KIDS / TEENS / ADULTS + WHITEBOARD) ================= -->
+    <!-- ================= SCRIPT 2: ADAPTIVE LIVE CLASSROOM (PHƯƠNG ÁN A — DẠY THẬT + PHÓNG TO SHARE SCREEN + ĐỒNG HỒ TIẾT HỌC) ================= -->
     <script>
     (function initIcDalatAdaptiveClassroom() {
         const state = {
-            mode: 'kids', stageTab: 'slide', micOn: true, camOn: true, handRaised: false,
-            stars: 3, maxStars: 10, debateSeconds: 60, debateTimerId: null, debateRunning: false,
+            mode: 'kids',
+            stageTab: 'slide',
+            focusMode: false, // Phóng to bảng dạy khi chia sẻ màn hình qua Meet/Zoom/Jitsi
+            handRaised: false,
+            stars: 3,
+            maxStars: 10,
+            debateSeconds: 60,
+            debateTimerId: null,
+            debateRunning: false,
+            // Đồng hồ Tiết học thật (45p hoặc 90p)
+            sessionPresetMin: 45,
+            sessionSeconds: 45 * 60,
+            sessionTimerId: null,
+            sessionRunning: false,
+            // Nhận xét gửi Zalo thật (giáo viên tự gõ / chỉnh)
+            zaloEditedByUser: false,
+            zaloNote: '',
             adultNotes: '• Peaceful atmosphere: bầu không khí yên bình\n• Specialty coffee: cà phê đặc sản\n• Sample phrase: "We would be delighted to welcome your team to Da Lat."',
-            penColor: '#4f46e5', penWidth: 4, isEraser: false, isDrawing: false, strokes: [], currentStroke: null
+            penColor: '#4f46e5',
+            penWidth: 4,
+            isEraser: false,
+            isDrawing: false,
+            strokes: [],
+            currentStroke: null
         };
 
         const MODE_META = {
-            kids: { title: 'IC Kids Live • Unit 2: Fun with Nature', teacher: 'Teacher Mia Santos 🇵🇭', teacherInitials: 'MS', teacherLoc: 'Manila, Philippines', teacherBg: 'from-emerald-500 to-teal-600', talkStudent: 72, enFeedback: 'Minh Anh was super active today! She pronounced "Apple" and "Pine tree" clearly and earned 5 stars.', viFeedback: 'Hôm nay bé Minh Anh học rất hào hứng! Con phát âm rõ từ "Apple" và "Pine tree", đạt nhiều sao thưởng lắm ạ.' },
-            teens: { title: 'IC Teens Debate • Should students use AI?', teacher: 'Teacher Oliver Grant 🇬🇧', teacherInitials: 'OG', teacherLoc: 'London, United Kingdom', teacherBg: 'from-violet-600 to-indigo-600', talkStudent: 68, enFeedback: 'Minh Anh spoke very confidently during the 60s debate! Good use of "from my perspective", just watch the /ed/ ending.', viFeedback: 'Hôm nay Minh Anh tranh biện 60 giây rất tự tin! Con dùng cụm "from my perspective" tự nhiên, chỉ cần chú ý thêm âm đuôi /ed/ nhé.' },
-            adults: { title: 'IC Adults Pro • Welcoming International Partners', teacher: 'Teacher Sarah Miller 🇺🇸', teacherInitials: 'SM', teacherLoc: 'California, USA', teacherBg: 'from-rose-500 to-indigo-600', talkStudent: 65, enFeedback: 'Great executive tone today! You handled the hospitality Q&A smoothly. Review the 3 collocations in your Notes.', viFeedback: 'Giọng điệu giao tiếp công sở hôm nay rất chuyên nghiệp! Bạn xử lý phần hỏi đáp đối tác mượt mà, nhớ ôn lại 3 cụm từ trong mục Ghi chú nhé.' }
+            kids: {
+                title: 'IC Kids Live • Unit 2: Fun with Nature',
+                teacher: 'Teacher Mia Santos 🇵🇭',
+                defaultZalo: 'Hôm nay con học rất hào hứng, phát âm rõ từ khóa mới và tương tác tích cực cùng cô ạ!'
+            },
+            teens: {
+                title: 'IC Teens Debate • Should students use AI?',
+                teacher: 'Teacher Oliver Grant 🇬🇧',
+                defaultZalo: 'Hôm nay em tranh biện 60 giây rất tự tin! Cần chú ý luyện thêm âm đuôi /ed/ và từ nối ở nhà nhé.'
+            },
+            adults: {
+                title: 'IC Adults Pro • Welcoming International Partners',
+                teacher: 'Teacher Sarah Miller 🇺🇸',
+                defaultZalo: 'Phong thái giao tiếp công sở hôm nay rất tự nhiên! Nhớ xem lại 3 cụm từ ghi chú trong sổ tay Live Notes nhé.'
+            }
         };
+        state.zaloNote = MODE_META.kids.defaultZalo;
 
         function playRewardChime() {
             try {
@@ -1838,16 +1883,43 @@
             state.debateRunning = false;
         }
 
+        function stopSessionTimer() {
+            if (state.sessionTimerId) { clearInterval(state.sessionTimerId); state.sessionTimerId = null; }
+            state.sessionRunning = false;
+        }
+
+        function renderSessionTimerUI() {
+            const disp = document.getElementById('ac-session-timer-display');
+            const btn = document.getElementById('ac-session-timer-btn');
+            const p45 = document.getElementById('ac-preset-45');
+            const p90 = document.getElementById('ac-preset-90');
+            if (disp) {
+                disp.textContent = formatTimer(Math.max(0, state.sessionSeconds));
+                disp.className = state.sessionSeconds <= 300
+                    ? 'font-mono font-black text-base text-rose-400 w-16 text-center'
+                    : 'font-mono font-black text-base text-emerald-300 w-16 text-center';
+            }
+            if (btn) {
+                btn.textContent = state.sessionRunning ? 'Tạm dừng' : 'Bắt đầu';
+                btn.className = state.sessionRunning
+                    ? 'px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold'
+                    : 'px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold';
+            }
+            if (p45) p45.className = state.sessionPresetMin === 45 ? 'px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold' : 'px-2 py-0.5 rounded bg-slate-700 text-slate-300 hover:bg-slate-600 text-[10px] font-bold';
+            if (p90) p90.className = state.sessionPresetMin === 90 ? 'px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold' : 'px-2 py-0.5 rounded bg-slate-700 text-slate-300 hover:bg-slate-600 text-[10px] font-bold';
+        }
+
         function upgradeClassroomModalStructure() {
             const modal = document.getElementById('modal-classroom');
             if (!modal || modal.dataset.adaptiveUpgraded === '1') return;
             modal.dataset.adaptiveUpgraded = '1';
             modal.innerHTML = `
-                <div class="bg-slate-900 text-white rounded-3xl shadow-2xl w-full max-w-6xl max-h-[95vh] flex flex-col overflow-hidden border border-slate-700/80 fade-in">
-                    <div class="px-4 sm:px-5 py-3 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div class="bg-slate-900 text-white rounded-3xl shadow-2xl w-full max-w-7xl h-[94vh] flex flex-col overflow-hidden border border-slate-700/80 fade-in">
+                    <!-- TOPBAR -->
+                    <div class="px-4 sm:px-5 py-2.5 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0"></span>
-                            <span id="ac-room-title" class="text-xs sm:text-sm font-bold truncate">IC Dalat Adaptive Classroom</span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                            <span id="ac-room-title" class="text-xs sm:text-sm font-bold truncate">IC Dalat Live Classroom</span>
                             <span id="ac-hand-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold animate-bounce shrink-0">✋ Đang giơ tay</span>
                         </div>
                         <div class="flex items-center gap-1 bg-slate-800/90 p-1 rounded-2xl border border-slate-700">
@@ -1856,104 +1928,106 @@
                             <button type="button" onclick="window.setAdaptiveClassroomMode('adults')" data-ac-mode="adults" class="ac-mode-btn px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all">💼 Adults (18+)</button>
                         </div>
                     </div>
-                    <div class="flex-1 overflow-y-auto p-3.5 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
-                        <div class="lg:col-span-8 bg-white text-slate-900 rounded-2xl p-4 sm:p-5 flex flex-col space-y-4 min-h-[420px]">
-                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+
+                    <!-- BODY -->
+                    <div class="flex-1 overflow-y-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+                        <!-- MAIN TEACHING STAGE (Mặc định 8 cols; khi bật "Phóng to bảng" sẽ mở full 12 cols) -->
+                        <div id="ac-main-stage" class="lg:col-span-8 bg-white text-slate-900 rounded-2xl p-4 sm:p-5 flex flex-col space-y-3.5 min-h-[420px]">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                                 <div class="inline-flex bg-slate-100 p-1 rounded-xl">
                                     <button type="button" onclick="window.setAdaptiveStageTab('slide')" data-ac-stage="slide" class="ac-stage-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all"><i class="fa-solid fa-chalkboard mr-1"></i>Giáo án tương tác</button>
-                                    <button type="button" onclick="window.setAdaptiveStageTab('whiteboard')" data-ac-stage="whiteboard" class="ac-stage-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all"><i class="fa-solid fa-pen-nib mr-1"></i>Bảng trắng vẽ chung</button>
+                                    <button type="button" onclick="window.setAdaptiveStageTab('whiteboard')" data-ac-stage="whiteboard" class="ac-stage-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all"><i class="fa-solid fa-pen-nib mr-1"></i>Bảng trắng vẽ tay</button>
                                 </div>
-                                <div id="ac-stage-extra-badge" class="text-[11px] font-semibold text-slate-500"></div>
+                                <div class="flex items-center gap-2">
+                                    <div id="ac-stage-extra-badge" class="hidden sm:block text-[11px] font-semibold text-slate-500"></div>
+                                    <button type="button" id="ac-focus-top-btn" onclick="window.toggleClassroomFocusMode()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 border border-slate-200 text-slate-700 hover:text-indigo-700 text-[11px] font-bold transition-all" title="Phóng to bảng dạy khi chia sẻ màn hình qua Meet / Zoom">
+                                        <i class="fa-solid fa-expand mr-1"></i><span>Phóng to bảng</span>
+                                    </button>
+                                </div>
                             </div>
+
                             <div id="ac-panel-slide" class="flex-1 flex flex-col justify-between space-y-4"></div>
-                            <div id="ac-panel-whiteboard" class="hidden flex-1 flex flex-col space-y-3">
+
+                            <div id="ac-panel-whiteboard" class="hidden flex-1 flex flex-col space-y-2.5">
                                 <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
                                     <div class="flex items-center gap-1.5">
-                                        <span class="text-[11px] font-bold text-slate-500 mr-1">Màu bút:</span>
+                                        <span class="text-[11px] font-bold text-slate-500 mr-1">Màu:</span>
                                         <button type="button" onclick="window.setWbColor('#4f46e5', this)" class="wb-color-btn w-6 h-6 rounded-full bg-indigo-600 ring-2 ring-offset-1 ring-slate-900" title="Xanh chàm"></button>
                                         <button type="button" onclick="window.setWbColor('#e11d48', this)" class="wb-color-btn w-6 h-6 rounded-full bg-rose-600" title="Đỏ"></button>
                                         <button type="button" onclick="window.setWbColor('#059669', this)" class="wb-color-btn w-6 h-6 rounded-full bg-emerald-600" title="Xanh lá"></button>
                                         <button type="button" onclick="window.setWbColor('#0f172a', this)" class="wb-color-btn w-6 h-6 rounded-full bg-slate-900" title="Đen"></button>
-                                        <button type="button" id="wb-eraser-btn" onclick="window.toggleWbEraser()" class="ml-2 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700"><i class="fa-solid fa-eraser mr-1"></i>Tẩy</button>
+                                        <button type="button" id="wb-eraser-btn" onclick="window.toggleWbEraser()" class="ml-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700"><i class="fa-solid fa-eraser mr-1"></i>Tẩy</button>
                                     </div>
                                     <div class="flex items-center gap-1.5">
-                                        <button type="button" onclick="window.setWbWidth(3)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-600 hover:bg-indigo-50">Nét mảnh</button>
-                                        <button type="button" onclick="window.setWbWidth(7)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-600 hover:bg-indigo-50">Nét đậm</button>
+                                        <button type="button" onclick="window.setWbWidth(3)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-600 hover:bg-indigo-50">Mảnh</button>
+                                        <button type="button" onclick="window.setWbWidth(7)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-600 hover:bg-indigo-50">Đậm</button>
                                         <button type="button" onclick="window.undoWbStroke()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-100" title="Hoàn tác"><i class="fa-solid fa-rotate-left"></i></button>
                                         <button type="button" onclick="window.clearWbCanvas()" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-700 hover:bg-rose-100">Xóa bảng</button>
                                     </div>
                                 </div>
-                                <div id="wb-canvas-wrap" class="relative flex-1 min-h-[300px] sm:min-h-[340px] w-full rounded-2xl border-2 border-dashed border-slate-300 bg-white overflow-hidden touch-none">
+                                <div id="wb-canvas-wrap" class="relative flex-1 min-h-[340px] w-full rounded-2xl border-2 border-dashed border-slate-300 bg-white overflow-hidden touch-none">
                                     <canvas id="ac-whiteboard-canvas" class="block w-full h-full cursor-crosshair"></canvas>
-                                    <span class="pointer-events-none absolute bottom-2 right-3 text-[10px] font-medium text-slate-400">Vẽ trực tiếp bằng chuột hoặc ngón tay</span>
+                                    <span class="pointer-events-none absolute bottom-2 right-3 text-[10px] font-medium text-slate-400">Vẽ trực tiếp bằng chuột hoặc ngón tay • Chia sẻ tab này qua Meet / Zoom</span>
                                 </div>
                             </div>
                         </div>
-                        <div class="lg:col-span-4 space-y-3 flex flex-col">
-                            <div class="grid grid-cols-2 lg:grid-cols-1 gap-2.5">
-                                <div class="bg-slate-800 rounded-2xl p-3.5 border border-slate-700 flex items-center gap-3">
-                                    <div id="ac-teacher-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-base font-black shrink-0">MS</div>
-                                    <div class="min-w-0">
-                                        <p id="ac-teacher-name" class="text-xs sm:text-sm font-bold truncate">Teacher Mia 🇵🇭</p>
-                                        <p id="ac-teacher-loc" class="text-[11px] text-emerald-400 truncate">● Đang giảng dạy</p>
-                                    </div>
-                                </div>
-                                <div class="bg-slate-800/80 rounded-2xl p-3 border border-slate-700 flex items-center justify-between gap-2">
-                                    <div class="flex items-center gap-2.5 min-w-0">
-                                        <div id="ac-student-cam-box" class="w-10 h-10 rounded-xl bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 font-extrabold text-xs flex items-center justify-center shrink-0">HV</div>
-                                        <div class="min-w-0">
-                                            <p class="text-xs font-bold text-white truncate">Học viên (Bạn)</p>
-                                            <p id="ac-student-media-status" class="text-[10px] text-emerald-300">🎤 Mic bật • 📹 Cam bật</p>
-                                        </div>
-                                    </div>
-                                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-bold shrink-0">HD</span>
-                                </div>
-                            </div>
-                            <div id="ac-star-jar-card" class="bg-gradient-to-br from-amber-500/20 to-orange-500/10 rounded-2xl p-3.5 border border-amber-400/30 space-y-2.5">
+
+                        <!-- RIGHT SIDEBAR (Script 7 sẽ gắn Bộ mở Meet/Zoom/Jitsi tab riêng lên đầu cột này) -->
+                        <div id="ac-right-sidebar" class="lg:col-span-4 space-y-3 flex flex-col">
+                            <!-- STAR REWARD JAR (Kids / Teens) -->
+                            <div id="ac-star-jar-card" class="bg-gradient-to-br from-amber-500/20 to-orange-500/10 rounded-2xl p-3.5 border border-amber-400/30 space-y-2">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-xs font-extrabold text-amber-300"><i class="fa-solid fa-star mr-1"></i>Hũ Sao Thưởng</span>
                                     <span id="ac-star-count-label" class="text-xs font-black text-white">3 / 10 ⭐</span>
                                 </div>
-                                <div id="ac-star-icons" class="flex flex-wrap gap-1 text-base leading-none min-h-[24px]"></div>
+                                <div id="ac-star-icons" class="flex flex-wrap gap-1 text-base leading-none min-h-[22px]"></div>
                                 <button type="button" onclick="window.awardClassroomStar()" class="w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-sm transition-all active:scale-95">
                                     <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Tặng +1 Sao khen ngợi!
                                 </button>
                             </div>
+
+                            <!-- ĐỒNG HỒ TIẾT HỌC THẬT (45p / 90p) -->
                             <div class="bg-slate-800 rounded-2xl p-3.5 border border-slate-700 space-y-2">
-                                <div class="flex items-center justify-between text-xs">
-                                    <span class="font-bold text-emerald-300"><i class="fa-solid fa-chart-simple mr-1"></i>AI Talk-Time Meter</span>
-                                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Đạt chuẩn &gt;60%</span>
-                                </div>
-                                <div>
-                                    <div class="flex justify-between text-[11px] mb-1">
-                                        <span class="text-slate-300">Học viên nói</span>
-                                        <span id="ac-talk-st-pct" class="font-bold text-emerald-400">72%</span>
-                                    </div>
-                                    <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
-                                        <div id="ac-talk-st-bar" class="h-full bg-emerald-400 rounded-full transition-all" style="width: 72%"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="bg-slate-800/90 rounded-2xl p-3.5 border border-indigo-500/30 space-y-2">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[11px] font-bold text-indigo-300"><i class="fa-solid fa-language mr-1"></i>Góc Giáo viên • AI Dịch Zalo</span>
+                                    <span class="text-xs font-bold text-slate-200"><i class="fa-regular fa-clock text-emerald-400 mr-1"></i>Đồng hồ Tiết học</span>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" id="ac-preset-45" onclick="window.setClassTimerPreset(45)" class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold">45p</button>
+                                        <button type="button" id="ac-preset-90" onclick="window.setClassTimerPreset(90)" class="px-2 py-0.5 rounded bg-slate-700 text-slate-300 text-[10px] font-bold">90p</button>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 bg-slate-900/90 px-3 py-2 rounded-xl border border-slate-700">
+                                    <span id="ac-session-timer-display" class="font-mono font-black text-base text-emerald-300 w-16 text-center">45:00</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" id="ac-session-timer-btn" onclick="window.toggleClassSessionTimer()" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold">Bắt đầu</button>
+                                        <button type="button" onclick="window.resetClassSessionTimer()" class="px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] font-bold" title="Đặt lại"><i class="fa-solid fa-rotate-right"></i></button>
+                                    </div>
+                                </div>
+                                <p class="text-[10px] text-slate-400">Mục tiêu IC Dalat: Dành &gt;60% thời lượng cho học viên thực hành nói.</p>
+                            </div>
+
+                            <!-- GÓC GIÁO VIÊN: NHẬN XÉT THẬT GỬI ZALO -->
+                            <div class="bg-slate-800/90 rounded-2xl p-3.5 border border-indigo-500/30 space-y-2 flex-1 flex flex-col">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold text-indigo-300"><i class="fa-solid fa-comment-dots mr-1"></i>Nhận xét gửi Zalo Phụ huynh</span>
                                     <button type="button" onclick="window.copyAdaptiveZaloReport()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold shrink-0"><i class="fa-regular fa-copy mr-1"></i>Copy Zalo</button>
                                 </div>
-                                <p id="ac-zalo-en" class="text-[11px] text-slate-400 italic leading-snug"></p>
-                                <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-[11px] text-slate-200 leading-relaxed">
-                                    <span class="text-emerald-400 font-bold">Bản dịch AI:</span><span id="ac-zalo-vi"></span>
-                                </div>
+                                <textarea id="ac-zalo-note" rows="3" oninput="window._acSaveZaloNote(this.value)" placeholder="Ghi nhanh nhận xét buổi học, điểm mạnh & bài cần rèn..." class="w-full flex-1 min-h-[68px] p-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-[11px] text-slate-100 leading-relaxed focus:outline-none focus:border-indigo-400 resize-none">${window.escapeHTML(state.zaloNote)}</textarea>
                             </div>
                         </div>
                     </div>
-                    <div class="px-4 py-3 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                        <div class="hidden sm:flex items-center gap-2 text-[11px] text-slate-400"><i class="fa-solid fa-circle-dot text-rose-500"></i><span>Cloud Recording &amp; Chấm công tự động</span></div>
-                        <div class="flex flex-wrap items-center justify-center gap-2 mx-auto sm:mx-0">
-                            <button type="button" id="ac-btn-mic" onclick="window.toggleClassroomMic()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all"><i class="fa-solid fa-microphone text-emerald-400"></i><span>Mic</span></button>
-                            <button type="button" id="ac-btn-cam" onclick="window.toggleClassroomCam()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all"><i class="fa-solid fa-video text-emerald-400"></i><span>Cam</span></button>
+
+                    <!-- BOTTOM CONTROL DOCK (ĐÃ DỌN NÚT MIC/CAM GIẢ TRÙNG LẶP) -->
+                    <div class="px-4 py-2.5 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                        <div class="hidden md:flex items-center gap-2 text-[11px] text-slate-400">
+                            <i class="fa-solid fa-display text-emerald-400"></i>
+                            <span>Bật / tắt Mic &amp; Camera ngay trên cửa sổ <strong class="text-slate-200">Google Meet / Zoom / Jitsi</strong> (tab riêng)</span>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-2 mx-auto md:mx-0">
                             <button type="button" id="ac-btn-hand" onclick="window.toggleClassroomHand()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all"><i class="fa-solid fa-hand text-amber-400"></i><span>Giơ tay</span></button>
+                            <button type="button" id="ac-dock-star-btn" onclick="window.awardClassroomStar()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition-all"><i class="fa-solid fa-star"></i><span>+1 Sao</span></button>
                             <button type="button" onclick="window.setAdaptiveStageTab(window._acGetStage() === 'whiteboard' ? 'slide' : 'whiteboard')" class="px-3.5 py-2 rounded-xl bg-indigo-600/80 hover:bg-indigo-600 text-white text-xs font-bold flex items-center gap-1.5 transition-all"><i class="fa-solid fa-pen-nib"></i><span>Bảng trắng</span></button>
-                            <button type="button" onclick="closeModal('modal-classroom')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all"><i class="fa-solid fa-phone-slash"></i><span>Rời lớp</span></button>
+                            <button type="button" id="ac-focus-dock-btn" onclick="window.toggleClassroomFocusMode()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold flex items-center gap-1.5 transition-all"><i class="fa-solid fa-expand"></i><span>Phóng to</span></button>
+                            <button type="button" onclick="closeModal('modal-classroom')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all"><i class="fa-solid fa-right-from-bracket"></i><span>Rời lớp</span></button>
                         </div>
                     </div>
                 </div>
@@ -1965,7 +2039,7 @@
             const extraBadge = document.getElementById('ac-stage-extra-badge');
             if (!panel) return;
             if (state.mode === 'kids') {
-                if (extraBadge) extraBadge.textContent = 'Chế độ Bé 4–11t • Chạm hình to để nghe & đọc theo!';
+                if (extraBadge) extraBadge.textContent = 'Kids 4–11t • Chạm hình to nghe & đọc theo';
                 const cards = [
                     { emoji: '🍎', word: 'Apple', ipa: '/ˈæp.əl/', vi: 'Quả táo', cls: 'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-700' },
                     { emoji: '🐶', word: 'Puppy', ipa: '/ˈpʌp.i/', vi: 'Chó con', cls: 'bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-700' },
@@ -1984,7 +2058,7 @@
                 return;
             }
             if (state.mode === 'teens') {
-                if (extraBadge) extraBadge.textContent = 'Chế độ Teens 12–17t • Luyện Debate & IELTS Speaking';
+                if (extraBadge) extraBadge.textContent = 'Teens 12–17t • Debate & IELTS Speaking';
                 panel.innerHTML = `
                     <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div><span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold uppercase">Debate Topic • IELTS Part 3</span><h4 class="text-sm sm:text-base font-extrabold text-slate-900 mt-1">"Should students use AI tools for school homework?"</h4></div>
@@ -2010,7 +2084,7 @@
                 `;
                 return;
             }
-            if (extraBadge) extraBadge.textContent = 'Chế độ Adults 18+ • Giao tiếp Công sở & Du lịch';
+            if (extraBadge) extraBadge.textContent = 'Adults 18+ • Giao tiếp Công sở & Du lịch';
             panel.innerHTML = `
                 <div class="p-4 rounded-2xl bg-slate-900 text-white"><span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase">Executive Roleplay • Da Lat Hospitality</span><h4 class="text-sm sm:text-base font-bold mt-1">Scenario: Welcoming International Partners &amp; Pitching Local Experience</h4></div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -2032,35 +2106,37 @@
             if (iconsEl) iconsEl.innerHTML = Array.from({ length: state.maxStars }, (_, i) => i < state.stars ? '<span>⭐</span>' : '<span class="opacity-25">⭐</span>').join('');
         }
 
-        function renderMediaButtonsUI() {
-            const micBtn = document.getElementById('ac-btn-mic'), camBtn = document.getElementById('ac-btn-cam'), handBtn = document.getElementById('ac-btn-hand');
-            const handBadge = document.getElementById('ac-hand-badge'), statusText = document.getElementById('ac-student-media-status'), camBox = document.getElementById('ac-student-cam-box');
-            if (micBtn) {
-                micBtn.className = state.micOn ? 'px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all' : 'px-3.5 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold flex items-center gap-1.5 transition-all';
-                micBtn.innerHTML = state.micOn ? '<i class="fa-solid fa-microphone text-emerald-400"></i><span>Mic</span>' : '<i class="fa-solid fa-microphone-slash text-white"></i><span>Đã tắt Mic</span>';
-            }
-            if (camBtn) {
-                camBtn.className = state.camOn ? 'px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all' : 'px-3.5 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold flex items-center gap-1.5 transition-all';
-                camBtn.innerHTML = state.camOn ? '<i class="fa-solid fa-video text-emerald-400"></i><span>Cam</span>' : '<i class="fa-solid fa-video-slash text-white"></i><span>Đã tắt Cam</span>';
-            }
+        function renderHandUI() {
+            const handBtn = document.getElementById('ac-btn-hand');
+            const handBadge = document.getElementById('ac-hand-badge');
             if (handBtn) handBtn.className = state.handRaised ? 'px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 transition-all' : 'px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all';
             if (handBadge) handBadge.classList.toggle('hidden', !state.handRaised);
-            if (statusText) statusText.textContent = `${state.micOn ? '🎤 Mic bật' : '🔇 Mic tắt'} • ${state.camOn ? '📹 Cam bật' : '🚫 Cam tắt'}`;
-            if (camBox) camBox.className = state.camOn ? 'w-10 h-10 rounded-xl bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 font-extrabold text-xs flex items-center justify-center shrink-0' : 'w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 text-slate-500 font-extrabold text-xs flex items-center justify-center shrink-0';
+        }
+
+        function renderFocusUI() {
+            const stage = document.getElementById('ac-main-stage');
+            const sidebar = document.getElementById('ac-right-sidebar');
+            const topBtn = document.getElementById('ac-focus-top-btn');
+            const dockBtn = document.getElementById('ac-focus-dock-btn');
+            if (stage) stage.className = state.focusMode ? 'lg:col-span-12 bg-white text-slate-900 rounded-2xl p-4 sm:p-5 flex flex-col space-y-3.5 min-h-[460px]' : 'lg:col-span-8 bg-white text-slate-900 rounded-2xl p-4 sm:p-5 flex flex-col space-y-3.5 min-h-[420px]';
+            if (sidebar) sidebar.classList.toggle('hidden', state.focusMode);
+            if (topBtn) topBtn.innerHTML = state.focusMode ? '<i class="fa-solid fa-compress mr-1"></i><span>Hiện cột bên</span>' : '<i class="fa-solid fa-expand mr-1"></i><span>Phóng to bảng</span>';
+            if (dockBtn) dockBtn.innerHTML = state.focusMode ? '<i class="fa-solid fa-compress"></i><span>Thu gọn</span>' : '<i class="fa-solid fa-expand"></i><span>Phóng to</span>';
+            if (state.stageTab === 'whiteboard') setTimeout(resizeAndRedrawWhiteboard, 35);
         }
 
         function renderClassroomMetaAndControls() {
             const meta = MODE_META[state.mode];
             const el = (id) => document.getElementById(id);
             if (el('ac-room-title')) el('ac-room-title').textContent = meta.title;
-            if (el('ac-teacher-avatar')) { el('ac-teacher-avatar').textContent = meta.teacherInitials; el('ac-teacher-avatar').className = `w-12 h-12 rounded-2xl bg-gradient-to-br ${meta.teacherBg} flex items-center justify-center text-base font-black shrink-0`; }
-            if (el('ac-teacher-name')) el('ac-teacher-name').textContent = meta.teacher;
-            if (el('ac-teacher-loc')) el('ac-teacher-loc').textContent = `● Đang giảng dạy (${meta.teacherLoc})`;
-            if (el('ac-talk-st-pct')) el('ac-talk-st-pct').textContent = `${meta.talkStudent}%`;
-            if (el('ac-talk-st-bar')) el('ac-talk-st-bar').style.width = `${meta.talkStudent}%`;
-            if (el('ac-zalo-en')) el('ac-zalo-en').textContent = `"${meta.enFeedback}"`;
-            if (el('ac-zalo-vi')) el('ac-zalo-vi').textContent = ` "${meta.viFeedback}"`;
             if (el('ac-star-jar-card')) el('ac-star-jar-card').classList.toggle('hidden', state.mode === 'adults');
+            if (el('ac-dock-star-btn')) el('ac-dock-star-btn').classList.toggle('hidden', state.mode === 'adults');
+
+            const zaloEl = el('ac-zalo-note');
+            if (zaloEl && !state.zaloEditedByUser) {
+                state.zaloNote = meta.defaultZalo;
+                zaloEl.value = state.zaloNote;
+            }
 
             document.querySelectorAll('.ac-mode-btn').forEach(btn => {
                 btn.className = btn.dataset.acMode === state.mode ? 'ac-mode-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-600 text-white shadow-sm transition-all' : 'ac-mode-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold text-slate-300 hover:text-white transition-all';
@@ -2071,7 +2147,9 @@
             if (el('ac-panel-slide')) el('ac-panel-slide').classList.toggle('hidden', state.stageTab !== 'slide');
             if (el('ac-panel-whiteboard')) el('ac-panel-whiteboard').classList.toggle('hidden', state.stageTab !== 'whiteboard');
             renderStarsUI();
-            renderMediaButtonsUI();
+            renderHandUI();
+            renderFocusUI();
+            renderSessionTimerUI();
         }
 
         function redrawWhiteboard() {
@@ -2123,13 +2201,29 @@
         }
 
         window._acGetStage = () => state.stageTab;
+        window._acIsFocusMode = () => state.focusMode;
         window._acSaveAdultNotes = (val) => { state.adultNotes = val; };
+        window._acSaveZaloNote = (val) => { state.zaloEditedByUser = true; state.zaloNote = val; };
+        window.toggleClassroomFocusMode = () => { state.focusMode = !state.focusMode; renderFocusUI(); window.showToast(state.focusMode ? 'Đã phóng to bảng dạy (sẵn sàng Share Screen!)' : 'Đã hiện lại cột công cụ bên phải.', 'info'); };
         window.setAdaptiveClassroomMode = (mode) => { if (!MODE_META[mode]) return; stopDebateTimer(); state.mode = mode; renderClassroomMetaAndControls(); renderSlideByMode(); if (state.stageTab === 'whiteboard') setTimeout(resizeAndRedrawWhiteboard, 30); };
         window.setAdaptiveStageTab = (tab) => { state.stageTab = tab === 'whiteboard' ? 'whiteboard' : 'slide'; renderClassroomMetaAndControls(); if (state.stageTab === 'whiteboard') { initWhiteboardEvents(); setTimeout(resizeAndRedrawWhiteboard, 40); } };
         window.awardClassroomStar = () => { state.stars = state.stars < state.maxStars ? state.stars + 1 : 1; playRewardChime(); renderStarsUI(); window.showToast(`Tuyệt vời! Bé vừa nhận được Ngôi sao thứ ${state.stars} ⭐`); };
-        window.toggleClassroomMic = () => { state.micOn = !state.micOn; renderMediaButtonsUI(); window.showToast(state.micOn ? 'Đã bật Microphone' : 'Đã tắt Microphone', 'info'); };
-        window.toggleClassroomCam = () => { state.camOn = !state.camOn; renderMediaButtonsUI(); window.showToast(state.camOn ? 'Đã bật Camera' : 'Đã tắt Camera', 'info'); };
-        window.toggleClassroomHand = () => { state.handRaised = !state.handRaised; renderMediaButtonsUI(); if (state.handRaised) window.showToast('Bạn đã giơ tay phát biểu ✋', 'info'); };
+        window.toggleClassroomHand = () => { state.handRaised = !state.handRaised; renderHandUI(); if (state.handRaised) window.showToast('Bạn đã giơ tay phát biểu ✋', 'info'); };
+
+        window.setClassTimerPreset = (min) => { stopSessionTimer(); state.sessionPresetMin = min === 90 ? 90 : 45; state.sessionSeconds = state.sessionPresetMin * 60; renderSessionTimerUI(); };
+        window.toggleClassSessionTimer = () => {
+            if (state.sessionRunning) { stopSessionTimer(); renderSessionTimerUI(); return; }
+            if (state.sessionSeconds <= 0) state.sessionSeconds = state.sessionPresetMin * 60;
+            state.sessionRunning = true; renderSessionTimerUI();
+            state.sessionTimerId = setInterval(() => {
+                state.sessionSeconds--;
+                renderSessionTimerUI();
+                if (state.sessionSeconds === 300) window.showToast('⏰ Còn 5 phút nữa hết tiết — nhớ thu âm tổng kết & Copy Zalo nhé!', 'info');
+                if (state.sessionSeconds <= 0) { stopSessionTimer(); playRewardChime(); renderSessionTimerUI(); window.showToast('Đã hết thời gian tiết học! 🎉'); }
+            }, 1000);
+        };
+        window.resetClassSessionTimer = () => { stopSessionTimer(); state.sessionSeconds = state.sessionPresetMin * 60; renderSessionTimerUI(); };
+
         window.toggleDebateTimer = () => {
             const btn = document.getElementById('ac-timer-toggle-btn'), disp = document.getElementById('ac-debate-timer');
             if (state.debateRunning) { stopDebateTimer(); if (btn) btn.textContent = 'Tiếp tục'; return; }
@@ -2146,20 +2240,21 @@
             document.querySelectorAll('.wb-color-btn').forEach(b => b.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-900'));
             if (btnEl) btnEl.classList.add('ring-2', 'ring-offset-1', 'ring-slate-900');
             const erBtn = document.getElementById('wb-eraser-btn');
-            if (erBtn) erBtn.className = 'ml-2 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700';
+            if (erBtn) erBtn.className = 'ml-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700';
         };
         window.toggleWbEraser = () => {
             state.isEraser = !state.isEraser;
             const erBtn = document.getElementById('wb-eraser-btn');
-            if (erBtn) erBtn.className = state.isEraser ? 'ml-2 px-2.5 py-1 rounded-lg border border-indigo-600 bg-indigo-600 text-white text-[11px] font-bold' : 'ml-2 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700';
+            if (erBtn) erBtn.className = state.isEraser ? 'ml-1.5 px-2.5 py-1 rounded-lg border border-indigo-600 bg-indigo-600 text-white text-[11px] font-bold' : 'ml-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700';
         };
         window.setWbWidth = (w) => { state.isEraser = false; state.penWidth = w; window.showToast(w >= 6 ? 'Đã chọn nét bút đậm' : 'Đã chọn nét bút mảnh', 'info'); };
         window.undoWbStroke = () => { state.strokes.pop(); redrawWhiteboard(); };
         window.clearWbCanvas = () => { state.strokes = []; redrawWhiteboard(); window.showToast('Đã xóa sạch bảng trắng', 'info'); };
         window.copyAdaptiveZaloReport = () => {
             const meta = MODE_META[state.mode];
-            const txt = `📌 BÁO CÁO BUỔI HỌC IC DALAT ONLINE\n👩‍🏫 Giáo viên: ${meta.teacher}\n🌟 Nhận xét (AI dịch song ngữ): ${meta.viFeedback}\n📊 Thời lượng học viên nói: ${meta.talkStudent}% (Đạt chuẩn!)${state.mode !== 'adults' ? `\n⭐ Sao thưởng đạt được: ${state.stars}/${state.maxStars} sao` : ''}`;
-            window.copyToClipboardSafe(txt, 'Đã copy báo cáo dịch song ngữ! Bạn có thể dán ngay vào Zalo.');
+            const noteText = (document.getElementById('ac-zalo-note')?.value || state.zaloNote || '').trim();
+            const txt = `📌 BÁO CÁO BUỔI HỌC IC DALAT ONLINE\n👩‍🏫 Giáo viên: ${meta.teacher}\n📝 Buổi học: ${meta.title}\n🌟 Nhận xét: ${noteText}${state.mode !== 'adults' ? `\n⭐ Sao thưởng đạt được: ${state.stars}/${state.maxStars} sao` : ''}`;
+            window.copyToClipboardSafe(txt, 'Đã copy báo cáo buổi học! Bạn có thể dán ngay vào Zalo.');
         };
         window.copyAdultNotes = () => window.copyToClipboardSafe(state.adultNotes, 'Đã copy Sổ ghi chú buổi học!');
 
@@ -2175,7 +2270,7 @@
 
         const origCloseModal = window.closeModal;
         window.closeModal = function (id) {
-            if (id === 'modal-classroom') stopDebateTimer();
+            if (id === 'modal-classroom') { stopDebateTimer(); stopSessionTimer(); state.focusMode = false; }
             origCloseModal(id);
         };
 
@@ -2860,7 +2955,6 @@
     <script>
     (function initIcDalatAdmissionsAiAgent() {
         if (document.getElementById('ic-admissions-agent-root')) return;
-        const GEMINI_API_KEY = '';
         const safeEsc = (str) => window.escapeHTML(str);
         const QUICK_AGENT_QUESTIONS = [
             'Bé 4-6 tuổi chưa biết chữ học thế nào?',
@@ -2978,9 +3072,9 @@
     })();
     </script>
 
-    <!-- ================= SCRIPT 7: ĐỒNG BỘ 6 LINK VERCEL + VIDEO JITSI 2 CHIỀU + TỰ ẨN CHAT ================= -->
+    <!-- ================= SCRIPT 7: ĐỒNG BỘ 6 LINK VERCEL + BỘ GỌI PHƯƠNG ÁN A (MEET / ZOOM / JITSI TAB RIÊNG) + TỰ ẨN CHAT ================= -->
     <script>
-    (function initIcDalatLinksJitsiAndAutoHide() {
+    (function initIcDalatLinksOptionACallAndAutoHide() {
         const safeEsc = (str) => window.escapeHTML(str);
 
         // 1. Tự chuyển mọi link động *.icdalat.edu.vn sang 6 link Vercel thật
@@ -3011,77 +3105,206 @@
             } catch (err) {}
         }
 
-        // 2. Tích hợp Video/Audio 2 chiều Jitsi Meet trong Phòng học Live
+        // 2. PHƯƠNG ÁN A: MỞ PHÒNG GỌI THẬT 0Đ Ở TAB RIÊNG (Google Meet / Zoom / Jitsi 95p)
+        const CALL_STORAGE_KEY = 'ic_dalat_call_config_v1';
         const JITSI_BASE = 'https://meet.jit.si/';
-        const STORAGE_KEY = 'ic_dalat_last_room_slug';
-        let jitsiActive = false, jitsiExpanded = false;
+
         function sanitizeSlug(raw) {
-            return String(raw || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'ic-dalat-ielts-01';
+            return String(raw || '')
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase().replace(/[^a-z0-9-]+/g, '-')
+                .replace(/^-+|-+$/g, '').slice(0, 48) || 'ic-dalat-class-01';
         }
-        let currentRoomSlug = (() => {
-            try { const s = localStorage.getItem(STORAGE_KEY); if (s) return sanitizeSlug(s); } catch (e) {}
-            return 'ic-dalat-class-' + Math.floor(100 + Math.random() * 900);
+
+        function safeExternalHttpUrl(raw) {
+            let s = String(raw || '').trim();
+            if (!s) return '';
+            if (!/^https?:\/\//i.test(s) && /^[a-z0-9.-]+\.[a-z]{2,}/i.test(s)) s = 'https://' + s;
+            try {
+                const u = new URL(s);
+                if (u.protocol === 'https:' || u.protocol === 'http:') return u.toString();
+            } catch (err) {}
+            return '';
+        }
+
+        const callState = (() => {
+            const fallback = { provider: 'meet', meetUrl: '', zoomUrl: '', jitsiSlug: 'ic-dalat-class-' + Math.floor(100 + Math.random() * 900) };
+            try {
+                const saved = JSON.parse(localStorage.getItem(CALL_STORAGE_KEY) || 'null');
+                if (saved && typeof saved === 'object') {
+                    return {
+                        provider: ['meet', 'zoom', 'jitsi'].includes(saved.provider) ? saved.provider : 'meet',
+                        meetUrl: String(saved.meetUrl || ''),
+                        zoomUrl: String(saved.zoomUrl || ''),
+                        jitsiSlug: sanitizeSlug(saved.jitsiSlug || fallback.jitsiSlug)
+                    };
+                }
+            } catch (err) {}
+            return fallback;
         })();
 
-        function injectJitsiPanel() {
-            const modal = document.getElementById('modal-classroom'); if (!modal) return;
-            const rightCol = modal.querySelector('.lg\\:col-span-4');
-            if (!rightCol || document.getElementById('ic-jitsi-panel')) return;
-            if (rightCol.firstElementChild && rightCol.firstElementChild.classList.contains('grid')) rightCol.firstElementChild.classList.add('hidden');
+        function saveCallState() {
+            try { localStorage.setItem(CALL_STORAGE_KEY, JSON.stringify(callState)); } catch (err) {}
+        }
+
+        function getActiveCallUrl() {
+            if (callState.provider === 'meet') return safeExternalHttpUrl(callState.meetUrl);
+            if (callState.provider === 'zoom') return safeExternalHttpUrl(callState.zoomUrl);
+            return `${JITSI_BASE}${sanitizeSlug(callState.jitsiSlug)}`;
+        }
+
+        function getProviderLabel() {
+            if (callState.provider === 'meet') return 'Google Meet';
+            if (callState.provider === 'zoom') return 'Zoom';
+            return 'Jitsi Meet (Tab riêng • 95p)';
+        }
+
+        function injectCallPanel() {
+            const rightCol = document.getElementById('ac-right-sidebar');
+            if (!rightCol || document.getElementById('ic-call-panel')) return;
             const panel = document.createElement('div');
-            panel.id = 'ic-jitsi-panel';
-            panel.className = 'bg-slate-950 rounded-2xl border border-emerald-500/40 overflow-hidden shadow-lg flex flex-col';
-            panel.innerHTML = `
-                <div class="px-3 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-1.5 min-w-0"><span id="ic-jitsi-dot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span><span class="text-[11px] font-extrabold text-white truncate">Video/Audio 2 chiều</span></div>
-                    <div class="flex items-center gap-1 shrink-0"><button type="button" id="ic-jitsi-expand-btn" onclick="window._icJitsiToggleExpand()" class="hidden px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></button><button type="button" onclick="window._icJitsiCopyLink()" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-[10px] font-bold text-white"><i class="fa-regular fa-copy mr-1"></i>Link HV</button></div>
-                </div>
-                <div class="px-2.5 py-2 bg-slate-900/70 border-b border-slate-800 flex items-center gap-1.5">
-                    <input type="text" id="ic-jitsi-room-input" value="${safeEsc(currentRoomSlug)}" placeholder="Mã phòng (VD: ic-ielts-lan)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-mono font-bold text-emerald-300 focus:outline-none focus:border-emerald-500">
-                    <button type="button" id="ic-jitsi-join-btn" onclick="window._icJitsiToggleJoin()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black shrink-0">Kết nối</button>
-                </div>
-                <div id="ic-jitsi-stage" class="relative w-full h-56 bg-slate-950 flex flex-col items-center justify-center p-4 text-center transition-all"></div>
-            `;
+            panel.id = 'ic-call-panel';
+            panel.className = 'bg-slate-950 rounded-2xl border border-emerald-500/40 overflow-hidden shadow-lg p-3.5 space-y-3';
             rightCol.insertBefore(panel, rightCol.firstChild);
+            renderCallPanel();
         }
 
-        function renderJitsiStage() {
-            const stage = document.getElementById('ic-jitsi-stage'), dot = document.getElementById('ic-jitsi-dot'), joinBtn = document.getElementById('ic-jitsi-join-btn'), expandBtn = document.getElementById('ic-jitsi-expand-btn');
-            if (!stage) return;
-            if (jitsiActive) {
-                const url = `${JITSI_BASE}${sanitizeSlug(currentRoomSlug)}#config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false&interfaceConfig.SHOW_JITSI_WATERMARK=false&interfaceConfig.SHOW_BRAND_WATERMARK=false`;
-                stage.className = `relative w-full ${jitsiExpanded ? 'h-[420px]' : 'h-60'} bg-black transition-all`;
-                stage.innerHTML = `<iframe src="${safeEsc(url)}" allow="camera; microphone; fullscreen; display-capture; autoplay" class="w-full h-full border-0" title="IC Dalat Live Video"></iframe>`;
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
-                if (joinBtn) { joinBtn.textContent = 'Ngắt'; joinBtn.className = 'px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-black shrink-0'; }
-                if (expandBtn) expandBtn.classList.remove('hidden');
+        function renderCallPanel() {
+            const panel = document.getElementById('ic-call-panel');
+            if (!panel) return;
+            const p = callState.provider;
+            const tabCls = (active) => active
+                ? 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-emerald-500 text-slate-950 transition-all'
+                : 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition-all';
+
+            let bodyHtml = '';
+            if (p === 'meet') {
+                bodyHtml = `
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-semibold text-emerald-300">1-1 không giới hạn • Nhóm 60p (0đ)</span>
+                            <a href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-sky-300 hover:text-sky-200 underline shrink-0">
+                                + Tạo Meet mới
+                            </a>
+                        </div>
+                        <input type="url" id="ic-call-url-input" value="${safeEsc(callState.meetUrl)}" oninput="window._icCallInputChanged(this.value)" placeholder="Dán link meet.google.com/xxx-xxxx-xxx" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
+                    </div>
+                `;
+            } else if (p === 'zoom') {
+                bodyHtml = `
+                    <div class="space-y-2">
+                        <span class="block text-[10px] font-semibold text-sky-300">Dán link phòng họp cá nhân / lớp Zoom của GV</span>
+                        <input type="url" id="ic-call-url-input" value="${safeEsc(callState.zoomUrl)}" oninput="window._icCallInputChanged(this.value)" placeholder="Dán link https://us05web.zoom.us/j/..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-sky-400">
+                    </div>
+                `;
             } else {
-                stage.className = 'relative w-full h-56 bg-slate-950 flex flex-col items-center justify-center p-4 text-center transition-all';
-                stage.innerHTML = `<div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-xl mb-2.5"><i class="fa-solid fa-video"></i></div><p class="text-xs font-bold text-white">Đã sẵn sàng gọi 2 chiều (Jitsi HD)</p><p class="text-[11px] text-slate-400 mt-1">Đặt mã phòng riêng cho lớp rồi bấm <strong class="text-emerald-300">Kết nối</strong>.</p><a href="${JITSI_BASE}${safeEsc(currentRoomSlug)}" target="_blank" rel="noopener noreferrer" class="mt-2.5 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-300 hover:underline"><i class="fa-solid fa-arrow-up-right-from-square"></i> Mở tab riêng</a>`;
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-500 shrink-0';
-                if (joinBtn) { joinBtn.textContent = 'Kết nối'; joinBtn.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black shrink-0'; }
-                if (expandBtn) expandBtn.classList.add('hidden');
+                bodyHtml = `
+                    <div class="space-y-2">
+                        <span class="block text-[10px] font-semibold text-amber-300">Mở tab riêng để chạy tới 95 phút (không bị ngắt 5p)</span>
+                        <input type="text" id="ic-call-url-input" value="${safeEsc(callState.jitsiSlug)}" oninput="window._icCallInputChanged(this.value)" placeholder="Mã phòng (VD: ic-dalat-kids-a1)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-mono font-bold text-emerald-300 focus:outline-none focus:border-emerald-400">
+                    </div>
+                `;
             }
+
+            panel.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                        <span class="text-xs font-extrabold text-white truncate">Phòng gọi Video (Tab riêng)</span>
+                    </div>
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold shrink-0">0đ • Ổn định</span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                    <button type="button" onclick="window._icCallSetProvider('meet')" class="${tabCls(p === 'meet')}">Meet</button>
+                    <button type="button" onclick="window._icCallSetProvider('zoom')" class="${tabCls(p === 'zoom')}">Zoom</button>
+                    <button type="button" onclick="window._icCallSetProvider('jitsi')" class="${tabCls(p === 'jitsi')}">Jitsi (95p)</button>
+                </div>
+
+                ${bodyHtml}
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="window._icCallOpenTab()" class="py-2 px-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black flex items-center justify-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i><span>Mở ${p === 'meet' ? 'Meet' : (p === 'zoom' ? 'Zoom' : 'Jitsi')}</span>
+                    </button>
+                    <button type="button" onclick="window._icCallCopyInvite()" class="py-2 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all">
+                        <i class="fa-regular fa-copy"></i><span>Gửi link HV</span>
+                    </button>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[10px] text-slate-300 space-y-1 leading-snug">
+                    <p><strong class="text-white">Cách dạy 3 bước:</strong></p>
+                    <p>1. Mở cuộc gọi ở tab riêng → bấm <strong>Gửi link HV</strong> qua Zalo.</p>
+                    <p>2. Trong cuộc gọi chọn <strong>Chia sẻ màn hình (tab này)</strong>.</p>
+                    <p>3. Bấm <strong>Phóng to bảng</strong> để học viên xem rõ nét Slide &amp; Bảng trắng!</p>
+                </div>
+            `;
         }
 
-        window._icJitsiToggleJoin = () => {
-            const inp = document.getElementById('ic-jitsi-room-input');
-            if (inp) { currentRoomSlug = sanitizeSlug(inp.value); inp.value = currentRoomSlug; try { localStorage.setItem(STORAGE_KEY, currentRoomSlug); } catch (e) {} }
-            jitsiActive = !jitsiActive; renderJitsiStage();
-            window.showToast(jitsiActive ? `Đã kết nối phòng gọi: ${currentRoomSlug}` : 'Đã ngắt kết nối Video/Audio.', 'info');
+        window._icCallSetProvider = (provider) => {
+            if (!['meet', 'zoom', 'jitsi'].includes(provider)) return;
+            callState.provider = provider;
+            saveCallState();
+            renderCallPanel();
         };
-        window._icJitsiCopyLink = () => {
-            const inp = document.getElementById('ic-jitsi-room-input'), slug = sanitizeSlug(inp ? inp.value : currentRoomSlug);
-            window.copyToClipboardSafe(`${JITSI_BASE}${slug}`, `Đã copy link phòng (${slug}) gửi học viên!`);
+
+        window._icCallInputChanged = (val) => {
+            if (callState.provider === 'meet') callState.meetUrl = String(val || '').trim();
+            else if (callState.provider === 'zoom') callState.zoomUrl = String(val || '').trim();
+            else callState.jitsiSlug = String(val || '').trim();
+            saveCallState();
         };
-        window._icJitsiToggleExpand = () => { jitsiExpanded = !jitsiExpanded; renderJitsiStage(); };
+
+        window._icCallOpenTab = () => {
+            const url = getActiveCallUrl();
+            if (!url) {
+                const inp = document.getElementById('ic-call-url-input');
+                if (inp) inp.focus();
+                window.showToast(
+                    callState.provider === 'meet'
+                        ? 'Hãy bấm "+ Tạo Meet mới" rồi dán link Google Meet vào ô trước khi mở!'
+                        : 'Vui lòng dán link phòng Zoom hợp lệ trước khi mở!',
+                    'error'
+                );
+                return;
+            }
+            if (callState.provider === 'jitsi') {
+                callState.jitsiSlug = sanitizeSlug(callState.jitsiSlug);
+                saveCallState();
+                const inp = document.getElementById('ic-call-url-input');
+                if (inp) inp.value = callState.jitsiSlug;
+            }
+            window.open(url, '_blank', 'noopener,noreferrer');
+            window.showToast(`Đã mở ${getProviderLabel()} ở tab riêng!`, 'info');
+        };
+
+        window._icCallCopyInvite = () => {
+            const url = getActiveCallUrl();
+            if (!url) {
+                const inp = document.getElementById('ic-call-url-input');
+                if (inp) inp.focus();
+                window.showToast(`Vui lòng nhập link ${getProviderLabel()} trước khi copy gửi học viên!`, 'error');
+                return;
+            }
+            if (callState.provider === 'jitsi') {
+                callState.jitsiSlug = sanitizeSlug(callState.jitsiSlug);
+                saveCallState();
+            }
+            const inviteMsg = [
+                '📌 MỜI VÀO LỚP HỌC TRỰC TUYẾN — ANH NGỮ IC DALAT',
+                `🔗 Link vào lớp (${getProviderLabel()}): ${url}`,
+                '💡 Hướng dẫn: Bấm vào link để nghe/nói cùng giáo viên (bấm Cho phép Mic & Camera). Giáo viên sẽ chia sẻ màn hình giáo án & bảng trắng ngay trong cuộc gọi!'
+            ].join('\n');
+            window.copyToClipboardSafe(inviteMsg, `Đã copy lời mời ${getProviderLabel()}! Dán vào Zalo gửi học viên ngay nhé.`);
+        };
 
         const origOpen = window.openLiveClassroomModal;
-        window.openLiveClassroomModal = function (mode) { origOpen(mode); setTimeout(() => { injectJitsiPanel(); renderJitsiStage(); }, 50); };
-        const origClose = window.closeModal;
-        window.closeModal = function (id) { if (id === 'modal-classroom' && jitsiActive) { jitsiActive = false; jitsiExpanded = false; renderJitsiStage(); } return origClose(id); };
+        window.openLiveClassroomModal = function (mode) {
+            origOpen(mode);
+            setTimeout(() => { injectCallPanel(); renderCallPanel(); }, 45);
+        };
 
-        // 3. Tự động ẩn bong bóng AI 24/7 khi mở bất kỳ modal nào (không quét dư gây lag)
+        // 3. Tự động ẩn bong bóng AI 24/7 khi mở bất kỳ modal nào
         const MODAL_IDS = ['modal-classroom', 'modal-booking', 'modal-apply-teacher', 'modal-self-study-player', 'modal-qa-clinic', 'modal-live-gv-login', 'modal-ic-checkout'];
         function syncAgentVisibility() {
             const root = document.getElementById('ic-admissions-agent-root'); if (!root) return;
