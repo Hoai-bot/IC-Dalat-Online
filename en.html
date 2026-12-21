@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IC Dalat Global (Since 2013) — Live English Classes &amp; AI for Asia</title>
+    <meta name="description" content="Established in 2013 in Da Lat, Vietnam. Live 1-on-1 &amp; small-group English classes with Vietnamese, Philippine &amp; Native teachers for Kids, Teens &amp; Adults across Asia, plus Da Lat Highland English Study Camp.">
+    <!-- Open Graph / WhatsApp, LINE, Facebook & KakaoTalk Link Preview -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://ic-dalat-online.vercel.app/en/">
+    <meta property="og:title" content="IC Dalat Global (Since 2013) — Live English &amp; Da Lat Study Camp">
+    <meta property="og:description" content="60%+ student talk time, dual-teacher continuity, Voice Time-Capsule progress tracking &amp; Asia-friendly timezones (UTC+7). Free 2-min AI placement test!">
+    <meta name="theme-color" content="#4f46e5">
+
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Free 6.5 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Supabase JS v2 (Shared Brain with IC Dalat CMS & Telegram Alerts) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        };
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-700 min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- ================= STICKY HEADER ================= -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <a href="#top" class="flex items-center gap-2.5 text-left shrink-0 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-emerald-500 text-white font-black text-sm flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                    IC
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-extrabold text-slate-900 text-base tracking-tight">IC Dalat Global</span>
+                        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Since 2013</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 font-medium leading-none mt-0.5">Live English • Asia Timezones (UTC+7)</p>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden lg:flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60 text-xs font-semibold text-slate-600">
+                <a href="#programs" class="px-3 py-1.5 rounded-xl hover:bg-white hover:text-indigo-700 transition-all">Programs</a>
+                <a href="#teachers" class="px-3 py-1.5 rounded-xl hover:bg-white hover:text-indigo-700 transition-all">Teachers</a>
+                <a href="#camp" class="px-3 py-1.5 rounded-xl hover:bg-white hover:text-indigo-700 transition-all">Da Lat Camp</a>
+                <a href="#test" class="px-3 py-1.5 rounded-xl hover:bg-white hover:text-indigo-700 transition-all">AI Test</a>
+                <a href="#pricing" class="px-3 py-1.5 rounded-xl hover:bg-white hover:text-indigo-700 transition-all">Pricing</a>
+                <a href="#faq" class="px-3 py-1.5 rounded-xl hover:bg-white hover:text-indigo-700 transition-all">FAQ</a>
+            </nav>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Back to Vietnamese Site -->
+                <a href="../" title="Chuyển sang Tiếng Việt" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-indigo-700 hover:bg-indigo-50 border border-slate-200/80 transition-colors">
+                    <span>🇻🇳</span>
+                    <span class="hidden sm:inline">VI</span>
+                </a>
+                <button type="button" onclick="openTeacherApplyModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition-colors">
+                    <i class="fa-solid fa-earth-americas text-indigo-500"></i>
+                    <span>Teach With Us</span>
+                </button>
+                <a href="#test" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Free AI Test</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Mobile Scrollable Strip -->
+        <div class="lg:hidden flex items-center gap-2 overflow-x-auto whitespace-nowrap px-4 py-1.5 bg-slate-50 border-t border-slate-200/70 text-[11px] font-semibold text-slate-600">
+            <a href="#programs" class="px-2.5 py-1 rounded-lg hover:bg-indigo-100 hover:text-indigo-700 shrink-0">Programs</a>
+            <a href="#teachers" class="px-2.5 py-1 rounded-lg hover:bg-indigo-100 hover:text-indigo-700 shrink-0">Teachers</a>
+            <a href="#camp" class="px-2.5 py-1 rounded-lg hover:bg-indigo-100 hover:text-indigo-700 shrink-0">Da Lat Camp</a>
+            <a href="#test" class="px-2.5 py-1 rounded-lg hover:bg-indigo-100 hover:text-indigo-700 shrink-0">Free AI Test</a>
+            <a href="#pricing" class="px-2.5 py-1 rounded-lg hover:bg-indigo-100 hover:text-indigo-700 shrink-0">USD Pricing</a>
+            <a href="#faq" class="px-2.5 py-1 rounded-lg hover:bg-indigo-100 hover:text-indigo-700 shrink-0">FAQ</a>
+        </div>
+    </header>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main id="top" class="flex-1">
+
+        <!-- 1. HERO SECTION -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-10">
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-10 lg:p-12 shadow-xl">
+                <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-emerald-500/20 blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] sm:text-xs font-semibold text-amber-300">
+                            <i class="fa-solid fa-award"></i>
+                            <span>Trusted English Academy Since 2013 • Expats, ASEAN &amp; East Asia</span>
+                        </div>
+                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
+                            Confident English Speaking with <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-200 to-sky-300">Guided Teachers</span> &amp; AI
+                        </h1>
+                        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+                            Built by <strong>IC Dalat (est. 2013, Vietnam)</strong> for families across <strong>Vietnam, Thailand, Singapore, Taiwan, Cambodia, Korea &amp; Japan</strong>. Enjoy 1-on-1 &amp; small-group live classes via Google Meet or Zoom — with structured Cambridge &amp; IELTS roadmaps, never random tutor chats.
+                        </p>
+
+                        <div class="flex flex-wrap gap-3 pt-1">
+                            <a href="#test" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition-all">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>Take Free 2-Min AI Test</span>
+                            </a>
+                            <a href="#teachers" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 transition-all">
+                                <i class="fa-regular fa-calendar-check"></i>
+                                <span>Book a Trial Class</span>
+                            </a>
+                            <a href="#camp" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 font-semibold text-sm border border-amber-300/30 transition-all">
+                                <i class="fa-solid fa-mountain-sun"></i>
+                                <span>Da Lat Study Camp</span>
+                            </a>
+                        </div>
+
+                        <!-- Key Trust Numbers -->
+                        <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/10 max-w-lg">
+                            <div>
+                                <p class="text-2xl font-black text-white">13+ yrs</p>
+                                <p class="text-[11px] text-slate-400">Operating since 2013</p>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-black text-emerald-300">60%+</p>
+                                <p class="text-[11px] text-slate-400">Student talk time</p>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-black text-sky-300">0–2h</p>
+                                <p class="text-[11px] text-slate-400">Asia timezone match</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Card: Live Asia Timezone Match -->
+                    <div class="lg:col-span-5">
+                        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                                    Prime After-School Overlap
+                                </span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-lg bg-white/10 text-slate-200 font-mono">Live Clock</span>
+                            </div>
+
+                            <div id="live-asia-clocks" class="grid grid-cols-2 gap-2.5 text-xs"></div>
+
+                            <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-white/10 space-y-2 text-xs">
+                                <p class="font-bold text-amber-300"><i class="fa-solid fa-comments mr-1.5"></i>Preferred Contact Channels</p>
+                                <p class="text-slate-300 leading-relaxed">We reply via the app your family already uses: <strong>WhatsApp • LINE • KakaoTalk • Telegram • Email</strong>.</p>
+                            </div>
+
+                            <div class="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-400/25 text-xs text-emerald-100 flex items-start gap-2.5">
+                                <i class="fa-solid fa-microphone-lines text-emerald-300 mt-0.5"></i>
+                                <span><strong>Voice Time-Capsule:</strong> Compare your child's Day 1 vs. Day 90 speaking clip to hear real progress.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. PROGRAMS & 6 GLOBAL ADVANTAGES -->
+        <section id="programs" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Structured International Roadmaps</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">Designed for Every Age &amp; Goal</h2>
+                </div>
+                <div class="flex flex-wrap bg-white p-1 rounded-2xl border border-slate-200 shadow-sm gap-1">
+                    <button type="button" onclick="selectProgram('preschool')" data-prog="preschool" class="prog-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all">Pre-School (4–6)</button>
+                    <button type="button" onclick="selectProgram('kids')" data-prog="kids" class="prog-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all">Kids (7–11)</button>
+                    <button type="button" onclick="selectProgram('teens')" data-prog="teens" class="prog-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all">Teens &amp; IELTS (12–17)</button>
+                    <button type="button" onclick="selectProgram('adults')" data-prog="adults" class="prog-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all">Adults (18+)</button>
+                </div>
+            </div>
+
+            <div id="program-showcase" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 fade-in"></div>
+
+            <!-- 6 Advantages Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pt-2">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3"><i class="fa-solid fa-people-arrows"></i></div>
+                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">1. Dual-Teacher Continuity</h3>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Combine structured foundation teachers with fluent TESOL/CELTA speakers on one shared Learning Passport — zero random lessons.</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3"><i class="fa-solid fa-microphone-lines"></i></div>
+                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">2. Voice Time-Capsule</h3>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Short speaking recordings on Day 1, Day 30, and Day 90 so parents can literally hear pronunciation &amp; confidence grow.</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3"><i class="fa-solid fa-clock"></i></div>
+                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">3. Auto Timezone Conversion</h3>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Exact weekday, date &amp; 24-hour time synced to Bangkok, Singapore, Taipei, Seoul, Tokyo, London, New York &amp; Sydney.</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mb-3"><i class="fa-solid fa-video"></i></div>
+                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">4. Familiar Meet / Zoom Classes</h3>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Smooth 45- or 90-minute lessons on Google Meet or Zoom with IC Dalat interactive slides &amp; live whiteboard screen-sharing.</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3"><i class="fa-solid fa-clipboard-check"></i></div>
+                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">5. Clear After-Class Updates</h3>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Concise English summary after every lesson via WhatsApp, LINE, KakaoTalk, Telegram, or Email — covering vocabulary &amp; next steps.</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center mb-3"><i class="fa-solid fa-trophy"></i></div>
+                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">6. VibeSpeak Practice Ecosystem</h3>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Between live sessions, learners earn XP inside <a href="https://vibe-speak.vercel.app/" target="_blank" rel="noopener noreferrer" class="text-indigo-600 font-semibold hover:underline">VibeSpeak Academy</a> &amp; <a href="https://vipespeak-arena.vercel.app/" target="_blank" rel="noopener noreferrer" class="text-indigo-600 font-semibold hover:underline">VipeSpeak Arena</a>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. DA LAT HIGHLAND ENGLISH STUDY CAMP (O2O DIFFERENTIATOR) -->
+        <section id="camp" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="rounded-3xl bg-gradient-to-br from-emerald-950 via-teal-950 to-slate-900 text-white p-6 sm:p-10 shadow-xl overflow-hidden relative">
+                <div class="absolute -bottom-16 -right-16 w-64 h-64 rounded-full bg-amber-400/15 blur-3xl pointer-events-none"></div>
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-4">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/30 text-amber-200 text-xs font-bold">
+                            <i class="fa-solid fa-mountain-sun"></i> Signature Online-to-Offline Experience
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-black tracking-tight">Da Lat Highland English Study Camp (1–2 Weeks)</h2>
+                        <p class="text-sm text-slate-200 leading-relaxed">
+                            Turn your family holiday into a joyful English milestone! Located in Vietnam's cool, pine-covered Central Highlands (1,500m elevation, average 18–24°C year-round), IC Dalat welcomes visiting families from Thailand, Singapore, Taiwan, South Korea &amp; Japan.
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
+                            <div class="p-3.5 rounded-2xl bg-white/10 border border-white/10">
+                                <p class="font-extrabold text-emerald-300">Morning Classes</p>
+                                <p class="text-slate-200 mt-1">Interactive speaking, phonics, storytelling &amp; debate at our local classrooms.</p>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-white/10 border border-white/10">
+                                <p class="font-extrabold text-amber-300">Afternoon Missions</p>
+                                <p class="text-slate-200 mt-1">Pine forest walks, flower farms &amp; café English missions with real practice.</p>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-white/10 border border-white/10">
+                                <p class="font-extrabold text-sky-300">Before &amp; After Camp</p>
+                                <p class="text-slate-200 mt-1">Start online before flying in — continue with the same teachers after returning home.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-5 bg-white text-slate-900 rounded-3xl p-6 space-y-4 shadow-lg">
+                        <h3 class="font-black text-lg text-slate-900">Plan Your Family's Camp Inquiry</h3>
+                        <p class="text-xs text-slate-500">Get seasonal dates (Summer &amp; Winter breaks), sample weekly schedule, and custom sibling quotes directly on WhatsApp or Email.</p>
+                        <ul class="space-y-1.5 text-xs text-slate-700">
+                            <li><i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>Ages 5–16 (flexible placement by level)</li>
+                            <li><i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>Half-day camp so parents can explore Da Lat</li>
+                            <li><i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>Official completion certificate &amp; speaking video</li>
+                        </ul>
+                        <button type="button" onclick="openStudyCampInquiry()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition-all">
+                            <i class="fa-regular fa-paper-plane mr-1.5"></i>Request Camp Schedule &amp; Quote
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. GLOBAL TEACHER NETWORK WITH ACCURATE IANA TIMEZONES -->
+        <section id="teachers" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+            <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Global Teacher Network</span>
+                        <h2 class="text-2xl font-black text-slate-900 mt-0.5">Book a 1-on-1 Trial Class in Your Timezone</h2>
+                        <p class="text-xs text-slate-500 mt-1">Representative faculty tiers — exact teacher match &amp; verified intro video shared before your first paid pack.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="flex items-center gap-2 bg-indigo-50/70 border border-indigo-200 px-3 py-2 rounded-xl">
+                            <i class="fa-regular fa-clock text-indigo-600 text-xs"></i>
+                            <span class="text-xs font-semibold text-slate-600">Timezone:</span>
+                            <select id="tz-select" onchange="renderTeachers()" class="bg-transparent text-xs font-bold text-indigo-700 focus:outline-none cursor-pointer">
+                                <option value="Asia/Bangkok">Bangkok / Cambodia / Laos (UTC+7)</option>
+                                <option value="Asia/Ho_Chi_Minh">Vietnam (UTC+7)</option>
+                                <option value="Asia/Singapore">Singapore / Malaysia (UTC+8)</option>
+                                <option value="Asia/Taipei">Taiwan / Manila (UTC+8)</option>
+                                <option value="Asia/Seoul">South Korea (UTC+9)</option>
+                                <option value="Asia/Tokyo">Japan (UTC+9)</option>
+                                <option value="Australia/Sydney">Sydney, Australia (AEST/AEDT)</option>
+                                <option value="Europe/London">London, UK (GMT/BST)</option>
+                                <option value="America/New_York">New York, US (EST/EDT)</option>
+                            </select>
+                        </div>
+                        <button type="button" onclick="openTeacherApplyModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition-all">
+                            <i class="fa-solid fa-user-plus mr-1"></i>Apply as Teacher
+                        </button>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="filterTeachers('all')" data-tier="all" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">All Tiers (6)</button>
+                    <button type="button" onclick="filterTeachers('vn')" data-tier="vn" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">🇻🇳 Vietnamese Faculty</button>
+                    <button type="button" onclick="filterTeachers('ph')" data-tier="ph" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">🇵🇭 Philippine TESOL</button>
+                    <button type="button" onclick="filterTeachers('native')" data-tier="native" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">🇬🇧🇺🇸🇦🇺 Native (UK/US/AU)</button>
+                </div>
+            </div>
+            <div id="teachers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- 5. FREE 2-MINUTE AI PLACEMENT TEST (AGE-ADAPTIVE) -->
+        <section id="test" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-600 to-emerald-600 p-6 text-white flex items-center justify-between gap-4">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-0.5 rounded-full">Free Online Assessment</span>
+                        <h2 class="text-xl sm:text-2xl font-black mt-2">2-Minute English Level Check (By Age)</h2>
+                        <p class="text-xs text-indigo-100 mt-1">Listen-and-tap picture test for ages 4–6 • Cambridge check for 7–11 • CEFR/IELTS check for 12+ &amp; Adults</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-2xl shrink-0">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                </div>
+                <div id="quiz-container" class="p-6 sm:p-8"></div>
+            </div>
+        </section>
+
+        <!-- 6. TRANSPARENT USD PRICING + APPROXIMATE LOCAL CURRENCY -->
+        <section id="pricing" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Transparent International Tuition</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">Simple Plans — Pay per Pack, No Hidden Fees</h2>
+                    <p class="text-xs text-slate-500 mt-1">International families pay via <strong>PayPal / Wise / Bank Wire (USD)</strong>. Expats inside Vietnam can also pay via <strong>VietQR (VND)</strong>.</p>
+                </div>
+                <div class="inline-flex items-center gap-2 bg-white border border-slate-200 px-3.5 py-2 rounded-2xl shadow-sm self-start">
+                    <span class="text-xs font-semibold text-slate-500">Show est. in:</span>
+                    <select id="currency-select" onchange="renderPricing()" class="bg-transparent text-xs font-extrabold text-indigo-700 focus:outline-none cursor-pointer">
+                        <option value="USD">USD ($)</option>
+                        <option value="THB">THB (฿ Thailand)</option>
+                        <option value="SGD">SGD (S$ Singapore)</option>
+                        <option value="TWD">TWD (NT$ Taiwan)</option>
+                        <option value="KRW">KRW (₩ Korea)</option>
+                        <option value="JPY">JPY (¥ Japan)</option>
+                        <option value="VND">VND (₫ Vietnam)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="pricing-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+            <p class="text-[11px] text-slate-500 text-center">
+                * Local currency amounts are approximate guides only. Final official invoice is issued in <strong>USD</strong> (PayPal/Wise/Wire) or <strong>VND</strong> (VietQR).
+                Read our <button type="button" onclick="openPolicyModal('refund')" class="text-indigo-600 font-semibold hover:underline">Cancellation &amp; Refund Policy</button>.
+            </p>
+        </section>
+
+        <!-- 7. FAQ & PARENT ASSURANCE -->
+        <section id="faq" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
+            <div class="text-center">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">For Parents &amp; Adult Learners</span>
+                <h2 class="text-2xl font-black text-slate-900 mt-1">Frequently Asked Questions</h2>
+            </div>
+            <div id="faq-list" class="space-y-3"></div>
+        </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-12 gap-8">
+            <div class="md:col-span-5 space-y-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 text-white font-black text-sm flex items-center justify-center">IC</div>
+                    <div>
+                        <p class="font-extrabold text-white text-base">IC Dalat English Academy</p>
+                        <p class="text-[11px] text-amber-300 font-semibold">Operating Since 2013 • Lam Dong, Vietnam</p>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed max-w-md">
+                    Registered Vietnamese English academy serving local families since 2013 and expanding live online learning across Southeast Asia, East Asia, and overseas communities worldwide.
+                </p>
+                <p class="text-xs text-slate-300">
+                    <i class="fa-regular fa-envelope text-amber-400 mr-1.5"></i>
+                    <a href="mailto:icdalat@gmail.com" class="hover:text-white font-medium">icdalat@gmail.com</a>
+                </p>
+            </div>
+            <div class="md:col-span-4 space-y-2 text-xs text-slate-400">
+                <p class="font-bold text-white uppercase tracking-wider text-[11px]">Vietnam Campuses &amp; Hotline</p>
+                <p><i class="fa-solid fa-location-dot text-emerald-400 mr-1.5"></i>D'ran Campus: 8A Le Van Sy, D'ran, Lam Dong</p>
+                <p class="pl-5"><a href="tel:+842633628629" class="hover:text-white">+84 263 3628 629</a></p>
+                <p><i class="fa-solid fa-location-dot text-indigo-400 mr-1.5"></i>Thanh My Campus: 11 Chu Van An, Thanh My, Lam Dong</p>
+                <p class="pl-5"><a href="tel:+842633628789" class="hover:text-white">+84 263 3628 789</a></p>
+            </div>
+            <div class="md:col-span-3 space-y-2 text-xs text-slate-400">
+                <p class="font-bold text-white uppercase tracking-wider text-[11px]">Links &amp; Policies</p>
+                <ul class="space-y-1.5">
+                    <li><a href="../" class="hover:text-emerald-300">• 🇻🇳 Vietnamese Website</a></li>
+                    <li><a href="https://vibe-speak.vercel.app/" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-300">• VibeSpeak Academy</a></li>
+                    <li><a href="https://vipespeak-arena.vercel.app/" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300">• VipeSpeak Arena</a></li>
+                    <li><button type="button" onclick="openPolicyModal('safety')" class="hover:text-white">• Child Safety &amp; Privacy</button></li>
+                    <li><button type="button" onclick="openPolicyModal('refund')" class="hover:text-white">• Cancellation &amp; Refund Policy</button></li>
+                    <li><button type="button" onclick="openTeacherApplyModal()" class="hover:text-white">• Become a Teacher</button></li>
+                </ul>
+            </div>
+        </div>
+        <div class="border-t border-slate-800 py-4 text-center text-[11px] text-slate-500">
+            © 2013 – 2026 CTY TNHH IC Duong Vao Tuong Lai Cua Ban (IC Dalat). All rights reserved.
+        </div>
+    </footer>
+
+    <!-- ================= MODAL 1: BOOK TRIAL / STUDY CAMP ================= -->
+    <div id="modal-booking" onclick="handleBackdrop(event, 'modal-booking')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 id="bk-modal-title" class="font-extrabold text-slate-900 text-base">Book a 1-on-1 Trial Class</h3>
+                    <p class="text-[11px] text-slate-500">We will confirm via WhatsApp, LINE, KakaoTalk, Telegram, or Email.</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-booking')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-booking" onsubmit="submitGlobalBooking(event)" class="p-6 overflow-y-auto space-y-3.5">
+                <div id="bk-summary" class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100 flex items-center gap-3"></div>
+                <div id="bk-slots-wrap">
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Preferred Time Slot (in your selected timezone)</label>
+                    <div id="bk-slots-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Parent / Learner Name *</label>
+                        <input type="text" id="bk-name" required maxlength="80" placeholder="e.g. Sarah Kim" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Country / Region *</label>
+                        <select id="bk-country" onchange="applyCountryCodeHint('bk-country','bk-phone')" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"></select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp / Phone (with code) *</label>
+                        <input type="tel" id="bk-phone" required maxlength="24" placeholder="+66 81 234 5678" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Preferred Chat App *</label>
+                        <select id="bk-channel" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+                            <option value="WhatsApp">WhatsApp</option>
+                            <option value="LINE">LINE (Thailand/Japan/Taiwan)</option>
+                            <option value="KakaoTalk">KakaoTalk (Korea)</option>
+                            <option value="Telegram">Telegram</option>
+                            <option value="Email">Email</option>
+                            <option value="Zalo">Zalo (Vietnam)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">LINE / Kakao / Telegram ID or Email (optional)</label>
+                    <input type="text" id="bk-handle" maxlength="100" placeholder="e.g. parent@email.com or LINE ID" class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Learning Goal / Child's Age</label>
+                    <input type="text" id="bk-goal" required maxlength="180" value="Speaking confidence &amp; pronunciation check" class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                </div>
+                <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-booking')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+                    <button type="submit" id="bk-submit-btn" class="px-5 py-2.5 text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm">Confirm Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 2: GLOBAL CHECKOUT (USD INVOICE / VIETQR FOR EXPATS) ================= -->
+    <div id="modal-checkout" onclick="handleBackdrop(event, 'modal-checkout')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between shrink-0">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">IC Dalat Global • Secure Order</span>
+                    <h3 class="font-black text-base sm:text-lg">Enroll &amp; Choose Payment Method</h3>
+                </div>
+                <button type="button" onclick="closeModal('modal-checkout')" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="checkout-body" class="p-6 overflow-y-auto flex-1 space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 3: BECOME A TEACHER ================= -->
+    <div id="modal-teacher" onclick="handleBackdrop(event, 'modal-teacher')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">Teach With IC Dalat Global</h3>
+                    <p class="text-[11px] text-slate-500">Hiring Vietnamese, Philippine &amp; Native educators (remote)</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-teacher')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-teacher" onsubmit="submitTeacherApp(event)" class="p-6 space-y-3.5">
+                <input type="text" id="tc-name" required placeholder="Full Name *" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                <input type="email" id="tc-email" required placeholder="Email Address *" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                <div class="grid grid-cols-2 gap-3">
+                    <select id="tc-country" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+                        <option value="Philippines (UTC+8)">Philippines (UTC+8)</option>
+                        <option value="Vietnam (UTC+7)">Vietnam (UTC+7)</option>
+                        <option value="United Kingdom (UTC+0)">United Kingdom</option>
+                        <option value="United States (UTC-5)">United States</option>
+                        <option value="Australia (UTC+10)">Australia</option>
+                        <option value="Other Asia / Global">Other Country</option>
+                    </select>
+                    <select id="tc-cert" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+                        <option value="TESOL / TEFL">TESOL / TEFL</option>
+                        <option value="CELTA">CELTA</option>
+                        <option value="IELTS 8.0+">IELTS 8.0+</option>
+                        <option value="Bachelor of Education">B.Ed. / Degree</option>
+                    </select>
+                </div>
+                <input type="url" id="tc-video" placeholder="60s Intro Video URL (YouTube / Google Drive)" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-teacher')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Close</button>
+                    <button type="submit" id="tc-submit-btn" class="px-5 py-2 text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">Submit Application</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 4: CHILD SAFETY & REFUND POLICY ================= -->
+    <div id="modal-policy" onclick="handleBackdrop(event, 'modal-policy')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="policy-title" class="font-extrabold text-slate-900 text-base">Policy</h3>
+                <button type="button" onclick="closeModal('modal-policy')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="policy-body" class="p-6 overflow-y-auto text-xs sm:text-sm text-slate-700 leading-relaxed space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[90] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+    <!-- ================= SCRIPT (LIGHTWEIGHT, CLEAN & SUPABASE CONNECTED) ================= -->
+    <script>
+        // Shared Supabase Brain with IC Dalat CMS & Telegram Alerts
+        const SUPABASE_URL = 'https://hoshkrvrebczvedmpxgz.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_K5h5BdrUOMB1wv2Wz23Yfw_pfG-wDAY';
+        const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+        // Verified company VietinBank account (for Expats paying VND via VietQR)
+        const COMPANY_BANK = {
+            bankId: 'ICB',
+            bankName: 'VietinBank',
+            accountNo: '114002975689',
+            accountName: 'CTY TNHH IC DUONG VAO TUONG LAI CUA BAN'
+        };
+
+        const COUNTRIES = [
+            { name: 'Thailand', code: '+66' },
+            { name: 'Singapore', code: '+65' },
+            { name: 'Taiwan', code: '+886' },
+            { name: 'South Korea', code: '+82' },
+            { name: 'Japan', code: '+81' },
+            { name: 'Cambodia', code: '+855' },
+            { name: 'Laos', code: '+856' },
+            { name: 'Malaysia', code: '+60' },
+            { name: 'Vietnam (Expat / Family)', code: '+84' },
+            { name: 'Overseas Vietnamese / Other', code: '+' }
+        ];
+
+        const FX_RATES = {
+            USD: { sym: '$', rate: 1, decimals: 0 },
+            THB: { sym: '฿', rate: 34, decimals: 0 },
+            SGD: { sym: 'S$', rate: 1.34, decimals: 0 },
+            TWD: { sym: 'NT$', rate: 32, decimals: 0 },
+            KRW: { sym: '₩', rate: 1380, decimals: 0 },
+            JPY: { sym: '¥', rate: 152, decimals: 0 },
+            VND: { sym: '₫', rate: 25000, decimals: 0 }
+        };
+
+        const PROGRAMS = {
+            preschool: {
+                badge: 'Ages 4 – 6 • Phonics & Speaking Discovery',
+                title: 'Natural English Through Sound, Stories & Play',
+                desc: 'Zero writing pressure! Young learners build clear phonics sounds, 150–200 core words, and happy speaking confidence using pictures, TPR movement, and interactive star rewards.',
+                points: [
+                    'Short, high-energy 35–40 minute live sessions tailored for short attention spans.',
+                    'Warm, patient Vietnamese or Philippine TESOL educators specializing in ages 4–6.',
+                    'Monthly Voice Time-Capsule clip sent to parents via WhatsApp, LINE, or KakaoTalk.'
+                ],
+                mission: 'Sample Mission: "Magic Box" — Listen, mimic animal sounds, and say 3 happy sentences aloud!',
+                quizTrack: 'preschool',
+                tier: 'ph'
+            },
+            kids: {
+                badge: 'Ages 7 – 11 • Cambridge Starters / Movers / Flyers',
+                title: 'Build Strong Foundations & Real Speaking Fluency',
+                desc: 'Structured Cambridge YLE preparation combined with creative speaking projects and our VibeSpeak Arena XP practice games between live classes.',
+                points: [
+                    'Dual-teacher option: foundation grammar paired with lively conversational speaking.',
+                    '60%+ student talk time inside every 45- or 90-minute lesson.',
+                    'Concise English parent digest after class with key vocabulary and pronunciation notes.'
+                ],
+                mission: 'Sample Mission: "Little Da Lat Tour Guide" — Present your favorite park, food & weather in 60 seconds!',
+                quizTrack: 'kids',
+                tier: 'all'
+            },
+            teens: {
+                badge: 'Ages 12 – 17 • KET / PET / IELTS & Debate',
+                title: 'Academic Precision, Critical Thinking & Global Debate',
+                desc: 'Prepare for school success, international exams (IELTS 5.5–7.5+), and confident English discussions using timed 60-second debates and error-clinic coaching.',
+                points: [
+                    '1-on-1 IELTS Speaking mock interviews and band-boosting collocation upgrades.',
+                    'Live debate timers with structured FOR vs. AGAINST argumentation frames.',
+                    'Targeted 3-minute homework focusing only on each student’s actual mistakes.'
+                ],
+                mission: 'Sample Mission: 60-second Hot Seat Debate — "Should students use AI tools for homework?"',
+                quizTrack: 'teens_adults',
+                tier: 'native'
+            },
+            adults: {
+                badge: 'Ages 18+ • Work, Travel & Everyday Fluency',
+                title: 'Practical 1-on-1 Speaking — Built for Busy Schedules',
+                desc: 'Overcome hesitation in real meetings, presentations, travel, or hospitality conversations. Flexible early-morning and evening slots synced to your timezone.',
+                points: [
+                    'Real-world roleplays tailored to your exact job, travel plans, or daily goals.',
+                    'Bring your own slides, emails, or interview questions for live teacher feedback.',
+                    'Flexible pack-based enrollment — pay per 8-lesson pack with no forced annual contract.'
+                ],
+                mission: 'Sample Mission: Welcome international clients & walk through an itinerary smoothly.',
+                quizTrack: 'teens_adults',
+                tier: 'all'
+            }
+        };
+
+        // Generates upcoming UTC ISO slots so weekday/date/time conversions are always exact across borders
+        function makeUtcISO(daysFromNow, utcHour) {
+            const now = new Date();
+            return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysFromNow, utcHour, 0, 0)).toISOString();
+        }
+
+        function formatIsoTZ(iso, tz) {
+            const d = new Date(iso);
+            try {
+                const datePart = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric' }).format(d);
+                const timePart = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+                return `${datePart} • ${timePart}`;
+            } catch (err) {
+                return d.toUTCString();
+            }
+        }
+
+        const TEACHERS = [
+            { id: 't1', name: 'Ms. Thu Ha', flag: '🇻🇳', origin: 'Da Lat, Vietnam', tier: 'vn', tierLabel: 'Vietnamese Faculty', cert: 'IELTS 8.0 • 7 yrs exp.', focus: 'Cambridge Kids, Grammar, Foundations', rating: '4.9', price: '$10 / 45m eq.', bg: 'from-indigo-500 to-blue-600', init: 'TH', slots: [makeUtcISO(1, 10), makeUtcISO(1, 11), makeUtcISO(1, 12)] },
+            { id: 't2', name: 'Teacher Mia S.', flag: '🇵🇭', origin: 'Manila, Philippines', tier: 'ph', tierLabel: 'Philippine TESOL', cert: 'TESOL • Kids Specialist', focus: 'Pre-School Phonics, High-Energy Speaking', rating: '4.9', price: '$10 / 45m eq.', bg: 'from-emerald-500 to-teal-600', init: 'MS', slots: [makeUtcISO(1, 9), makeUtcISO(1, 10), makeUtcISO(1, 12)] },
+            { id: 't3', name: 'Teacher Oliver G.', flag: '🇬🇧', origin: 'London, UK', tier: 'native', tierLabel: 'Native (UK)', cert: 'CELTA Cambridge', focus: 'IELTS Speaking, Teen Debate & Fluency', rating: '5.0', price: '$15–19 / 45m', bg: 'from-violet-600 to-purple-700', init: 'OG', slots: [makeUtcISO(1, 11), makeUtcISO(1, 12), makeUtcISO(1, 13)] },
+            { id: 't4', name: 'Teacher Sarah M.', flag: '🇺🇸', origin: 'California, USA', tier: 'native', tierLabel: 'Native (US)', cert: 'TEFL • Business English', focus: 'Adult Workplace, Interviews & Travel', rating: '4.9', price: '$15–19 / 45m', bg: 'from-rose-500 to-pink-600', init: 'SM', slots: [makeUtcISO(1, 1), makeUtcISO(1, 2), makeUtcISO(1, 13)] },
+            { id: 't5', name: 'Mr. Minh Quan', flag: '🇻🇳', origin: 'Ho Chi Minh / Da Lat', tier: 'vn', tierLabel: 'Vietnamese Faculty', cert: 'M.A. English Linguistics', focus: 'Exam Strategy, Clear Structure', rating: '4.8', price: '$10 / 45m eq.', bg: 'from-sky-500 to-indigo-600', init: 'MQ', slots: [makeUtcISO(1, 11), makeUtcISO(1, 12), makeUtcISO(1, 14)] },
+            { id: 't6', name: 'Teacher Liam D.', flag: '🇦🇺', origin: 'Melbourne, Australia', tier: 'native', tierLabel: 'Native (AU)', cert: 'TESOL Australia', focus: 'Natural Accent, Study Abroad Prep', rating: '4.9', price: '$15–19 / 45m', bg: 'from-amber-500 to-orange-600', init: 'LD', slots: [makeUtcISO(1, 9), makeUtcISO(1, 10), makeUtcISO(1, 12)] }
+        ];
+
+        const PACKAGES = [
+            { code: 'QA_1M_EN', badge: 'Starter Plan', name: 'Self-Study + Q&A Clinic', usd: 19, vnd: 475000, qaCredits: 2, onlineCredits: 0, period: '/ month', highlight: false, perks: ['Full IC Dalat Starter & Official Self-Study library', '2 × 15-min live 1-on-1 Q&A sessions', 'VibeSpeak Arena XP access'] },
+            { code: 'ONE_ON_ONE_8_EN', badge: 'Flexible 1-on-1', name: '8 Live 1-on-1 Lessons (VN / PH)', usd: 79, vnd: 1975000, qaCredits: 2, onlineCredits: 8, period: '/ 8 lessons', highlight: false, perks: ['8 × 45-min live classes (Google Meet / Zoom)', 'Matched with VN or Philippine TESOL teacher', 'Parent summary after each class + 2 Q&A'] },
+            { code: 'HYBRID_GLOBAL_8_EN', badge: '★ Most Popular', name: 'Global Hybrid Pack (4 VN/PH + 4 Native)', usd: 119, vnd: 2975000, qaCredits: 4, onlineCredits: 8, period: '/ 8 lessons', highlight: true, perks: ['4 foundation + 4 Native (UK/US/AU) lessons', 'Voice Time-Capsule Day 1 vs. Day 90 clip', 'Priority Asia evening slots + 4 Q&A'] },
+            { code: 'GROUP_24_EN', badge: 'Best Value', name: 'Cambridge / IELTS Group (24 Lessons)', usd: 129, vnd: 3225000, qaCredits: 4, onlineCredits: 24, period: '/ 24 lessons', highlight: false, perks: ['Small live group (max 6 learners)', 'Structured 24-session syllabus & quizzes', 'Completion certificate & progress report'] }
+        ];
+
+        const QUIZ_TRACKS = {
+            preschool: {
+                title: 'Ages 4 – 6 (Listen & Tap)',
+                mode: 'visual',
+                questions: [
+                    { q: 'Listen carefully and tap the correct fruit!', audio: 'Apple! Touch the apple!', correct: 0, opts: [{ e: '🍎', l: 'Apple' }, { e: '🍌', l: 'Banana' }, { e: '🍇', l: 'Grapes' }, { e: '🍉', l: 'Watermelon' }] },
+                    { q: 'Which animal says "Woof Woof"? Tap what you hear!', audio: 'Dog! Where is the dog?', correct: 1, opts: [{ e: '🐱', l: 'Cat' }, { e: '🐶', l: 'Dog' }, { e: '🐰', l: 'Rabbit' }, { e: '🐘', l: 'Elephant' }] },
+                    { q: 'Listen and tap the right color!', audio: 'Blue! Choose the color blue!', correct: 2, opts: [{ e: '🔴', l: 'Red' }, { e: '🟡', l: 'Yellow' }, { e: '🔵', l: 'Blue' }, { e: '🟢', l: 'Green' }] },
+                    { q: 'Count the stars matching the number you hear!', audio: 'Three! Count three stars!', correct: 2, opts: [{ e: '⭐', l: 'One' }, { e: '⭐⭐', l: 'Two' }, { e: '⭐⭐⭐', l: 'Three' }, { e: '⭐⭐⭐⭐⭐', l: 'Five' }] },
+                    { q: 'Which face matches the feeling you hear?', audio: 'Happy! Show me a happy face!', correct: 3, opts: [{ e: '😢', l: 'Sad' }, { e: '😠', l: 'Angry' }, { e: '😴', l: 'Sleepy' }, { e: '😊', l: 'Happy' }] }
+                ]
+            },
+            kids: {
+                title: 'Ages 7 – 11 (Cambridge YLE)',
+                mode: 'text',
+                questions: [
+                    { q: '1. Teacher says: "Hello! How are you today?" — Best reply:', audio: 'Hello! How are you today?', correct: 1, opts: ['I am nine years old.', 'I am fine, thank you! And you?', 'My name is Leo.', 'It is a red pen.'] },
+                    { q: '2. Which animal can fly?', correct: 1, opts: ['A fish 🐟', 'A bird 🐦', 'A lion 🦁', 'A turtle 🐢'] },
+                    { q: '3. There _______ three apples on the table.', correct: 2, opts: ['is', 'am', 'are', 'be'] },
+                    { q: '4. Look! Maya is _______ a book right now.', correct: 2, opts: ['read', 'reads', 'reading', 'to read'] },
+                    { q: '5. "I like English because I enjoy singing songs." Why does she like English?', correct: 1, opts: ['She likes math.', 'She enjoys singing songs.', 'She plays football.', 'She dislikes music.'] }
+                ]
+            },
+            teens_adults: {
+                title: 'Ages 12+ & Adults (CEFR / IELTS)',
+                mode: 'text',
+                questions: [
+                    { q: '1. A traveler asks: "Excuse me, how can I get to the lake?" — Most natural reply:', correct: 1, opts: ['Yes, it is a big lake.', "Go straight for 5 minutes and turn left. It's right there!", 'I went to the lake yesterday.', 'You are welcome.'] },
+                    { q: '2. Yesterday, she _______ her first live online lesson with a teacher in London.', correct: 2, opts: ['has', 'have', 'had', 'having'] },
+                    { q: '3. Da Lat is famous for its cool weather and _______ atmosphere.', correct: 0, opts: ['peaceful', 'peacefully', 'peace', 'peaced'] },
+                    { q: '4. If I _______ more free time, I would practice speaking every evening.', correct: 1, opts: ['have', 'had', 'will have', 'am having'] },
+                    { q: '5. "Students speak for over 60% of every session." This means:', correct: 1, opts: ['Teachers talk for 60% of the class.', 'Learners actively practice speaking more than 60% of the lesson.', 'Classes last 60 minutes.', 'Only 60% of students attend.'] }
+                ]
+            }
+        };
+
+        const FAQS = [
+            { q: 'How do live classes work across countries?', a: 'We teach smoothly over Google Meet or Zoom using our own interactive IC Dalat slides & whiteboard screen-sharing. No special software installation or VPN is required.' },
+            { q: 'Which timezone do you use for scheduling?', a: 'All slots are stored in UTC and automatically converted to your local date & time (Thailand, Singapore, Taiwan, South Korea, Japan, Australia, UK, or US).' },
+            { q: 'How do international parents pay tuition?', a: 'Choose USD payment via PayPal, Wise, or International Bank Transfer — we send an official invoice directly to your WhatsApp/LINE/Email after confirming your order. Expats residing in Vietnam can also scan VietQR in VND.' },
+            { q: 'Can we reschedule a class if my child is sick?', a: 'Yes! Simply notify us via WhatsApp, LINE, KakaoTalk, Telegram, or Email at least 6 hours before class to reschedule free of charge.' },
+            { q: 'Are your teachers vetted for children?', a: 'Yes. We are a licensed Vietnamese academy operating since 2013. All educators complete identity checks, sample teaching demos, and follow our Child Safety Policy.' }
+        ];
+
+        // State
+        let activeProg = 'kids';
+        let activeTier = 'all';
+        let quizTrackKey = null;
+        let quizIdx = 0;
+        let quizScore = 0;
+        let selectedTeacher = null;
+        let selectedSlotText = '';
+        let checkoutState = { pkg: PACKAGES[2], step: 'form', method: 'USD_INVOICE', order: null };
+        let openFaqIdx = 0;
+
+        // Safe HTML Escape (XSS Protection)
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(msg, type = 'success') {
+            const c = document.getElementById('toast-container');
+            if (!c) return;
+            const el = document.createElement('div');
+            const border = type === 'error' ? 'border-rose-500' : type === 'info' ? 'border-indigo-500' : 'border-emerald-500';
+            el.className = `bg-slate-900 text-white border-l-4 ${border} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium fade-in`;
+            el.textContent = String(msg ?? '');
+            c.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 3400);
+        }
+
+        function copySafe(text, msg) {
+            const done = () => showToast(msg || 'Copied!');
+            const fallback = () => {
+                const ta = document.createElement('textarea');
+                ta.value = String(text ?? '');
+                ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                document.execCommand('copy'); ta.remove(); done();
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(String(text ?? '')).then(done).catch(fallback);
+            } else { fallback(); }
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden'); el.classList.add('flex');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden'); el.classList.remove('flex');
+        }
+        function handleBackdrop(e, id) { if (e.target && e.target.id === id) closeModal(id); }
+
+        function populateCountrySelect(selectId) {
+            const el = document.getElementById(selectId);
+            if (!el) return;
+            el.innerHTML = COUNTRIES.map(c => `<option value="${escapeHTML(c.name)}" data-code="${escapeHTML(c.code)}">${escapeHTML(c.name)} (${escapeHTML(c.code)})</option>`).join('');
+        }
+
+        function applyCountryCodeHint(countrySelectId, phoneInputId) {
+            const sel = document.getElementById(countrySelectId);
+            const inp = document.getElementById(phoneInputId);
+            if (!sel || !inp) return;
+            const opt = sel.options[sel.selectedIndex];
+            const code = opt ? (opt.dataset.code || '+') : '+';
+            if (!inp.value.trim() || /^\+\d{0,4}\s*$/.test(inp.value.trim())) {
+                inp.value = code + ' ';
+            }
+            inp.placeholder = `${code} 81 234 5678`;
+        }
+
+        // Female English Speech Voice
+        let cachedVoices = [];
+        function refreshVoices() {
+            if (!('speechSynthesis' in window)) return [];
+            const v = window.speechSynthesis.getVoices() || [];
+            if (v.length) cachedVoices = v;
+            return cachedVoices;
+        }
+        if ('speechSynthesis' in window) {
+            refreshVoices();
+            window.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+        }
+
+        function speakEn(text, rate = 0.88) {
+            if (!text || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            const enVoices = refreshVoices().filter(v => /^en[-_]/i.test(v.lang || ''));
+            const femaleKw = ['aria', 'jenny', 'samantha', 'google us english', 'google uk english female', 'zira', 'ava', 'sonia', 'female'];
+            let chosen = null;
+            for (const kw of femaleKw) {
+                chosen = enVoices.find(v => (v.name || '').toLowerCase().includes(kw));
+                if (chosen) break;
+            }
+            if (!chosen) chosen = enVoices.find(v => !/david|mark|george|guy|daniel|male/i.test(v.name || '')) || enVoices[0];
+            if (chosen) { u.voice = chosen; u.lang = chosen.lang || 'en-US'; } else { u.lang = 'en-US'; }
+            u.rate = rate; u.pitch = 1.06;
+            window.speechSynthesis.speak(u);
+        }
+
+        // Live Asia Clocks in Hero
+        function renderAsiaClocks() {
+            const box = document.getElementById('live-asia-clocks');
+            if (!box) return;
+            const zones = [
+                { label: '🇻🇳 Da Lat / 🇹🇭 BKK', tz: 'Asia/Bangkok', diff: 'UTC+7' },
+                { label: '🇸🇬 SGP / 🇹🇼 TPE', tz: 'Asia/Singapore', diff: 'UTC+8' },
+                { label: '🇰🇷 Seoul / 🇯🇵 Tokyo', tz: 'Asia/Seoul', diff: 'UTC+9' },
+                { label: '🇬🇧 London (UK)', tz: 'Europe/London', diff: 'GMT/BST' }
+            ];
+            const now = new Date();
+            box.innerHTML = zones.map(z => {
+                let t = '';
+                try { t = new Intl.DateTimeFormat('en-US', { timeZone: z.tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(now); }
+                catch (err) { t = '--:--'; }
+                return `<div class="p-3 rounded-2xl bg-slate-900/60 border border-white/10"><p class="text-[10px] text-slate-400 font-semibold truncate">${z.label}</p><p class="text-lg font-black text-white font-mono mt-0.5">${t}</p><p class="text-[10px] text-emerald-300 font-bold">${z.diff}</p></div>`;
+            }).join('');
+        }
+
+        // Programs Switcher
+        function selectProgram(key) {
+            activeProg = key;
+            document.querySelectorAll('.prog-btn').forEach(btn => {
+                btn.className = btn.dataset.prog === key
+                    ? 'prog-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all'
+                    : 'prog-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+            });
+            const p = PROGRAMS[key];
+            document.getElementById('program-showcase').innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-7 space-y-3">
+                        <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">${escapeHTML(p.badge)}</span>
+                        <h3 class="text-xl sm:text-2xl font-black text-slate-900">${escapeHTML(p.title)}</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">${escapeHTML(p.desc)}</p>
+                        <ul class="space-y-2 pt-2">
+                            ${p.points.map(pt => `<li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700"><i class="fa-solid fa-circle-check text-emerald-500 mt-1 shrink-0"></i><span>${escapeHTML(pt)}</span></li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="lg:col-span-5 bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center gap-2 text-xs font-bold text-indigo-700 uppercase"><i class="fa-solid fa-flag-checkered"></i> Live Speaking Mission</div>
+                        <p class="text-sm font-semibold text-slate-800">${escapeHTML(p.mission)}</p>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <button type="button" onclick="jumpToQuiz('${p.quizTrack}')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">Take Level Check</button>
+                            <a href="#pricing" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold">See USD Plans</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function jumpToQuiz(trackKey) {
+            startQuiz(trackKey);
+            const sec = document.getElementById('test');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Teachers
+        function filterTeachers(tier) {
+            activeTier = tier;
+            document.querySelectorAll('.tier-btn').forEach(btn => {
+                btn.className = btn.dataset.tier === tier
+                    ? 'tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all'
+                    : 'tier-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all';
+            });
+            renderTeachers();
+        }
+
+        function renderTeachers() {
+            const tz = document.getElementById('tz-select')?.value || 'Asia/Bangkok';
+            const list = activeTier === 'all' ? TEACHERS : TEACHERS.filter(t => t.tier === activeTier);
+            document.getElementById('teachers-grid').innerHTML = list.map(t => `
+                <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${t.bg} text-white font-black text-base flex items-center justify-center shadow-sm shrink-0">${escapeHTML(t.init)}</div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(t.name)} ${t.flag}</h3>
+                                    <p class="text-xs text-slate-500">${escapeHTML(t.origin)}</p>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 text-xs font-bold shrink-0">★ ${escapeHTML(t.rating)}</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 text-[11px]">
+                            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">${escapeHTML(t.tierLabel)}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">${escapeHTML(t.cert)}</span>
+                        </div>
+                        <p class="text-xs text-slate-600"><i class="fa-solid fa-star text-indigo-500 mr-1.5"></i>${escapeHTML(t.focus)}</p>
+                        <div class="pt-2 border-t border-slate-100">
+                            <p class="text-[11px] font-semibold text-slate-400 mb-1.5">Upcoming slots (${escapeHTML(tz)}):</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${t.slots.map(iso => `<span class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-mono text-[11px] font-bold">${escapeHTML(formatIsoTZ(iso, tz))}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-700">${escapeHTML(t.price)}</span>
+                        <button type="button" onclick="openBookingModal('${t.id}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-all">Book Trial</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openBookingModal(teacherId) {
+            const t = TEACHERS.find(x => x.id === teacherId);
+            if (!t) return;
+            selectedTeacher = t;
+            const tz = document.getElementById('tz-select')?.value || 'Asia/Bangkok';
+            document.getElementById('bk-modal-title').textContent = 'Book a 1-on-1 Trial Class';
+            document.getElementById('bk-summary').innerHTML = `
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${t.bg} text-white font-black flex items-center justify-center shrink-0">${escapeHTML(t.init)}</div>
+                <div>
+                    <p class="font-bold text-slate-900 text-sm">${escapeHTML(t.name)} ${t.flag}</p>
+                    <p class="text-xs text-slate-500">${escapeHTML(t.origin)} • ${escapeHTML(t.cert)}</p>
+                </div>
+            `;
+            document.getElementById('bk-slots-wrap').classList.remove('hidden');
+            const slots = t.slots.map(iso => formatIsoTZ(iso, tz));
+            selectedSlotText = slots[0];
+            document.getElementById('bk-slots-list').innerHTML = slots.map((s, idx) => `
+                <button type="button" onclick="pickSlot(this)" class="bk-slot-btn px-3 py-2 rounded-xl border text-xs font-bold transition-all ${idx === 0 ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50'}">${escapeHTML(s)}</button>
+            `).join('');
+            document.getElementById('bk-goal').value = 'Speaking confidence & pronunciation check';
+            populateCountrySelect('bk-country');
+            applyCountryCodeHint('bk-country', 'bk-phone');
+            openModal('modal-booking');
+        }
+
+        function openStudyCampInquiry() {
+            selectedTeacher = { id: 'camp', name: 'Da Lat Highland Study Camp', flag: '🌲' };
+            selectedSlotText = 'Seasonal Camp Inquiry (Flexible dates)';
+            document.getElementById('bk-modal-title').textContent = 'Da Lat Study Camp Inquiry';
+            document.getElementById('bk-summary').innerHTML = `
+                <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center shrink-0"><i class="fa-solid fa-mountain-sun"></i></div>
+                <div>
+                    <p class="font-bold text-slate-900 text-sm">Da Lat Highland English Study Camp</p>
+                    <p class="text-xs text-slate-500">1–2 Week Family Immersion • Ages 5–16</p>
+                </div>
+            `;
+            document.getElementById('bk-slots-wrap').classList.add('hidden');
+            document.getElementById('bk-goal').value = 'Study Camp inquiry (expected month & child age)';
+            populateCountrySelect('bk-country');
+            applyCountryCodeHint('bk-country', 'bk-phone');
+            openModal('modal-booking');
+        }
+
+        function pickSlot(btn) {
+            selectedSlotText = btn.textContent.trim();
+            document.querySelectorAll('.bk-slot-btn').forEach(b => {
+                b.className = 'bk-slot-btn px-3 py-2 rounded-xl border text-xs font-bold transition-all bg-white text-slate-700 border-slate-200 hover:bg-indigo-50';
+            });
+            btn.className = 'bk-slot-btn px-3 py-2 rounded-xl border text-xs font-bold transition-all bg-indigo-600 text-white border-indigo-600';
+        }
+
+        async function submitGlobalBooking(e) {
+            e.preventDefault();
+            if (!selectedTeacher) return;
+            const btn = document.getElementById('bk-submit-btn');
+            const name = document.getElementById('bk-name').value.trim();
+            const country = document.getElementById('bk-country').value;
+            const phone = document.getElementById('bk-phone').value.trim();
+            const channel = document.getElementById('bk-channel').value;
+            const handle = document.getElementById('bk-handle').value.trim();
+            const goal = document.getElementById('bk-goal').value.trim();
+            const tz = document.getElementById('tz-select')?.value || 'Asia/Bangkok';
+
+            if (name.length < 2 || phone.replace(/[^0-9]/g, '').length < 8) {
+                showToast('Please enter your name and full phone/WhatsApp number (with country code).', 'error');
+                return;
+            }
+
+            const prevText = btn.textContent;
+            btn.disabled = true; btn.textContent = 'Submitting...';
+
+            const enrichedGoal = `[EN Global] [Country: ${country}] [Channel: ${channel}${handle ? ` (${handle})` : ''}] ${goal}`;
+            let bookingCode = '';
+            let okCloud = false;
+
+            try {
+                if (sb) {
+                    const { data, error } = await sb.rpc('ic_create_online_booking', {
+                        p_student_name: name,
+                        p_phone: phone,
+                        p_teacher_id: selectedTeacher.id,
+                        p_teacher_name: selectedTeacher.name,
+                        p_slot_display: selectedSlotText,
+                        p_timezone: tz,
+                        p_goal: enrichedGoal
+                    });
+                    if (!error && data?.ok) {
+                        okCloud = true;
+                        bookingCode = data.booking_code || '';
+                    }
+                }
+            } catch (err) {
+                console.warn('Global booking sync warning:', err);
+            } finally {
+                btn.disabled = false; btn.textContent = prevText;
+            }
+
+            closeModal('modal-booking');
+            showToast(
+                okCloud
+                    ? `Request received (#${bookingCode})! Our team will message you on ${channel} shortly.`
+                    : `Thank you! If you need urgent confirmation, email icdalat@gmail.com.`,
+                okCloud ? 'success' : 'info'
+            );
+        }
+
+        // Age-Adaptive AI Placement Test (English)
+        function startQuiz(key) {
+            if (!QUIZ_TRACKS[key]) return;
+            quizTrackKey = key; quizIdx = 0; quizScore = 0;
+            renderQuiz();
+        }
+        function resetQuiz(keepTrack = false) {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            if (!keepTrack) quizTrackKey = null;
+            quizIdx = 0; quizScore = 0;
+            renderQuiz();
+        }
+        function speakCurrentQuiz() {
+            const tr = quizTrackKey ? QUIZ_TRACKS[quizTrackKey] : null;
+            const item = tr ? tr.questions[quizIdx] : null;
+            if (item && item.audio) speakEn(item.audio, quizTrackKey === 'preschool' ? 0.82 : 0.9);
+        }
+        function answerQuiz(idx) {
+            const tr = QUIZ_TRACKS[quizTrackKey];
+            if (!tr) return;
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            if (idx === tr.questions[quizIdx].correct) quizScore++;
+            quizIdx++;
+            renderQuiz();
+        }
+
+        function getLevelSummary(score, key) {
+            if (key === 'preschool') {
+                return score >= 4
+                    ? { level: 'Pre-Starters Plus (Great listening ear ⭐)', pair: 'Philippine TESOL + Gentle Vietnamese Foundation' }
+                    : { level: 'Pre-Starters Phonics (Play-based English discovery)', pair: 'Philippine TESOL + Gentle Vietnamese Foundation' };
+            }
+            if (key === 'kids') {
+                return score >= 4
+                    ? { level: 'Cambridge Movers / Flyers', pair: 'Dual-Teacher Pack (Foundation + Native UK/US)' }
+                    : { level: 'Cambridge Starters', pair: 'Philippine TESOL + Guided Foundation' };
+            }
+            if (score >= 4) return { level: 'B1–B2 (IELTS & Debate Ready)', pair: 'Native UK/US Educator + IELTS Coaching' };
+            if (score === 3) return { level: 'A2+ (Pre-Intermediate)', pair: 'Global Hybrid (VN/PH + Native)' };
+            return { level: 'A1–A2 (Speaking Foundation)', pair: 'VN/PH TESOL 1-on-1 Guided Pack' };
+        }
+
+        function renderQuiz() {
+            const box = document.getElementById('quiz-container');
+            if (!box) return;
+            if (!quizTrackKey) {
+                box.innerHTML = `
+                    <div class="space-y-5 fade-in">
+                        <div class="text-center space-y-1">
+                            <h3 class="text-lg sm:text-xl font-black text-slate-900">Select the Learner's Age Group</h3>
+                            <p class="text-xs sm:text-sm text-slate-500">Ages 4–6 simply listen and tap pictures — zero reading required!</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <button type="button" onclick="startQuiz('preschool')" class="text-left p-5 rounded-2xl border-2 border-amber-200 bg-amber-50/70 hover:bg-amber-100/70 transition-all space-y-2">
+                                <div class="text-3xl">🧸</div>
+                                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-amber-800 border border-amber-200">🔊 Listen &amp; Tap</span>
+                                <h4 class="font-extrabold text-slate-900 text-base">Ages 4 – 6</h4>
+                                <p class="text-xs text-slate-600">Colors, fruits, animals &amp; feelings by sound.</p>
+                            </button>
+                            <button type="button" onclick="startQuiz('kids')" class="text-left p-5 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/70 transition-all space-y-2">
+                                <div class="text-3xl">🎒</div>
+                                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-emerald-800 border border-emerald-200">Cambridge YLE</span>
+                                <h4 class="font-extrabold text-slate-900 text-base">Ages 7 – 11</h4>
+                                <p class="text-xs text-slate-600">Everyday replies, vocabulary &amp; core grammar.</p>
+                            </button>
+                            <button type="button" onclick="startQuiz('teens_adults')" class="text-left p-5 rounded-2xl border-2 border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/70 transition-all space-y-2">
+                                <div class="text-3xl">🚀</div>
+                                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-indigo-800 border border-indigo-200">CEFR / IELTS</span>
+                                <h4 class="font-extrabold text-slate-900 text-base">Ages 12+ &amp; Adults</h4>
+                                <p class="text-xs text-slate-600">Real-world speaking, grammar &amp; comprehension.</p>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const tr = QUIZ_TRACKS[quizTrackKey];
+            if (quizIdx >= tr.questions.length) {
+                const { level, pair } = getLevelSummary(quizScore, quizTrackKey);
+                box.innerHTML = `
+                    <div class="space-y-6 fade-in">
+                        <div class="text-center space-y-2">
+                            <div class="w-16 h-16 rounded-3xl bg-emerald-100 text-emerald-600 text-3xl flex items-center justify-center mx-auto"><i class="fa-solid fa-trophy"></i></div>
+                            <p class="text-xs font-bold uppercase text-emerald-600">Completed • ${escapeHTML(tr.title)}</p>
+                            <h3 class="text-2xl font-black text-slate-900">Score: ${quizScore} / ${tr.questions.length}</h3>
+                            <p class="text-sm font-bold text-indigo-700">Estimated Level: ${escapeHTML(level)}</p>
+                            <p class="text-xs text-slate-500">Recommended Track: <strong>${escapeHTML(pair)}</strong></p>
+                        </div>
+                        <form id="form-global-lead" onsubmit="submitGlobalLead(event)" class="p-5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3.5">
+                            <div>
+                                <h4 class="font-extrabold text-slate-900 text-sm">Get Your Personalized Study Plan &amp; Free Trial Invite</h4>
+                                <p class="text-xs text-slate-500">Choose your preferred messaging app — no Zalo required.</p>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <input type="text" id="gl-name" required placeholder="Parent / Learner Name *" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white">
+                                <select id="gl-country" onchange="applyCountryCodeHint('gl-country','gl-phone')" class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl bg-white"></select>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <input type="tel" id="gl-phone" required placeholder="+66 81 234 5678 *" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white">
+                                <select id="gl-channel" class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl bg-white">
+                                    <option value="WhatsApp">WhatsApp</option>
+                                    <option value="LINE">LINE (Thailand / Japan / Taiwan)</option>
+                                    <option value="KakaoTalk">KakaoTalk (Korea)</option>
+                                    <option value="Telegram">Telegram</option>
+                                    <option value="Email">Email</option>
+                                    <option value="Zalo">Zalo (Vietnam)</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <input type="text" id="gl-handle" placeholder="LINE / Kakao ID or Email (optional)" class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl bg-white">
+                                <input type="text" id="gl-age" placeholder="Learner Birth Year / Age (e.g. 2017)" class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl bg-white">
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                <div class="flex gap-2">
+                                    <button type="button" onclick="resetQuiz(false)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">Change Age</button>
+                                    <button type="button" onclick="resetQuiz(true)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">Retake</button>
+                                </div>
+                                <button type="submit" id="gl-submit-btn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">
+                                    <i class="fa-regular fa-paper-plane mr-1"></i>Send Plan &amp; Book Trial
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                `;
+                populateCountrySelect('gl-country');
+                applyCountryCodeHint('gl-country', 'gl-phone');
+                return;
+            }
+
+            const item = tr.questions[quizIdx];
+            const pct = Math.round((quizIdx / tr.questions.length) * 100);
+            if (tr.mode === 'visual') {
+                box.innerHTML = `
+                    <div class="space-y-5 fade-in">
+                        <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                            <button type="button" onclick="resetQuiz(false)" class="text-indigo-600 hover:underline"><i class="fa-solid fa-arrow-left mr-1"></i>Change age</button>
+                            <span>🧸 ${escapeHTML(tr.title)} • ${quizIdx + 1} / ${tr.questions.length}</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-amber-100 rounded-full overflow-hidden"><div class="h-full bg-amber-500 rounded-full transition-all" style="width:${pct}%"></div></div>
+                        <div class="text-center space-y-3 bg-amber-50/70 border border-amber-200 rounded-3xl p-5">
+                            <p class="text-sm sm:text-base font-bold text-slate-800">${escapeHTML(item.q)}</p>
+                            <button type="button" onclick="speakCurrentQuiz()" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-md active:scale-95">
+                                <i class="fa-solid fa-volume-high animate-pulse"></i><span>Tap to Listen</span>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                            ${item.opts.map((o, i) => `
+                                <button type="button" onclick="answerQuiz(${i})" class="p-5 sm:p-6 rounded-3xl border-2 border-slate-200 bg-white hover:bg-amber-50 hover:border-amber-400 transition-all flex flex-col items-center gap-1 active:scale-95 shadow-sm">
+                                    <span class="text-5xl sm:text-6xl select-none">${o.e}</span>
+                                    <span class="text-xs font-bold text-slate-500 mt-1">${escapeHTML(o.l)}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                setTimeout(speakCurrentQuiz, 260);
+                return;
+            }
+
+            box.innerHTML = `
+                <div class="space-y-5 fade-in">
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                        <button type="button" onclick="resetQuiz(false)" class="text-indigo-600 hover:underline"><i class="fa-solid fa-arrow-left mr-1"></i>Change age</button>
+                        <span>${escapeHTML(tr.title)} • ${quizIdx + 1} / ${tr.questions.length}</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-600 rounded-full transition-all" style="width:${pct}%"></div></div>
+                    <div class="flex items-start justify-between gap-3">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${escapeHTML(item.q)}</h3>
+                        ${item.audio ? `<button type="button" onclick="speakCurrentQuiz()" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold shrink-0"><i class="fa-solid fa-volume-high mr-1"></i>Listen</button>` : ''}
+                    </div>
+                    <div class="space-y-2.5">
+                        ${item.opts.map((opt, i) => `
+                            <button type="button" onclick="answerQuiz(${i})" class="w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/60 text-sm font-medium text-slate-800 transition-all flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">${String.fromCharCode(65 + i)}</span>
+                                <span>${escapeHTML(opt)}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        async function submitGlobalLead(e) {
+            e.preventDefault();
+            const btn = document.getElementById('gl-submit-btn');
+            const name = document.getElementById('gl-name').value.trim();
+            const country = document.getElementById('gl-country').value;
+            const phone = document.getElementById('gl-phone').value.trim();
+            const channel = document.getElementById('gl-channel').value;
+            const handle = document.getElementById('gl-handle').value.trim();
+            const age = document.getElementById('gl-age').value.trim();
+
+            if (name.length < 2 || phone.replace(/[^0-9]/g, '').length < 8) {
+                showToast('Please enter a valid name and phone/WhatsApp number (with country code).', 'error');
+                return;
+            }
+            const prevHtml = btn.innerHTML;
+            btn.disabled = true; btn.innerHTML = 'Sending...';
+            const tr = QUIZ_TRACKS[quizTrackKey] || QUIZ_TRACKS.kids;
+            const { level, pair } = getLevelSummary(quizScore, quizTrackKey);
+            const metaNote = `[EN Global] [Country: ${country}] [Channel: ${channel}${handle ? ` (${handle})` : ''}] ${pair}`;
+
+            try {
+                if (!sb) throw new Error('Connection unavailable');
+                const { data, error } = await sb.rpc('ic_submit_placement_lead', {
+                    p_name: name, p_phone: phone, p_birth_year: age,
+                    p_program: `Global EN - ${tr.title}`, p_branch_id: null,
+                    p_score: quizScore, p_total: tr.questions.length,
+                    p_level: level, p_recommended_pair: metaNote
+                });
+                if (error) throw error;
+                document.getElementById('form-global-lead').innerHTML = `
+                    <div class="text-center py-4 space-y-2 fade-in">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 text-xl flex items-center justify-center mx-auto"><i class="fa-solid fa-check"></i></div>
+                        <h4 class="font-extrabold text-emerald-900 text-base">Thank you, ${escapeHTML(name)}!</h4>
+                        <p class="text-xs text-slate-600">Ref: <strong class="font-mono text-indigo-700">${escapeHTML(data?.code || 'GLB')}</strong> — Our advisor will contact you via <strong>${escapeHTML(channel)}</strong> with your study plan &amp; trial invite.</p>
+                        <button type="button" onclick="resetQuiz(false)" class="mt-2 px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">Take Another Test</button>
+                    </div>
+                `;
+                showToast('Assessment submitted! Our team has been notified.');
+            } catch (err) {
+                showToast(err.message || 'Could not submit right now. Please email icdalat@gmail.com.', 'error');
+                btn.disabled = false; btn.innerHTML = prevHtml;
+            }
+        }
+
+        // USD Pricing & Local Currency Guide
+        function formatApprox(usd, curKey) {
+            const fx = FX_RATES[curKey] || FX_RATES.USD;
+            const val = Math.round(usd * fx.rate);
+            return `${fx.sym}${new Intl.NumberFormat('en-US').format(val)}`;
+        }
+
+        function renderPricing() {
+            const cur = document.getElementById('currency-select')?.value || 'USD';
+            document.getElementById('pricing-grid').innerHTML = PACKAGES.map(pkg => `
+                <div class="rounded-3xl p-5 flex flex-col justify-between space-y-4 border-2 transition-all ${pkg.highlight ? 'border-indigo-600 bg-indigo-50/40 shadow-md' : 'border-slate-200 bg-white shadow-sm hover:border-indigo-300'}">
+                    <div class="space-y-2.5">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${pkg.highlight ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">${escapeHTML(pkg.badge)}</span>
+                        <h3 class="font-extrabold text-slate-900 text-base leading-snug">${escapeHTML(pkg.name)}</h3>
+                        <div>
+                            <span class="text-3xl font-black text-slate-900">$${pkg.usd}</span>
+                            <span class="text-xs font-semibold text-slate-500"> USD ${escapeHTML(pkg.period)}</span>
+                            ${cur !== 'USD' ? `<p class="text-[11px] font-bold text-emerald-700 mt-0.5">≈ ${escapeHTML(formatApprox(pkg.usd, cur))} est. (${escapeHTML(cur)})</p>` : ''}
+                        </div>
+                        <ul class="space-y-1.5 pt-2 text-xs text-slate-600">
+                            ${pkg.perks.map(pk => `<li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5 shrink-0"></i><span>${escapeHTML(pk)}</span></li>`).join('')}
+                        </ul>
+                    </div>
+                    <button type="button" onclick="openCheckout('${pkg.code}')" class="w-full py-2.5 rounded-2xl text-xs font-extrabold transition-all ${pkg.highlight ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm' : 'bg-slate-900 hover:bg-slate-800 text-white'}">
+                        Select Plan →
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Global Checkout (USD Invoice Request OR VietQR for Expats in Vietnam)
+        function openCheckout(pkgCode) {
+            checkoutState = { pkg: PACKAGES.find(p => p.code === pkgCode) || PACKAGES[2], step: 'form', method: 'USD_INVOICE', order: null };
+            renderCheckout();
+            openModal('modal-checkout');
+        }
+
+        function setCheckoutMethod(m) {
+            checkoutState.method = m;
+            renderCheckout();
+        }
+
+        function renderCheckout() {
+            const body = document.getElementById('checkout-body');
+            const pkg = checkoutState.pkg;
+            if (!body || !pkg) return;
+
+            if (checkoutState.step === 'form') {
+                const isVietQr = checkoutState.method === 'VIETQR';
+                body.innerHTML = `
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-bold text-indigo-700 uppercase">Selected Plan</p>
+                            <p class="font-extrabold text-slate-900 text-sm">${escapeHTML(pkg.name)}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xl font-black text-emerald-600">$${pkg.usd} USD</p>
+                            <p class="text-[10px] text-slate-500">≈ ${new Intl.NumberFormat('vi-VN').format(pkg.vnd)} VND</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-2xl text-xs font-bold">
+                        <button type="button" onclick="setCheckoutMethod('USD_INVOICE')" class="py-2 rounded-xl transition-all ${!isVietQr ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600'}">💳 PayPal / Wise / Wire (USD)</button>
+                        <button type="button" onclick="setCheckoutMethod('VIETQR')" class="py-2 rounded-xl transition-all ${isVietQr ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600'}">🇻🇳 VietQR (Expats in VN)</button>
+                    </div>
+
+                    <form onsubmit="createGlobalOrder(event)" class="space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="text" id="co-name" required placeholder="Parent / Learner Name *" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl">
+                            <select id="co-country" onchange="applyCountryCodeHint('co-country','co-phone')" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"></select>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="tel" id="co-phone" required placeholder="+66 81 234 5678 *" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl">
+                            <select id="co-channel" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+                                <option value="WhatsApp">WhatsApp</option>
+                                <option value="LINE">LINE</option>
+                                <option value="KakaoTalk">KakaoTalk</option>
+                                <option value="Telegram">Telegram</option>
+                                <option value="Email">Email</option>
+                                <option value="Zalo">Zalo</option>
+                            </select>
+                        </div>
+                        <input type="text" id="co-handle" placeholder="Email / LINE / Kakao ID for receiving official invoice" class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl">
+                        <input type="text" id="co-note" placeholder="Preferred class days, child age or teacher preference (optional)" class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl">
+                        <p class="text-[11px] text-slate-500">
+                            ${isVietQr
+                                ? 'You will see our official VietinBank VietQR code on the next step.'
+                                : 'No card charged here yet. Our academy sends your official PayPal / Wise / Wire invoice link directly to your chat app or email.'}
+                        </p>
+                        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                            <button type="button" onclick="closeModal('modal-checkout')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+                            <button type="submit" id="co-submit-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">
+                                ${isVietQr ? 'Generate VietQR Code →' : 'Request Official USD Invoice →'}
+                            </button>
+                        </div>
+                    </form>
+                `;
+                populateCountrySelect('co-country');
+                applyCountryCodeHint('co-country', 'co-phone');
+                return;
+            }
+
+            if (checkoutState.step === 'confirm' && checkoutState.order) {
+                const ord = checkoutState.order;
+                if (ord.method === 'VIETQR') {
+                    const qrUrl = `https://img.vietqr.io/image/${COMPANY_BANK.bankId}-${COMPANY_BANK.accountNo}-compact2.png?amount=${ord.vnd}&addInfo=${encodeURIComponent(ord.memo)}&accountName=${encodeURIComponent(COMPANY_BANK.accountName)}`;
+                    body.innerHTML = `
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center fade-in">
+                            <div class="sm:col-span-5 text-center bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 space-y-2">
+                                <img src="${qrUrl}" alt="VietQR" class="w-44 h-44 mx-auto object-contain rounded-xl bg-white p-1.5 border border-slate-200">
+                                <p class="text-[10px] text-slate-500">VietinBank • NAPAS 24/7</p>
+                            </div>
+                            <div class="sm:col-span-7 space-y-3 text-xs">
+                                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                                    <div class="flex justify-between"><span>Order Code:</span><strong class="font-mono text-indigo-700">#${escapeHTML(ord.code)}</strong></div>
+                                    <div class="flex justify-between"><span>Account:</span><strong class="font-mono">${COMPANY_BANK.accountNo}</strong></div>
+                                    <div class="flex justify-between"><span>Name:</span><strong class="text-right">${COMPANY_BANK.accountName}</strong></div>
+                                    <div class="flex justify-between"><span>Amount:</span><strong class="text-emerald-600 font-black">${new Intl.NumberFormat('vi-VN').format(ord.vnd)} VND</strong></div>
+                                    <div class="flex items-center justify-between bg-amber-50 p-2 rounded-xl border border-amber-200"><span>Memo:</span><strong class="font-mono">${escapeHTML(ord.memo)}</strong></div>
+                                </div>
+                                <div class="flex flex-wrap justify-between gap-2">
+                                    <button type="button" onclick="copySafe('${escapeHTML(ord.memo)}', 'Transfer memo copied!')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Copy Memo</button>
+                                    <button type="button" id="co-done-btn" onclick="markGlobalOrderReported()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">I Have Completed Transfer ✓</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    body.innerHTML = `
+                        <div class="text-center space-y-4 py-2 fade-in">
+                            <div class="w-14 h-14 rounded-3xl bg-indigo-100 text-indigo-600 text-2xl flex items-center justify-center mx-auto"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                            <div>
+                                <p class="text-xs font-bold uppercase text-indigo-600">Order Reserved • #${escapeHTML(ord.code)}</p>
+                                <h4 class="text-lg font-black text-slate-900 mt-1">${escapeHTML(ord.pkgName)} — $${ord.usd} USD</h4>
+                                <p class="text-xs text-slate-500 mt-1">Click below to alert our team immediately so we send your verified <strong>PayPal / Wise / Bank Wire</strong> invoice via <strong>${escapeHTML(ord.channel)}</strong>.</p>
+                            </div>
+                            <button type="button" id="co-done-btn" onclick="markGlobalOrderReported()" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md">
+                                <i class="fa-regular fa-paper-plane mr-1.5"></i>Notify Team &amp; Request Invoice Now
+                            </button>
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            // Done receipt
+            const ord = checkoutState.order;
+            body.innerHTML = `
+                <div class="text-center space-y-3 py-3 fade-in">
+                    <div class="w-16 h-16 rounded-3xl bg-emerald-100 text-emerald-600 text-3xl flex items-center justify-center mx-auto"><i class="fa-solid fa-circle-check"></i></div>
+                    <h4 class="text-xl font-black text-slate-900">All Set, ${escapeHTML(ord.name)}!</h4>
+                    <p class="text-xs text-slate-600 max-w-md mx-auto">Your order <strong class="font-mono text-indigo-700">#${escapeHTML(ord.code)}</strong> has been sent to our admissions desk. Expect confirmation via <strong>${escapeHTML(ord.channel)}</strong> shortly (typical response: 15–30 minutes during 07:30–22:00 UTC+7).</p>
+                    <button type="button" onclick="closeModal('modal-checkout')" class="mt-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Done</button>
+                </div>
+            `;
+        }
+
+        async function createGlobalOrder(e) {
+            e.preventDefault();
+            const pkg = checkoutState.pkg;
+            const name = document.getElementById('co-name').value.trim();
+            const country = document.getElementById('co-country').value;
+            const phone = document.getElementById('co-phone').value.trim();
+            const channel = document.getElementById('co-channel').value;
+            const handle = document.getElementById('co-handle').value.trim();
+            const note = document.getElementById('co-note').value.trim();
+            const btn = document.getElementById('co-submit-btn');
+
+            if (name.length < 2 || phone.replace(/[^0-9]/g, '').length < 8) {
+                showToast('Please enter a valid name and phone/WhatsApp number (with country code).', 'error');
+                return;
+            }
+            const prev = btn.textContent; btn.disabled = true; btn.textContent = 'Creating order...';
+
+            const fullNote = `[EN Global] [USD $${pkg.usd}] [Pay: ${checkoutState.method === 'VIETQR' ? 'VietQR VND' : 'PayPal/Wise/Wire USD'}] [Country: ${country}] [Channel: ${channel}${handle ? ` (${handle})` : ''}] ${note}`.trim();
+            let code = 'ICD' + Math.random().toString(36).slice(2, 7).toUpperCase();
+            let memo = `${code} GLOBAL`;
+
+            try {
+                if (sb) {
+                    const { data, error } = await sb.rpc('ic_create_online_payment_order', {
+                        p_student_name: name, p_phone: phone, p_package_code: pkg.code,
+                        p_package_name: `${pkg.name} ($${pkg.usd} USD)`, p_amount: pkg.vnd,
+                        p_qa_credits: pkg.qaCredits, p_online_credits: pkg.onlineCredits,
+                        p_branch_id: null, p_note: fullNote
+                    });
+                    if (!error && data?.ok) {
+                        code = data.order_code || code;
+                        memo = data.transfer_memo || memo;
+                    }
+                }
+            } catch (err) {
+                console.warn('Global order warning:', err);
+            } finally {
+                btn.disabled = false; btn.textContent = prev;
+            }
+
+            checkoutState.order = { code, memo, name, phone, channel, country, pkgName: pkg.name, usd: pkg.usd, vnd: pkg.vnd, method: checkoutState.method };
+            checkoutState.step = 'confirm';
+            renderCheckout();
+        }
+
+        async function markGlobalOrderReported() {
+            const ord = checkoutState.order;
+            if (!ord) return;
+            const btn = document.getElementById('co-done-btn');
+            if (btn) { btn.disabled = true; btn.textContent = 'Notifying team...'; }
+            try {
+                if (sb) {
+                    await sb.rpc('ic_confirm_online_transfer_reported', {
+                        p_order_code: ord.code,
+                        p_phone: ord.phone
+                    });
+                }
+            } catch (err) {}
+            checkoutState.step = 'done';
+            renderCheckout();
+            showToast('Order alert sent! Our team will follow up promptly.');
+        }
+
+        // Teacher Application
+        function openTeacherApplyModal() { openModal('modal-teacher'); }
+        async function submitTeacherApp(e) {
+            e.preventDefault();
+            const btn = document.getElementById('tc-submit-btn');
+            const prev = btn.textContent; btn.disabled = true; btn.textContent = 'Submitting...';
+            try {
+                if (!sb) throw new Error('Offline');
+                const { error } = await sb.rpc('ic_submit_teacher_application', {
+                    p_full_name: document.getElementById('tc-name').value.trim(),
+                    p_email: document.getElementById('tc-email').value.trim(),
+                    p_country_timezone: document.getElementById('tc-country').value,
+                    p_certificate: document.getElementById('tc-cert').value,
+                    p_intro_video_url: document.getElementById('tc-video').value.trim()
+                });
+                if (error) throw error;
+                document.getElementById('form-teacher').reset();
+                closeModal('modal-teacher');
+                showToast('Application submitted! Our director will review your profile.');
+            } catch (err) {
+                showToast('Could not submit online. Please email icdalat@gmail.com.', 'error');
+            } finally {
+                btn.disabled = false; btn.textContent = prev;
+            }
+        }
+
+        // Policies
+        function openPolicyModal(kind) {
+            const t = document.getElementById('policy-title');
+            const b = document.getElementById('policy-body');
+            if (kind === 'safety') {
+                t.textContent = 'Child Safety & Privacy Policy';
+                b.innerHTML = `
+                    <p><strong>1. Student Privacy First:</strong> Contact details (parent name, WhatsApp/LINE/Email) are used strictly for scheduling, progress updates, and tuition invoices — never sold or shared with third parties.</p>
+                    <p><strong>2. Safe Learning Environment:</strong> All educators undergo identity and teaching-demo screening prior to assignment. Parents are always welcome to observe classes or sit beside younger learners.</p>
+                    <p><strong>3. Voice &amp; Recording Consent:</strong> Voice Time-Capsule clips are captured solely with learner/parent participation and are never published publicly without written consent.</p>
+                `;
+            } else {
+                t.textContent = 'Cancellation & Refund Policy';
+                b.innerHTML = `
+                    <p><strong>1. Free Rescheduling:</strong> Notify us at least <strong>6 hours</strong> before class via your preferred chat app or email to reschedule with zero fee.</p>
+                    <p><strong>2. Late Cancellation / No-Show:</strong> Classes missed without 6-hour notice count as completed to respect our teachers' reserved time.</p>
+                    <p><strong>3. Unused Lesson Refunds:</strong> If you are unable to continue due to schedule or relocation, remaining unused lessons in an active pack can be transferred to a sibling or refunded pro-rata minus a small payment-gateway processing fee (within 60 days of purchase). Email <a href="mailto:icdalat@gmail.com" class="text-indigo-600 font-bold">icdalat@gmail.com</a>.</p>
+                `;
+            }
+            openModal('modal-policy');
+        }
+
+        // FAQ Accordion
+        function renderFaq() {
+            document.getElementById('faq-list').innerHTML = FAQS.map((item, i) => {
+                const open = i === openFaqIdx;
+                return `
+                    <div class="bg-white rounded-2xl border ${open ? 'border-indigo-300' : 'border-slate-200'} overflow-hidden shadow-sm">
+                        <button type="button" onclick="openFaqIdx = ${open ? -1 : i}; renderFaq();" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3">
+                            <span class="font-bold text-slate-900 text-sm">${escapeHTML(item.q)}</span>
+                            <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform ${open ? 'rotate-180 text-indigo-600' : ''}"></i>
+                        </button>
+                        ${open ? `<div class="px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3 fade-in">${escapeHTML(item.a)}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Auto-detect browser timezone if supported
+        function initDefaultTimezone() {
+            const sel = document.getElementById('tz-select');
+            if (!sel) return;
+            try {
+                const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                if (Array.from(sel.options).some(o => o.value === userTz)) sel.value = userTz;
+            } catch (err) {}
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                ['modal-booking', 'modal-checkout', 'modal-teacher', 'modal-policy'].forEach(closeModal);
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initDefaultTimezone();
+            renderAsiaClocks();
+            setInterval(renderAsiaClocks, 30000);
+            selectProgram('kids');
+            filterTeachers('all');
+            renderQuiz();
+            renderPricing();
+            renderFaq();
+        });
+    </script>
+</body>
+</html>
