@@ -3340,6 +3340,370 @@
             }
         });
     })();
-    </script>
+    </script><!-- =========================================================================
+     IC DALAT ONLINE - BỘ MÃ PHỤ ĐỒNG BỘ TRANG QUỐC TẾ (/en.html) & 6 APP VERCEL
+     Tác dụng khi dán ngay phía trên thẻ </body> ở cuối file index.html:
+       1. Tự thêm nút "🌍 EN" trên thanh Header (trỏ chuẩn sang /en.html) & tự
+          chống trùng nút / chống tràn màn hình điện thoại nhỏ (360px)
+       2. Tự sửa mọi link cũ /en/, /en, en/index.html -> /en.html (tránh lỗi 404)
+       3. Tự thêm mục "IC Dalat Global (EN)" vào menu Hệ sinh thái & Footer
+       4. Tự chuyển toàn bộ link *.icdalat.edu.vn sang đúng 6 link Vercel đang chạy
+          và bổ sung Lesson Studio, Marketing Studio (không bị lặp nếu đã dán trước)
+       5. Đồng bộ link mời Zalo (?ref=...) và link UTM về đúng app Vercel
+     Lưu ý: Nếu trên GitHub bạn đặt tên khác (VD: /en-index.html), chỉ cần sửa
+            duy nhất dòng EN_PAGE_PATH bên dưới!
+     ========================================================================= -->
+
+<script>
+(function initIcDalatGlobalEnBridge() {
+    // Đổi dòng này nếu bạn giữ tên file khác (VD: '/en-index.html')
+    const EN_PAGE_PATH = '/en.html';
+
+    // 6 đường link Vercel thực tế của Hệ sinh thái IC Dalat
+    const IC_APP_URLS = {
+        online: 'https://ic-dalat-online.vercel.app',
+        cms: 'https://ic-dalat-cms.vercel.app',
+        studio: 'https://ic-dalat-lesson-studio.vercel.app',
+        marketing: 'https://ic-dalat-marketing-studio.vercel.app',
+        academy: 'https://vibe-speak.vercel.app',
+        arena: 'https://vipespeak-arena.vercel.app'
+    };
+    window.IC_APP_URLS = IC_APP_URLS;
+
+    const HOST_MAP = {
+        'icdalat.edu.vn': IC_APP_URLS.online,
+        'www.icdalat.edu.vn': IC_APP_URLS.online,
+        'cms.icdalat.edu.vn': IC_APP_URLS.cms,
+        'studio.icdalat.edu.vn': IC_APP_URLS.studio,
+        'marketing.icdalat.edu.vn': IC_APP_URLS.marketing,
+        'academy.icdalat.edu.vn': IC_APP_URLS.academy,
+        'arena.icdalat.edu.vn': IC_APP_URLS.arena
+    };
+
+    const ONLINE_HOSTS = new Set([
+        'ic-dalat-online.vercel.app',
+        'icdalat.edu.vn',
+        'www.icdalat.edu.vn'
+    ]);
+
+    const curHost = (window.location.hostname || '').toLowerCase();
+    const isOnlineApp = ONLINE_HOSTS.has(curHost) || Boolean(document.getElementById('view-home'));
+    // Dùng đường dẫn tương đối trên trang Online để chạy đúng cả .vercel.app lẫn tên miền icdalat.edu.vn sau này
+    const enTargetHref = isOnlineApp ? EN_PAGE_PATH : `${IC_APP_URLS.online}${EN_PAGE_PATH}`;
+
+    const APP_LIST = [
+        { key: 'online', name: 'IC Dalat Online', desc: 'Trang chủ • Test AI • Tự học', icon: 'fa-globe', cls: 'bg-indigo-600 text-white' },
+        { key: 'cms', name: 'IC Dalat CMS', desc: 'Giám đốc • Lễ tân • Giáo viên', icon: 'fa-building-shield', cls: 'bg-slate-900 text-white' },
+        { key: 'studio', name: 'Lesson Studio', desc: 'Soạn giáo án 4E & Slide', icon: 'fa-chalkboard-user', cls: 'bg-sky-100 text-sky-700' },
+        { key: 'marketing', name: 'Marketing Studio', desc: 'AI content & Lịch 7 ngày', icon: 'fa-bullhorn', cls: 'bg-rose-100 text-rose-700' },
+        { key: 'academy', name: 'VibeSpeak Academy', desc: 'Học viện luyện nói & bài giảng', icon: 'fa-graduation-cap', cls: 'bg-emerald-100 text-emerald-700' },
+        { key: 'arena', name: 'VipeSpeak Arena', desc: 'Đấu trường Tiếng Anh & XP', icon: 'fa-trophy', cls: 'bg-amber-100 text-amber-700' }
+    ];
+
+    // 1. Copy văn bản an toàn trong mọi trình duyệt & iframe
+    function copyTextSafe(text, successMsg) {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = String(text ?? '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            if (typeof window.showToast === 'function' && successMsg) {
+                window.showToast(successMsg);
+            }
+        } catch (err) {
+            // Bỏ qua nếu môi trường chặn clipboard
+        }
+    }
+
+    // 2. Chuẩn hóa mọi link cũ (/en/, /en, *.icdalat.edu.vn) sang URL thật đang chạy
+    function computeRewrittenUrl(rawHref) {
+        if (!rawHref) return null;
+        const trimmed = String(rawHref).trim();
+        if (!trimmed || /^(mailto:|tel:|javascript:|#)/i.test(trimmed)) return null;
+
+        // Sửa trực tiếp các dạng link tương đối trỏ về thư mục /en/ cũ
+        if (/^(\.\/)?en(\/|\/index\.html)?$/i.test(trimmed) || /^\/en(\/|\/index\.html)?$/i.test(trimmed)) {
+            return enTargetHref;
+        }
+
+        try {
+            const u = new URL(trimmed, window.location.origin);
+            const host = u.hostname.toLowerCase();
+
+            // Sửa link tuyệt đối /en/ hoặc /en/index.html trỏ về bản en.html
+            if (ONLINE_HOSTS.has(host) && /^\/en(\/|\/index\.html)?$/i.test(u.pathname)) {
+                return isOnlineApp
+                    ? `${EN_PAGE_PATH}${u.search}${u.hash}`
+                    : `${IC_APP_URLS.online}${EN_PAGE_PATH}${u.search}${u.hash}`;
+            }
+
+            // Chuyển tên miền *.icdalat.edu.vn sang 6 link Vercel thật
+            const targetBase = HOST_MAP[host];
+            if (!targetBase) return null;
+            const path = (u.pathname === '/' && !u.search && !u.hash) ? '' : u.pathname;
+            return `${targetBase}${path}${u.search}${u.hash}`;
+        } catch (err) {
+            return null;
+        }
+    }
+
+    function rewriteAnchorLinks(root) {
+        if (!root || typeof root.querySelectorAll !== 'function') return;
+        const anchors = (root.matches && root.matches('a[href]'))
+            ? [root]
+            : root.querySelectorAll('a[href]');
+
+        anchors.forEach((a) => {
+            const curHref = a.getAttribute('href') || '';
+            const nextUrl = computeRewrittenUrl(curHref);
+            if (nextUrl && nextUrl !== curHref) {
+                a.setAttribute('href', nextUrl);
+            }
+        });
+    }
+
+    // 3. Tự chèn (hoặc cập nhật) nút "🌍 EN" trên thanh Header của IC Dalat Online
+    function ensureHeaderEnButton() {
+        const header = document.querySelector('header');
+        if (!header) return;
+
+        // Nếu đã có sẵn nút EN (từ bản cũ), chỉ cần đảm bảo trỏ đúng /en.html
+        const existingEn = header.querySelector(
+            'a[data-ic-en-btn="1"], a[href="/en.html"], a[href="/en/"], a[href="/en"], a[href="en/index.html"], a[href="/en-index.html"]'
+        );
+        if (existingEn) {
+            existingEn.setAttribute('href', enTargetHref);
+            existingEn.dataset.icEnBtn = '1';
+            return;
+        }
+
+        // Chỉ tự chèn nút EN cạnh nút "Test AI Miễn phí" trên trang IC Dalat Online
+        const testBtn = header.querySelector('button[onclick="navigateView(\'test\')"]');
+        if (!testBtn || !testBtn.parentElement) return;
+
+        // Thu gọn nhẹ khối logo trên màn hình điện thoại nhỏ (360px) để không bị tràn ngang
+        const brandBtn = header.querySelector('button[onclick="navigateView(\'home\')"]');
+        if (brandBtn) {
+            brandBtn.classList.remove('shrink-0');
+            brandBtn.classList.add('min-w-0');
+            if (brandBtn.firstElementChild) brandBtn.firstElementChild.classList.add('shrink-0');
+            const textWrap = brandBtn.querySelector('div:nth-child(2)');
+            if (textWrap) textWrap.classList.add('min-w-0');
+            const sub = brandBtn.querySelector('p');
+            if (sub) sub.classList.add('truncate');
+        }
+
+        const enBtn = document.createElement('a');
+        enBtn.href = enTargetHref;
+        enBtn.dataset.icEnBtn = '1';
+        enBtn.title = 'English / International Version (Asia & Global)';
+        enBtn.className = 'inline-flex items-center gap-1 px-2 sm:px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold text-slate-700 hover:text-indigo-700 bg-white hover:bg-indigo-50 border border-slate-200/90 transition-colors shrink-0';
+        enBtn.innerHTML = '<span>🌍</span><span>EN</span>';
+
+        testBtn.parentElement.insertBefore(enBtn, testBtn);
+    }
+
+    // 4. Bổ sung mục Lesson Studio, Marketing Studio & Global (EN) vào #app-switcher-menu (không trùng lặp)
+    function upgradeExistingAppSwitcher() {
+        const menu = document.getElementById('app-switcher-menu');
+        if (!menu) return;
+
+        const appendIfMissing = (urlMatch, href, name, desc, iconHtml, iconCls, openNewTab) => {
+            if (menu.querySelector(`a[href*="${urlMatch}"]`)) return;
+            const link = document.createElement('a');
+            link.href = href;
+            if (openNewTab) {
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+            }
+            link.className = 'flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors';
+            link.innerHTML = `
+                <div class="w-9 h-9 rounded-xl ${iconCls} flex items-center justify-center text-sm shrink-0">${iconHtml}</div>
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-slate-900">${name}</p>
+                    <p class="text-[11px] text-slate-500 truncate">${desc}</p>
+                </div>
+            `;
+            // Chèn phía trên thẻ "IC Future Labs" (mục cuối cùng) nếu có
+            menu.insertBefore(link, menu.lastElementChild || null);
+        };
+
+        appendIfMissing(
+            'ic-dalat-lesson-studio.vercel.app',
+            IC_APP_URLS.studio,
+            'Lesson Studio',
+            'Soạn giáo án 4E & Slide 90p',
+            '<i class="fa-solid fa-chalkboard-user"></i>',
+            'bg-sky-100 text-sky-700',
+            true
+        );
+        appendIfMissing(
+            'ic-dalat-marketing-studio.vercel.app',
+            IC_APP_URLS.marketing,
+            'Marketing Studio',
+            'AI content & Lịch 7 ngày',
+            '<i class="fa-solid fa-bullhorn"></i>',
+            'bg-rose-100 text-rose-700',
+            true
+        );
+        appendIfMissing(
+            EN_PAGE_PATH,
+            enTargetHref,
+            'IC Dalat Global (EN)',
+            'Trang Quốc tế • USD / WhatsApp',
+            '<span>🌍</span>',
+            'bg-teal-100 text-teal-700',
+            !isOnlineApp
+        );
+    }
+
+    // 5. Tự thêm nút "6 Apps" gọn nhẹ nếu dán bộ mã này sang CMS / Lesson Studio / Marketing Studio
+    function injectHeaderSwitcherIfMissing() {
+        if (document.getElementById('app-switcher-wrap') || document.getElementById('ic-eco-wrap')) return;
+        const header = document.querySelector('header');
+        if (!header) return;
+
+        const headerInner = header.firstElementChild || header;
+        const rightSlot = headerInner.lastElementChild;
+        const host = (rightSlot && rightSlot !== headerInner && rightSlot.tagName === 'DIV') ? rightSlot : headerInner;
+        const curOrigin = window.location.origin.replace(/\/$/, '');
+
+        const wrap = document.createElement('div');
+        wrap.id = 'ic-eco-wrap';
+        wrap.className = 'relative shrink-0 no-print';
+        wrap.innerHTML = `
+            <button type="button" id="ic-eco-btn" title="Hệ sinh thái IC Dalat (6 Apps)"
+                class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors">
+                <i class="fa-solid fa-grip"></i>
+                <span class="hidden sm:inline">6 Apps</span>
+            </button>
+            <div id="ic-eco-menu" class="hidden absolute right-0 mt-2 w-72 bg-white text-slate-800 rounded-2xl shadow-xl border border-slate-200 p-2.5 space-y-1 z-[90]">
+                <p class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Hệ sinh thái IC Dalat</p>
+                ${APP_LIST.map((app) => {
+                    const url = IC_APP_URLS[app.key];
+                    const isHere = curOrigin === url.replace(/\/$/, '');
+                    return `
+                        <a href="${url}" ${isHere ? '' : 'target="_blank" rel="noopener noreferrer"'}
+                            class="flex items-center gap-3 p-2.5 rounded-xl transition-colors ${isHere ? 'bg-indigo-50 border border-indigo-200' : 'hover:bg-slate-50'}">
+                            <div class="w-9 h-9 rounded-xl ${app.cls} flex items-center justify-center text-sm shrink-0">
+                                <i class="fa-solid ${app.icon}"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-900">${app.name}</p>
+                                <p class="text-[11px] text-slate-500 truncate">${isHere ? 'Đang mở tại đây' : app.desc}</p>
+                            </div>
+                        </a>
+                    `;
+                }).join('')}
+                <a href="${enTargetHref}" ${isOnlineApp ? '' : 'target="_blank" rel="noopener noreferrer"'}
+                    class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-teal-50 transition-colors border-t border-slate-100 mt-1 pt-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-base shrink-0">🌍</div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-900">IC Dalat Global (EN)</p>
+                        <p class="text-[11px] text-slate-500 truncate">Phiên bản tiếng Anh quốc tế</p>
+                    </div>
+                </a>
+            </div>
+        `;
+        host.insertBefore(wrap, host.firstChild);
+
+        const btn = document.getElementById('ic-eco-btn');
+        const menu = document.getElementById('ic-eco-menu');
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menu.classList.toggle('hidden');
+        });
+        document.addEventListener('click', (e) => {
+            if (!wrap.contains(e.target)) menu.classList.add('hidden');
+        });
+    }
+
+    // 6. Bổ sung link "English / Global Version" vào cột Footer "Hệ sinh thái IC Dalat"
+    function ensureFooterEnLink() {
+        const footer = document.querySelector('footer');
+        if (!footer || footer.querySelector(`a[href*="${EN_PAGE_PATH}"], a[data-ic-footer-en="1"]`)) return;
+        const list = footer.querySelector('ul');
+        if (!list) return;
+        const li = document.createElement('li');
+        li.innerHTML = `<a href="${enTargetHref}" data-ic-footer-en="1" class="hover:text-teal-300 transition-colors">• 🌍 Global Version (English)</a>`;
+        list.insertBefore(li, list.firstChild);
+    }
+
+    // 7. Đồng bộ link mời Zalo (?ref=...) và link UTM Marketing sang đúng domain Vercel
+    function patchDynamicLinkGenerators() {
+        if (typeof window.shareReferralZalo === 'function' && !window.shareReferralZalo.__icVercelPatched) {
+            const wrappedShare = function () {
+                let refPhoneRaw = '';
+                try {
+                    const pass = JSON.parse(localStorage.getItem('ic_dalat_online_pass_v1') || 'null');
+                    refPhoneRaw = String(pass?.phone || '').trim();
+                } catch (err) {}
+                const refCode = refPhoneRaw.replace(/[^a-zA-Z0-9+_.-]/g, '').slice(0, 32);
+                const shareUrl = refCode
+                    ? `${IC_APP_URLS.online}/?ref=${encodeURIComponent(refCode)}`
+                    : `${IC_APP_URLS.online}/?utm_source=zalo_referral`;
+                const refHint = refCode
+                    ? `👉 Bấm link trên (hoặc nhập SĐT người giới thiệu "${refPhoneRaw}") để cả hai cùng nhận quà nhé!`
+                    : '👉 Khi đăng ký gói học, bạn nhớ nhập SĐT của mình vào ô "Người giới thiệu" để cả hai cùng nhận quà nhé!';
+                const message = [
+                    '🎁 Mình giới thiệu bạn học tại Anh ngữ IC Dalat Online (Since 2013) nè!',
+                    '✨ Được làm Test AI miễn phí 2 phút, học thử tương tác & tự học kèm giải đáp 1-1 cùng giáo viên.',
+                    '🎀 Ưu đãi bạn mới: Tặng thêm +01 lượt Giải đáp Q&A 15 phút cho cả hai khi đăng ký gói học!',
+                    `🔗 Vào xem ngay: ${shareUrl}`,
+                    refHint
+                ].join('\n');
+                copyTextSafe(message, 'Đã copy lời mời Zalo! Mở Zalo dán gửi bạn bè nhé 🎁');
+            };
+            wrappedShare.__icVercelPatched = true;
+            window.shareReferralZalo = wrappedShare;
+        }
+
+        if (typeof window.getCampaignUtmUrl === 'function' && !window.getCampaignUtmUrl.__icVercelPatched) {
+            const origUtm = window.getCampaignUtmUrl;
+            const wrappedUtm = function () {
+                const raw = String(origUtm() || '');
+                return raw.replace(/https?:\/\/(www\.)?icdalat\.edu\.vn/i, IC_APP_URLS.online);
+            };
+            wrappedUtm.__icVercelPatched = true;
+            window.getCampaignUtmUrl = wrappedUtm;
+            if (typeof window.syncQuickPreview === 'function') window.syncQuickPreview();
+        }
+    }
+
+    function bootGlobalEnBridge() {
+        rewriteAnchorLinks(document);
+        ensureHeaderEnButton();
+        upgradeExistingAppSwitcher();
+        injectHeaderSwitcherIfMissing();
+        ensureFooterEnLink();
+        patchDynamicLinkGenerators();
+
+        // Chỉ quét các phần tử <a> mới được thêm vào DOM, không gây nặng hay lặp vô hạn
+        if (window.MutationObserver && document.body) {
+            const observer = new MutationObserver((mutations) => {
+                for (const m of mutations) {
+                    for (const node of m.addedNodes) {
+                        if (node.nodeType === 1) {
+                            rewriteAnchorLinks(node);
+                        }
+                    }
+                }
+            });
+            observer.observe(document.body, { childList: true, subtree: true });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootGlobalEnBridge);
+    } else {
+        bootGlobalEnBridge();
+    }
+})();
+</script>
 </body>
 </html>
