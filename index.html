@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IC Dalat Online (Since 2013) — Nền tảng Tiếng Anh Toàn cầu & AI</title>
-    <meta name="description" content="Hệ thống Anh ngữ IC Dalat (từ năm 2013) kết nối Giáo viên Việt Nam & Quốc tế cùng Trợ lý AI. Lộ trình cho Trẻ em (Kids), Thiếu niên (Teens) và Người đi làm (Adults).">
-    <!-- Open Graph / Zalo & Facebook Preview -->
+    <title>IC Dalat Online (Since 2013) — Nền tảng Tiếng Anh Toàn cầu &amp; AI</title>
+    <meta name="description" content="Hệ thống Anh ngữ IC Dalat (từ năm 2013) kết nối Giáo viên Việt Nam &amp; Quốc tế cùng Trợ lý AI. Lộ trình cho Trẻ em (Kids), Thiếu niên (Teens) và Người đi làm (Adults).">
+    <!-- Open Graph / Zalo & Facebook Preview (Sau khi gắn DNS icdalat.edu.vn xong, đổi og:url sang https://icdalat.edu.vn/) -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://ic-dalat-online.vercel.app/">
-    <meta property="og:title" content="IC Dalat Online (Since 2013) — Tiếng Anh Toàn cầu & Trợ lý AI">
-    <meta property="og:description" content="Học Tiếng Anh cùng Giáo viên Việt Nam & Quốc tế trên 1 Hộ chiếu Học tập số. Làm bài Test trình độ AI miễn phí trong 2 phút!">
+    <meta property="og:title" content="IC Dalat Online (Since 2013) — Tiếng Anh Toàn cầu &amp; Trợ lý AI">
+    <meta property="og:description" content="Học Tiếng Anh cùng Giáo viên Việt Nam &amp; Quốc tế trên 1 Hộ chiếu Học tập số. Làm bài Test trình độ AI miễn phí trong 2 phút!">
     <meta name="theme-color" content="#4f46e5">
 
     <!-- Tailwind CSS v3 -->
@@ -58,43 +58,43 @@
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     </style>
 </head>
-<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-700 min-h-screen flex flex-col overflow-x-hidden">
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-700 min-h-screen flex flex-col overflow-x-clip">
 
-    <!-- ================= TOP NAVIGATION BAR ================= -->
+    <!-- ================= TOP NAVIGATION BAR (KHÓA GỌN 1 DÒNG MỌI MÀN HÌNH) ================= -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
             <!-- Brand Logo -->
-            <button type="button" onclick="navigateView('home')" class="flex items-center gap-2.5 text-left group shrink-0">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-emerald-500 text-white font-extrabold text-sm flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+            <button type="button" onclick="navigateView('home')" class="flex items-center gap-2.5 text-left group min-w-0 shrink">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-emerald-500 text-white font-extrabold text-sm flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform shrink-0">
                     IC
                 </div>
-                <div>
+                <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
-                        <span class="font-extrabold text-slate-900 text-base tracking-tight">IC Dalat Online</span>
-                        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Since 2013</span>
+                        <span class="font-extrabold text-slate-900 text-sm lg:text-base tracking-tight whitespace-nowrap">IC Dalat Online</span>
+                        <span class="hidden xl:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap">Since 2013</span>
                     </div>
-                    <p class="text-[11px] text-slate-500 font-medium leading-none mt-0.5">icdalat.edu.vn • Global Teachers &amp; AI</p>
+                    <p class="hidden lg:block text-[11px] text-slate-500 font-medium leading-none mt-0.5 truncate whitespace-nowrap">icdalat.edu.vn • Global Teachers &amp; AI</p>
                 </div>
             </button>
 
-            <!-- Desktop Menu -->
-            <nav class="hidden md:flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60">
-                <button type="button" onclick="navigateView('home')" data-nav="home" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all">Trang chủ</button>
-                <button type="button" onclick="navigateView('teachers')" data-nav="teachers" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all">Giáo viên Toàn cầu</button>
-                <button type="button" onclick="navigateView('test')" data-nav="test" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all">Test trình độ AI</button>
-                <button type="button" onclick="navigateView('portal')" data-nav="portal" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all">Cổng Học viên</button>
+            <!-- Desktop Menu (CHỈ chứa các mục điều hướng — không bị chèn nút EN/Gói học vào giữa) -->
+            <nav class="hidden md:flex items-center gap-0.5 xl:gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60 whitespace-nowrap shrink-0">
+                <button type="button" onclick="navigateView('home')" data-nav="home" class="nav-btn px-2 xl:px-3 py-1.5 rounded-xl text-[11px] xl:text-xs font-semibold whitespace-nowrap shrink-0 transition-all">Trang chủ</button>
+                <button type="button" onclick="navigateView('teachers')" data-nav="teachers" class="nav-btn px-2 xl:px-3 py-1.5 rounded-xl text-[11px] xl:text-xs font-semibold whitespace-nowrap shrink-0 transition-all">Giáo viên</button>
+                <button type="button" onclick="navigateView('test')" data-nav="test" class="nav-btn px-2 xl:px-3 py-1.5 rounded-xl text-[11px] xl:text-xs font-semibold whitespace-nowrap shrink-0 transition-all">Test AI</button>
+                <button type="button" onclick="navigateView('portal')" data-nav="portal" class="nav-btn px-2 xl:px-3 py-1.5 rounded-xl text-[11px] xl:text-xs font-semibold whitespace-nowrap shrink-0 transition-all">Học viên</button>
             </nav>
 
             <!-- Right Actions + Ecosystem App Switcher (6 Vercel Apps) -->
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 xl:gap-2 whitespace-nowrap shrink-0">
                 <div id="app-switcher-wrap" class="relative">
-                    <button type="button" onclick="toggleAppSwitcher()" title="Hệ sinh thái IC Dalat (6 Apps)" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 border border-slate-200/80 transition-colors">
+                    <button type="button" onclick="toggleAppSwitcher()" title="Hệ sinh thái IC Dalat (6 Apps)" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 border border-slate-200/80 transition-colors whitespace-nowrap shrink-0">
                         <i class="fa-solid fa-grip text-indigo-600 text-sm"></i>
-                        <span class="hidden xl:inline">Hệ sinh thái</span>
+                        <span class="hidden 2xl:inline">Hệ sinh thái</span>
                     </button>
-                    <div id="app-switcher-menu" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-200 p-2.5 space-y-1 z-50 fade-in">
+                    <div id="app-switcher-menu" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-200 p-2.5 space-y-1 z-50 fade-in whitespace-normal">
                         <p class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Hệ sinh thái IC Dalat (6 Apps)</p>
-                        <a href="https://ic-dalat-online.vercel.app/" class="flex items-center gap-3 p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100 transition-colors">
+                        <a href="/" class="flex items-center gap-3 p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100 transition-colors">
                             <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-xs shrink-0">IC</div>
                             <div class="min-w-0">
                                 <p class="text-xs font-bold text-slate-900">IC Dalat Online</p>
@@ -149,23 +149,24 @@
                     </div>
                 </div>
 
-                <button type="button" onclick="openApplyTeacherModal()" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition-colors">
+                <button type="button" onclick="openApplyTeacherModal()" class="hidden 2xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition-colors whitespace-nowrap shrink-0">
                     <i class="fa-solid fa-earth-americas text-indigo-500"></i>
                     <span>Become a Teacher</span>
                 </button>
-                <button type="button" onclick="navigateView('test')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all">
+                <button type="button" onclick="navigateView('test')" class="inline-flex items-center gap-1.5 px-2.5 xl:px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all whitespace-nowrap shrink-0">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span>Test AI Miễn phí</span>
+                    <span class="xl:hidden">Test AI</span>
+                    <span class="hidden xl:inline">Test AI Miễn phí</span>
                 </button>
             </div>
         </div>
 
-        <!-- Mobile Bottom-Strip Navigation (cuộn ngang mượt, không tràn màn hình) -->
-        <div class="md:hidden flex items-center justify-around gap-1 overflow-x-auto whitespace-nowrap px-2 py-1.5 bg-slate-50 border-t border-slate-200/70 text-[10px] sm:text-[11px] font-semibold">
-            <button type="button" onclick="navigateView('home')" data-nav-mobile="home" class="nav-m-btn px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0"><i class="fa-solid fa-house"></i><span>Trang chủ</span></button>
-            <button type="button" onclick="navigateView('teachers')" data-nav-mobile="teachers" class="nav-m-btn px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0"><i class="fa-solid fa-globe"></i><span>Giáo viên</span></button>
-            <button type="button" onclick="navigateView('test')" data-nav-mobile="test" class="nav-m-btn px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0"><i class="fa-solid fa-bolt"></i><span>Test AI</span></button>
-            <button type="button" onclick="navigateView('portal')" data-nav-mobile="portal" class="nav-m-btn px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0"><i class="fa-solid fa-graduation-cap"></i><span>Học viên</span></button>
+        <!-- Mobile Bottom-Strip Navigation (cuộn ngang mượt, không cắt nút đầu trên màn hình 360px) -->
+        <div class="md:hidden flex items-center justify-start sm:justify-around gap-1 overflow-x-auto whitespace-nowrap px-2 py-1.5 bg-slate-50 border-t border-slate-200/70 text-[10px] sm:text-[11px] font-semibold">
+            <button type="button" onclick="navigateView('home')" data-nav-mobile="home" class="nav-m-btn px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0 whitespace-nowrap"><i class="fa-solid fa-house"></i><span>Trang chủ</span></button>
+            <button type="button" onclick="navigateView('teachers')" data-nav-mobile="teachers" class="nav-m-btn px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0 whitespace-nowrap"><i class="fa-solid fa-globe"></i><span>Giáo viên</span></button>
+            <button type="button" onclick="navigateView('test')" data-nav-mobile="test" class="nav-m-btn px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0 whitespace-nowrap"><i class="fa-solid fa-bolt"></i><span>Test AI</span></button>
+            <button type="button" onclick="navigateView('portal')" data-nav-mobile="portal" class="nav-m-btn px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0 whitespace-nowrap"><i class="fa-solid fa-graduation-cap"></i><span>Học viên</span></button>
         </div>
     </header>
 
@@ -751,7 +752,7 @@
         </div>
     </div>
 
-    <!-- ================= MODAL 3: LIVE CLASSROOM (PHƯƠNG ÁN A — KHÔNG TỰ ĐÓNG KHI VẼ TRƯỢT BẢNG) ================= -->
+    <!-- ================= MODAL 3: LIVE CLASSROOM (PHƯƠNG ÁN A) ================= -->
     <div id="modal-classroom" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-2 sm:p-4"></div>
 
     <!-- Toast Notification Container -->
@@ -1098,6 +1099,7 @@
             if (e.target && e.target.id === modalId) window.closeModal(modalId);
         }
 
+        // Giữ nguyên layout gọn 1 dòng (px-2 xl:px-3 whitespace-nowrap shrink-0) mỗi khi chuyển tab
         function navigateView(viewId) {
             document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
             const target = document.getElementById(`view-${viewId}`);
@@ -1106,15 +1108,16 @@
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 const active = btn.dataset.nav === viewId;
                 btn.className = active
-                    ? 'nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-indigo-700 shadow-sm transition-all'
-                    : 'nav-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+                    ? 'nav-btn px-2 xl:px-3 py-1.5 rounded-xl text-[11px] xl:text-xs font-bold bg-white text-indigo-700 shadow-sm whitespace-nowrap shrink-0 transition-all'
+                    : 'nav-btn px-2 xl:px-3 py-1.5 rounded-xl text-[11px] xl:text-xs font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap shrink-0 transition-all';
             });
 
             document.querySelectorAll('.nav-m-btn').forEach(btn => {
+                if (btn.tagName === 'A') return;
                 const active = btn.dataset.navMobile === viewId;
                 btn.className = active
-                    ? 'nav-m-btn px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0 bg-indigo-100 text-indigo-700 font-bold'
-                    : 'nav-m-btn px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0 text-slate-500';
+                    ? 'nav-m-btn px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0 whitespace-nowrap bg-indigo-100 text-indigo-700 font-bold'
+                    : 'nav-m-btn px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0 whitespace-nowrap text-slate-500';
             });
 
             if (viewId === 'teachers') renderTeachersGrid();
@@ -1813,19 +1816,17 @@
         const state = {
             mode: 'kids',
             stageTab: 'slide',
-            focusMode: false, // Phóng to bảng dạy khi chia sẻ màn hình qua Meet/Zoom/Jitsi
+            focusMode: false,
             handRaised: false,
             stars: 3,
             maxStars: 10,
             debateSeconds: 60,
             debateTimerId: null,
             debateRunning: false,
-            // Đồng hồ Tiết học thật (45p hoặc 90p)
             sessionPresetMin: 45,
             sessionSeconds: 45 * 60,
             sessionTimerId: null,
             sessionRunning: false,
-            // Nhận xét gửi Zalo thật (giáo viên tự gõ / chỉnh)
             zaloEditedByUser: false,
             zaloNote: '',
             adultNotes: '• Peaceful atmosphere: bầu không khí yên bình\n• Specialty coffee: cà phê đặc sản\n• Sample phrase: "We would be delighted to welcome your team to Da Lat."',
@@ -1931,7 +1932,6 @@
 
                     <!-- BODY -->
                     <div class="flex-1 overflow-y-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
-                        <!-- MAIN TEACHING STAGE (Mặc định 8 cols; khi bật "Phóng to bảng" sẽ mở full 12 cols) -->
                         <div id="ac-main-stage" class="lg:col-span-8 bg-white text-slate-900 rounded-2xl p-4 sm:p-5 flex flex-col space-y-3.5 min-h-[420px]">
                             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                                 <div class="inline-flex bg-slate-100 p-1 rounded-xl">
@@ -1972,9 +1972,7 @@
                             </div>
                         </div>
 
-                        <!-- RIGHT SIDEBAR (Script 7 sẽ gắn Bộ mở Meet/Zoom/Jitsi tab riêng lên đầu cột này) -->
                         <div id="ac-right-sidebar" class="lg:col-span-4 space-y-3 flex flex-col">
-                            <!-- STAR REWARD JAR (Kids / Teens) -->
                             <div id="ac-star-jar-card" class="bg-gradient-to-br from-amber-500/20 to-orange-500/10 rounded-2xl p-3.5 border border-amber-400/30 space-y-2">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-xs font-extrabold text-amber-300"><i class="fa-solid fa-star mr-1"></i>Hũ Sao Thưởng</span>
@@ -1986,7 +1984,6 @@
                                 </button>
                             </div>
 
-                            <!-- ĐỒNG HỒ TIẾT HỌC THẬT (45p / 90p) -->
                             <div class="bg-slate-800 rounded-2xl p-3.5 border border-slate-700 space-y-2">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-xs font-bold text-slate-200"><i class="fa-regular fa-clock text-emerald-400 mr-1"></i>Đồng hồ Tiết học</span>
@@ -2005,7 +2002,6 @@
                                 <p class="text-[10px] text-slate-400">Mục tiêu IC Dalat: Dành &gt;60% thời lượng cho học viên thực hành nói.</p>
                             </div>
 
-                            <!-- GÓC GIÁO VIÊN: NHẬN XÉT THẬT GỬI ZALO -->
                             <div class="bg-slate-800/90 rounded-2xl p-3.5 border border-indigo-500/30 space-y-2 flex-1 flex flex-col">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-[11px] font-bold text-indigo-300"><i class="fa-solid fa-comment-dots mr-1"></i>Nhận xét gửi Zalo Phụ huynh</span>
@@ -2016,7 +2012,7 @@
                         </div>
                     </div>
 
-                    <!-- BOTTOM CONTROL DOCK (ĐÃ DỌN NÚT MIC/CAM GIẢ TRÙNG LẶP) -->
+                    <!-- BOTTOM CONTROL DOCK -->
                     <div class="px-4 py-2.5 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
                         <div class="hidden md:flex items-center gap-2 text-[11px] text-slate-400">
                             <i class="fa-solid fa-display text-emerald-400"></i>
@@ -2377,8 +2373,8 @@
                 const btn = document.createElement('button');
                 btn.type = 'button'; btn.dataset.nav = 'curriculum';
                 btn.setAttribute('onclick', "navigateView('curriculum')");
-                btn.className = 'nav-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
-                btn.textContent = 'Đề cương 24 buổi';
+                btn.className = 'nav-btn px-2 xl:px-3 py-1.5 rounded-xl text-[11px] xl:text-xs font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap shrink-0 transition-all';
+                btn.textContent = 'Đề cương';
                 desktopHomeBtn.insertAdjacentElement('afterend', btn);
             }
             const mobileHomeBtn = document.querySelector('header button[data-nav-mobile="home"]');
@@ -2386,7 +2382,7 @@
                 const mBtn = document.createElement('button');
                 mBtn.type = 'button'; mBtn.dataset.navMobile = 'curriculum';
                 mBtn.setAttribute('onclick', "navigateView('curriculum')");
-                mBtn.className = 'nav-m-btn px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0 text-slate-500';
+                mBtn.className = 'nav-m-btn px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0 whitespace-nowrap text-slate-500';
                 mBtn.innerHTML = '<i class="fa-solid fa-book-open"></i><span>Đề cương</span>';
                 mobileHomeBtn.insertAdjacentElement('afterend', mBtn);
             }
@@ -2968,10 +2964,11 @@
 
         function smartFallbackReply(rawInput) {
             const q = String(rawInput || '').toLowerCase();
+            const curSite = (window.location.hostname || 'icdalat.edu.vn').replace(/^www\./, '');
             if (/4|5|6|mầm non|mẫu giáo|chưa biết chữ|bé nhỏ/.test(q)) return '🧸 Với các bé Mầm non (4–6 tuổi), IC Dalat dạy theo phương pháp Phonics & vận động TPR — hoàn toàn KHÔNG ép viết chữ sớm ạ!\n\nBé được chạm hình phát âm, thu thập Hũ Sao thưởng ⭐ và có sẵn bài Test AI "Nghe & Chọn hình" ngay trên web. Anh/Chị muốn thử Test AI hoặc để lại SĐT em xếp 1 buổi học thử miễn phí nhé!';
             if (/ielts|toeic|toefl|luyện thi/.test(q)) return '🎓 IC Dalat có các lớp chuyên biệt IELTS (5.5–7.5+), TOEIC (450–850+) và TOEFL iBT theo cấu trúc 4E chuẩn quốc tế!\n\nHọc viên được luyện Speaking 1-1 cùng Giáo viên Việt Nam (IELTS 8.0+) kết hợp Giáo viên Bản ngữ và cam kết nói >60% buổi học. Anh/Chị để lại SĐT em giữ suất test đầu vào miễn phí nhé!';
             if (/trường|sgk|lớp 6|lớp 7|lớp 8|lớp 9|vào 10|ngữ pháp|kiểm tra/.test(q)) return '🏫 IC Dalat có chương trình Hỗ trợ Giáo trình trên trường bám sát SGK GDPT 2018 (Global Success / Friends Plus) và Ôn thi Tuyển sinh lớp 10 ạ!\n\nThầy cô giúp hệ thống ngữ pháp dễ nhớ, săn bẫy trắc nghiệm 15p/giữa kỳ và vẫn luyện nói tự tin. Anh/Chị để lại SĐT để cô gửi lịch khai giảng gần nhất nhé!';
-            if (/học phí|bao nhiêu tiền|giá|ưu đãi|địa chỉ|ở đâu|d'ran|dran|thạnh mỹ|hotline|số điện thoại/.test(q)) return '📍 Hệ thống Anh ngữ IC Dalat (Since 2013):\n• CN D\'ran: 8A Lê Văn Sỹ, TT. D\'ran (0263 3628 629)\n• CN Thạnh Mỹ: 11 Chu Văn An, TT. Thạnh Mỹ (0263 3628 789)\n• Học Online 1-1 & nhóm nhỏ toàn quốc trên ic-dalat-online.vercel.app.\n\n💙 Học phí linh hoạt theo cấp độ & hình thức. Tuần này đang tặng Test AI 2 phút + 1 buổi học thử miễn phí — Anh/Chị bấm "Để lại SĐT" để cô báo giá chi tiết trong 15 phút ạ!';
+            if (/học phí|bao nhiêu tiền|giá|ưu đãi|địa chỉ|ở đâu|d'ran|dran|thạnh mỹ|hotline|số điện thoại/.test(q)) return `📍 Hệ thống Anh ngữ IC Dalat (Since 2013):\n• CN D'ran: 8A Lê Văn Sỹ, TT. D'ran (0263 3628 629)\n• CN Thạnh Mỹ: 11 Chu Văn An, TT. Thạnh Mỹ (0263 3628 789)\n• Học Online 1-1 & nhóm nhỏ toàn quốc trên ${curSite}.\n\n💙 Học phí linh hoạt theo cấp độ & hình thức. Tuần này đang tặng Test AI 2 phút + 1 buổi học thử miễn phí — Anh/Chị bấm "Để lại SĐT" để cô báo giá chi tiết trong 15 phút ạ!`;
             if (/tự học|hỏi đáp|q&a|15p|30p/.test(q)) return '📚 Trong mục "Cổng Học viên" có sẵn Góc Tự học từ Kho chuẩn (nghe phát âm, điền từ, làm Quiz). Gặp chỗ nào khó hiểu, học viên bấm đặt lịch Giải đáp 1-1 (15p/30p) để thầy cô gỡ rối ngay ạ!';
             if (/người lớn|đi làm|du lịch|khách sạn|giao tiếp|mất gốc|adults/.test(q)) return '💼 Với Người đi làm & Sinh viên (18+), IC Dalat thiết kế lộ trình Micro-learning 15p/ngày kết hợp Roleplay 1-1 thực chiến (Công sở, Phỏng vấn & Tiếng Anh Du lịch – Khách sạn Đà Lạt). Anh/Chị muốn thử làm Test AI 2 phút hay để lại SĐT nhận tư vấn ạ?';
             return 'Cảm ơn Anh/Chị đã nhắn tin cho Anh ngữ IC Dalat (Since 2013)! 💙\n\nHọc viên mọi lứa tuổi đều được cam kết nói >60% buổi học, kết hợp GV Việt Nam & GV Quốc tế, kèm Voice Time-Capsule đối chiếu tiến bộ. Anh/Chị bấm thử "Test AI 2 phút" hoặc để lại SĐT để cô xếp suất học thử miễn phí nhé!';
@@ -3077,10 +3074,20 @@
     (function initIcDalatLinksOptionACallAndAutoHide() {
         const safeEsc = (str) => window.escapeHTML(str);
 
-        // 1. Tự chuyển mọi link động *.icdalat.edu.vn sang 6 link Vercel thật
+        const ONLINE_HOSTS = new Set([
+            'ic-dalat-online.vercel.app',
+            'icdalat.edu.vn',
+            'www.icdalat.edu.vn'
+        ]);
+        const curHost = (window.location.hostname || '').toLowerCase();
+        const onlineBaseUrl = ONLINE_HOSTS.has(curHost)
+            ? window.location.origin.replace(/\/$/, '')
+            : 'https://ic-dalat-online.vercel.app';
+
+        // 1. Tự chuyển link động *.icdalat.edu.vn sang URL đang chạy (không chuyển ngược khi đã gắn icdalat.edu.vn)
         const HOST_MAP = {
-            'icdalat.edu.vn': 'https://ic-dalat-online.vercel.app',
-            'www.icdalat.edu.vn': 'https://ic-dalat-online.vercel.app',
+            'icdalat.edu.vn': onlineBaseUrl,
+            'www.icdalat.edu.vn': onlineBaseUrl,
             'cms.icdalat.edu.vn': 'https://ic-dalat-cms.vercel.app',
             'studio.icdalat.edu.vn': 'https://ic-dalat-lesson-studio.vercel.app',
             'marketing.icdalat.edu.vn': 'https://ic-dalat-marketing-studio.vercel.app',
@@ -3098,7 +3105,7 @@
                 if (!target) return;
                 const path = u.pathname === '/' && !u.search && !u.hash ? '' : u.pathname;
                 a.setAttribute('href', `${target}${path}${u.search}${u.hash}`);
-                if (target !== 'https://ic-dalat-online.vercel.app') {
+                if (target !== onlineBaseUrl) {
                     a.setAttribute('target', '_blank');
                     a.setAttribute('rel', 'noopener noreferrer');
                 }
@@ -3340,28 +3347,33 @@
             }
         });
     })();
-    </script><!-- =========================================================================
-     IC DALAT ONLINE - BỘ MÃ PHỤ ĐỒNG BỘ TRANG QUỐC TẾ (/en.html) & 6 APP VERCEL
-     Tác dụng khi dán ngay phía trên thẻ </body> ở cuối file index.html:
-       1. Tự thêm nút "🌍 EN" trên thanh Header (trỏ chuẩn sang /en.html) & tự
-          chống trùng nút / chống tràn màn hình điện thoại nhỏ (360px)
-       2. Tự sửa mọi link cũ /en/, /en, en/index.html -> /en.html (tránh lỗi 404)
-       3. Tự thêm mục "IC Dalat Global (EN)" vào menu Hệ sinh thái & Footer
-       4. Tự chuyển toàn bộ link *.icdalat.edu.vn sang đúng 6 link Vercel đang chạy
-          và bổ sung Lesson Studio, Marketing Studio (không bị lặp nếu đã dán trước)
-       5. Đồng bộ link mời Zalo (?ref=...) và link UTM về đúng app Vercel
-     Lưu ý: Nếu trên GitHub bạn đặt tên khác (VD: /en-index.html), chỉ cần sửa
-            duy nhất dòng EN_PAGE_PATH bên dưới!
+    </script>
+
+<!-- =========================================================================
+     SCRIPT 8: BỘ MÃ PHỤ V2 — KẾT NỐI /en.html, /tai-nguyen.html, /resources.html
+     & 6 APP VERCEL (TỰ NHẬN TÊN MIỀN icdalat.edu.vn SAU KHI ĐỔI DNS)
      ========================================================================= -->
-
 <script>
-(function initIcDalatGlobalEnBridge() {
-    // Đổi dòng này nếu bạn giữ tên file khác (VD: '/en-index.html')
+(function initIcDalatGlobalEnBridgeV2() {
     const EN_PAGE_PATH = '/en.html';
+    const VI_HUB_PATH = '/tai-nguyen.html';
+    const EN_HUB_PATH = '/resources.html';
 
-    // 6 đường link Vercel thực tế của Hệ sinh thái IC Dalat
+    const ONLINE_HOSTS = new Set([
+        'ic-dalat-online.vercel.app',
+        'icdalat.edu.vn',
+        'www.icdalat.edu.vn'
+    ]);
+
+    const curHost = (window.location.hostname || '').toLowerCase();
+    const isOnlineApp = ONLINE_HOSTS.has(curHost) || Boolean(document.getElementById('view-home'));
+    // Khi gắn tên miền icdalat.edu.vn xong, link mời Zalo (?ref=...) tự chuyển sang icdalat.edu.vn
+    const onlineBaseUrl = ONLINE_HOSTS.has(curHost)
+        ? window.location.origin.replace(/\/$/, '')
+        : 'https://ic-dalat-online.vercel.app';
+
     const IC_APP_URLS = {
-        online: 'https://ic-dalat-online.vercel.app',
+        online: onlineBaseUrl,
         cms: 'https://ic-dalat-cms.vercel.app',
         studio: 'https://ic-dalat-lesson-studio.vercel.app',
         marketing: 'https://ic-dalat-marketing-studio.vercel.app',
@@ -3380,16 +3392,9 @@
         'arena.icdalat.edu.vn': IC_APP_URLS.arena
     };
 
-    const ONLINE_HOSTS = new Set([
-        'ic-dalat-online.vercel.app',
-        'icdalat.edu.vn',
-        'www.icdalat.edu.vn'
-    ]);
-
-    const curHost = (window.location.hostname || '').toLowerCase();
-    const isOnlineApp = ONLINE_HOSTS.has(curHost) || Boolean(document.getElementById('view-home'));
-    // Dùng đường dẫn tương đối trên trang Online để chạy đúng cả .vercel.app lẫn tên miền icdalat.edu.vn sau này
     const enTargetHref = isOnlineApp ? EN_PAGE_PATH : `${IC_APP_URLS.online}${EN_PAGE_PATH}`;
+    const viHubHref = isOnlineApp ? VI_HUB_PATH : `${IC_APP_URLS.online}${VI_HUB_PATH}`;
+    const enHubHref = isOnlineApp ? EN_HUB_PATH : `${IC_APP_URLS.online}${EN_HUB_PATH}`;
 
     const APP_LIST = [
         { key: 'online', name: 'IC Dalat Online', desc: 'Trang chủ • Test AI • Tự học', icon: 'fa-globe', cls: 'bg-indigo-600 text-white' },
@@ -3400,7 +3405,6 @@
         { key: 'arena', name: 'VipeSpeak Arena', desc: 'Đấu trường Tiếng Anh & XP', icon: 'fa-trophy', cls: 'bg-amber-100 text-amber-700' }
     ];
 
-    // 1. Copy văn bản an toàn trong mọi trình duyệt & iframe
     function copyTextSafe(text, successMsg) {
         try {
             const ta = document.createElement('textarea');
@@ -3416,18 +3420,20 @@
                 window.showToast(successMsg);
             }
         } catch (err) {
-            // Bỏ qua nếu môi trường chặn clipboard
+            // Bỏ qua nếu trình duyệt chặn clipboard
         }
     }
 
-    // 2. Chuẩn hóa mọi link cũ (/en/, /en, *.icdalat.edu.vn) sang URL thật đang chạy
     function computeRewrittenUrl(rawHref) {
         if (!rawHref) return null;
         const trimmed = String(rawHref).trim();
         if (!trimmed || /^(mailto:|tel:|javascript:|#)/i.test(trimmed)) return null;
 
-        // Sửa trực tiếp các dạng link tương đối trỏ về thư mục /en/ cũ
-        if (/^(\.\/)?en(\/|\/index\.html)?$/i.test(trimmed) || /^\/en(\/|\/index\.html)?$/i.test(trimmed)) {
+        if (
+            /^(\.\/)?en(\/|\/index\.html)?$/i.test(trimmed) ||
+            /^\/en(\/|\/index\.html)?$/i.test(trimmed) ||
+            /^\/?en-index(\.html)?$/i.test(trimmed)
+        ) {
             return enTargetHref;
         }
 
@@ -3435,14 +3441,12 @@
             const u = new URL(trimmed, window.location.origin);
             const host = u.hostname.toLowerCase();
 
-            // Sửa link tuyệt đối /en/ hoặc /en/index.html trỏ về bản en.html
             if (ONLINE_HOSTS.has(host) && /^\/en(\/|\/index\.html)?$/i.test(u.pathname)) {
                 return isOnlineApp
                     ? `${EN_PAGE_PATH}${u.search}${u.hash}`
                     : `${IC_APP_URLS.online}${EN_PAGE_PATH}${u.search}${u.hash}`;
             }
 
-            // Chuyển tên miền *.icdalat.edu.vn sang 6 link Vercel thật
             const targetBase = HOST_MAP[host];
             if (!targetBase) return null;
             const path = (u.pathname === '/' && !u.search && !u.hash) ? '' : u.pathname;
@@ -3467,48 +3471,165 @@
         });
     }
 
-    // 3. Tự chèn (hoặc cập nhật) nút "🌍 EN" trên thanh Header của IC Dalat Online
-    function ensureHeaderEnButton() {
+    // Luôn lấy đúng cụm nút bên phải của Header (TUYỆT ĐỐI KHÔNG lấy <nav>)
+    function getHeaderRightContainer(header) {
+        if (!header || !header.firstElementChild) return null;
+        const topRow = header.firstElementChild;
+        const nonNavDivs = Array.from(topRow.children).filter((el) => el.tagName === 'DIV');
+        return nonNavDivs.length ? nonNavDivs[nonNavDivs.length - 1] : null;
+    }
+
+    function fixAndPolishHeader() {
+        if (document.body && document.body.classList.contains('overflow-x-hidden')) {
+            document.body.classList.remove('overflow-x-hidden');
+            document.body.classList.add('overflow-x-clip');
+        }
+
         const header = document.querySelector('header');
         if (!header) return;
 
-        // Nếu đã có sẵn nút EN (từ bản cũ), chỉ cần đảm bảo trỏ đúng /en.html
-        const existingEn = header.querySelector(
-            'a[data-ic-en-btn="1"], a[href="/en.html"], a[href="/en/"], a[href="/en"], a[href="en/index.html"], a[href="/en-index.html"]'
-        );
-        if (existingEn) {
-            existingEn.setAttribute('href', enTargetHref);
-            existingEn.dataset.icEnBtn = '1';
-            return;
-        }
+        const nav = header.querySelector('nav');
+        const rightDiv = getHeaderRightContainer(header);
 
-        // Chỉ tự chèn nút EN cạnh nút "Test AI Miễn phí" trên trang IC Dalat Online
-        const testBtn = header.querySelector('button[onclick="navigateView(\'test\')"]');
-        if (!testBtn || !testBtn.parentElement) return;
-
-        // Thu gọn nhẹ khối logo trên màn hình điện thoại nhỏ (360px) để không bị tràn ngang
+        // Thu gọn khối Logo bên trái để không ép menu rớt dòng
         const brandBtn = header.querySelector('button[onclick="navigateView(\'home\')"]');
         if (brandBtn) {
             brandBtn.classList.remove('shrink-0');
-            brandBtn.classList.add('min-w-0');
-            if (brandBtn.firstElementChild) brandBtn.firstElementChild.classList.add('shrink-0');
+            brandBtn.classList.add('min-w-0', 'shrink');
+            if (brandBtn.firstElementChild) {
+                brandBtn.firstElementChild.classList.add('shrink-0');
+            }
             const textWrap = brandBtn.querySelector('div:nth-child(2)');
             if (textWrap) textWrap.classList.add('min-w-0');
+            brandBtn.querySelectorAll('span').forEach((sp) => {
+                sp.classList.add('whitespace-nowrap');
+                if (/Since 2013/i.test(sp.textContent || '')) {
+                    sp.classList.remove('sm:inline-block');
+                    sp.classList.add('hidden', 'xl:inline-block');
+                } else if (/IC Dalat Online/i.test(sp.textContent || '')) {
+                    sp.classList.remove('text-base');
+                    sp.classList.add('text-sm', 'lg:text-base');
+                }
+            });
             const sub = brandBtn.querySelector('p');
-            if (sub) sub.classList.add('truncate');
+            if (sub) {
+                sub.classList.add('hidden', 'lg:block', 'truncate', 'whitespace-nowrap');
+            }
         }
 
-        const enBtn = document.createElement('a');
-        enBtn.href = enTargetHref;
-        enBtn.dataset.icEnBtn = '1';
-        enBtn.title = 'English / International Version (Asia & Global)';
-        enBtn.className = 'inline-flex items-center gap-1 px-2 sm:px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold text-slate-700 hover:text-indigo-700 bg-white hover:bg-indigo-50 border border-slate-200/90 transition-colors shrink-0';
-        enBtn.innerHTML = '<span>🌍</span><span>EN</span>';
+        // Gọn nhãn menu desktop & bổ sung mục "Tài liệu" (-> /tai-nguyen.html)
+        if (nav) {
+            nav.classList.add('whitespace-nowrap', 'shrink-0');
+            const labelMap = {
+                home: 'Trang chủ',
+                curriculum: 'Đề cương',
+                teachers: 'Giáo viên',
+                test: 'Test AI',
+                portal: 'Học viên'
+            };
+            nav.querySelectorAll('button[data-nav]').forEach((btn) => {
+                btn.classList.remove('px-3.5', 'text-xs');
+                btn.classList.add('px-2', 'xl:px-3', 'text-[11px]', 'xl:text-xs', 'whitespace-nowrap', 'shrink-0');
+                const k = btn.dataset.nav;
+                if (labelMap[k] && btn.textContent.trim() !== labelMap[k]) {
+                    btn.textContent = labelMap[k];
+                }
+            });
 
-        testBtn.parentElement.insertBefore(enBtn, testBtn);
+            if (isOnlineApp && !nav.querySelector('a[data-ic-hub-nav="1"]')) {
+                const hubLink = document.createElement('a');
+                hubLink.href = viHubHref;
+                hubLink.dataset.icHubNav = '1';
+                hubLink.title = 'Kho Tài liệu, Quiz & Phát âm Miễn phí';
+                hubLink.className = 'hidden lg:inline-flex items-center px-2 xl:px-3 py-1.5 rounded-xl text-[11px] xl:text-xs font-semibold text-emerald-700 hover:bg-white hover:text-emerald-800 whitespace-nowrap shrink-0 transition-all';
+                hubLink.textContent = 'Tài liệu';
+                const portalBtn = nav.querySelector('button[data-nav="portal"]');
+                nav.insertBefore(hubLink, portalBtn || null);
+            }
+        }
+
+        // Đưa nút "🌍 EN" & "Gói học" về đúng cụm nút góc phải (thứ tự: [Hệ sinh thái] [🌍 EN] [Gói học] [Test AI])
+        if (rightDiv) {
+            rightDiv.classList.remove('gap-2');
+            rightDiv.classList.add('gap-1.5', 'xl:gap-2', 'whitespace-nowrap', 'shrink-0');
+            const rightTestBtn = rightDiv.querySelector('button[onclick="navigateView(\'test\')"]');
+            const pricingBtn = document.getElementById('header-btn-pricing');
+            const insertAnchor = (pricingBtn && pricingBtn.parentElement === rightDiv) ? pricingBtn : (rightTestBtn || null);
+
+            let enBtn = header.querySelector(
+                'a[data-ic-en-btn="1"], a[href="/en.html"], a[href="/en/"], a[href="/en"], a[href="en/index.html"], a[href="/en-index.html"]'
+            );
+            if (!enBtn && isOnlineApp) {
+                enBtn = document.createElement('a');
+                enBtn.href = enTargetHref;
+                enBtn.dataset.icEnBtn = '1';
+                enBtn.title = 'English / International Version (Asia & Global)';
+                enBtn.className = 'inline-flex items-center gap-1 px-2 sm:px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold text-slate-700 hover:text-indigo-700 bg-white hover:bg-indigo-50 border border-slate-200/90 transition-colors whitespace-nowrap shrink-0';
+                enBtn.innerHTML = '<span>🌍</span><span>EN</span>';
+            }
+            if (enBtn) {
+                enBtn.setAttribute('href', enTargetHref);
+                enBtn.dataset.icEnBtn = '1';
+                enBtn.classList.add('whitespace-nowrap', 'shrink-0');
+                if (enBtn.parentElement !== rightDiv) {
+                    rightDiv.insertBefore(enBtn, insertAnchor);
+                }
+            }
+
+            if (pricingBtn) {
+                pricingBtn.title = 'Gói học & Thanh toán VietQR';
+                pricingBtn.classList.remove('px-3');
+                pricingBtn.classList.add('px-2.5', 'lg:px-3', 'whitespace-nowrap', 'shrink-0');
+                const labelSpan = pricingBtn.querySelector('span');
+                if (labelSpan) {
+                    labelSpan.textContent = 'Gói học';
+                    labelSpan.classList.add('hidden', 'lg:inline');
+                }
+                if (pricingBtn.parentElement !== rightDiv) {
+                    rightDiv.insertBefore(pricingBtn, rightTestBtn || null);
+                }
+            }
+
+            const teacherBtn = rightDiv.querySelector('button[onclick="openApplyTeacherModal()"]');
+            if (teacherBtn) {
+                teacherBtn.classList.remove('lg:inline-flex');
+                teacherBtn.classList.add('2xl:inline-flex', 'whitespace-nowrap', 'shrink-0');
+            }
+            const switcherText = rightDiv.querySelector('#app-switcher-wrap button span');
+            if (switcherText) {
+                switcherText.classList.remove('xl:inline');
+                switcherText.classList.add('2xl:inline');
+            }
+            if (rightTestBtn) {
+                rightTestBtn.classList.remove('px-3.5');
+                rightTestBtn.classList.add('px-2.5', 'xl:px-3.5', 'whitespace-nowrap', 'shrink-0');
+                const tSpan = rightTestBtn.querySelector('span');
+                if (tSpan && rightTestBtn.dataset.icResponsive !== '1' && !rightTestBtn.querySelector('span.xl\\:hidden')) {
+                    rightTestBtn.dataset.icResponsive = '1';
+                    tSpan.innerHTML = '<span class="xl:hidden">Test AI</span><span class="hidden xl:inline">Test AI Miễn phí</span>';
+                }
+            }
+        }
+
+        // Bổ sung nút "Tài liệu" trên thanh cuộn Mobile
+        if (isOnlineApp) {
+            const mobileStrip = header.querySelector('.md\\:hidden');
+            if (mobileStrip) {
+                mobileStrip.classList.remove('justify-around');
+                mobileStrip.classList.add('justify-start', 'sm:justify-around', 'overflow-x-auto', 'whitespace-nowrap');
+                if (!mobileStrip.querySelector('a[data-ic-hub-mobile="1"]')) {
+                    const mLink = document.createElement('a');
+                    mLink.href = viHubHref;
+                    mLink.dataset.icHubMobile = '1';
+                    mLink.className = 'nav-m-btn px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0 whitespace-nowrap text-emerald-700 font-bold';
+                    mLink.innerHTML = '<i class="fa-solid fa-gift"></i><span>Tài liệu</span>';
+                    const mPortal = mobileStrip.querySelector('button[data-nav-mobile="portal"]');
+                    mobileStrip.insertBefore(mLink, mPortal || null);
+                }
+            }
+        }
     }
 
-    // 4. Bổ sung mục Lesson Studio, Marketing Studio & Global (EN) vào #app-switcher-menu (không trùng lặp)
     function upgradeExistingAppSwitcher() {
         const menu = document.getElementById('app-switcher-menu');
         if (!menu) return;
@@ -3529,55 +3650,29 @@
                     <p class="text-[11px] text-slate-500 truncate">${desc}</p>
                 </div>
             `;
-            // Chèn phía trên thẻ "IC Future Labs" (mục cuối cùng) nếu có
             menu.insertBefore(link, menu.lastElementChild || null);
         };
 
-        appendIfMissing(
-            'ic-dalat-lesson-studio.vercel.app',
-            IC_APP_URLS.studio,
-            'Lesson Studio',
-            'Soạn giáo án 4E & Slide 90p',
-            '<i class="fa-solid fa-chalkboard-user"></i>',
-            'bg-sky-100 text-sky-700',
-            true
-        );
-        appendIfMissing(
-            'ic-dalat-marketing-studio.vercel.app',
-            IC_APP_URLS.marketing,
-            'Marketing Studio',
-            'AI content & Lịch 7 ngày',
-            '<i class="fa-solid fa-bullhorn"></i>',
-            'bg-rose-100 text-rose-700',
-            true
-        );
-        appendIfMissing(
-            EN_PAGE_PATH,
-            enTargetHref,
-            'IC Dalat Global (EN)',
-            'Trang Quốc tế • USD / WhatsApp',
-            '<span>🌍</span>',
-            'bg-teal-100 text-teal-700',
-            !isOnlineApp
-        );
+        appendIfMissing('ic-dalat-lesson-studio.vercel.app', IC_APP_URLS.studio, 'Lesson Studio', 'Soạn giáo án 4E & Slide 90p', '<i class="fa-solid fa-chalkboard-user"></i>', 'bg-sky-100 text-sky-700', true);
+        appendIfMissing('ic-dalat-marketing-studio.vercel.app', IC_APP_URLS.marketing, 'Marketing Studio', 'AI content & Lịch 7 ngày', '<i class="fa-solid fa-bullhorn"></i>', 'bg-rose-100 text-rose-700', true);
+        appendIfMissing(VI_HUB_PATH, viHubHref, 'Tài liệu & Quiz Free', 'Phát âm • SGK • Du lịch Đà Lạt', '<i class="fa-solid fa-gift"></i>', 'bg-emerald-100 text-emerald-700', !isOnlineApp);
+        appendIfMissing(EN_PAGE_PATH, enTargetHref, 'IC Dalat Global (EN)', 'Trang Quốc tế • USD / WhatsApp', '<span>🌍</span>', 'bg-teal-100 text-teal-700', !isOnlineApp);
+        appendIfMissing(EN_HUB_PATH, enHubHref, 'Free Hub (EN)', 'Asia Quizzes & Da Lat Phrases', '<span>🌏</span>', 'bg-amber-100 text-amber-700', !isOnlineApp);
     }
 
-    // 5. Tự thêm nút "6 Apps" gọn nhẹ nếu dán bộ mã này sang CMS / Lesson Studio / Marketing Studio
     function injectHeaderSwitcherIfMissing() {
         if (document.getElementById('app-switcher-wrap') || document.getElementById('ic-eco-wrap')) return;
         const header = document.querySelector('header');
         if (!header) return;
 
-        const headerInner = header.firstElementChild || header;
-        const rightSlot = headerInner.lastElementChild;
-        const host = (rightSlot && rightSlot !== headerInner && rightSlot.tagName === 'DIV') ? rightSlot : headerInner;
+        const rightSlot = getHeaderRightContainer(header) || header.firstElementChild || header;
         const curOrigin = window.location.origin.replace(/\/$/, '');
 
         const wrap = document.createElement('div');
         wrap.id = 'ic-eco-wrap';
         wrap.className = 'relative shrink-0 no-print';
         wrap.innerHTML = `
-            <button type="button" id="ic-eco-btn" title="Hệ sinh thái IC Dalat (6 Apps)"
+            <button type="button" id="ic-eco-btn" title="Hệ sinh thái IC Dalat"
                 class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors">
                 <i class="fa-solid fa-grip"></i>
                 <span class="hidden sm:inline">6 Apps</span>
@@ -3590,9 +3685,7 @@
                     return `
                         <a href="${url}" ${isHere ? '' : 'target="_blank" rel="noopener noreferrer"'}
                             class="flex items-center gap-3 p-2.5 rounded-xl transition-colors ${isHere ? 'bg-indigo-50 border border-indigo-200' : 'hover:bg-slate-50'}">
-                            <div class="w-9 h-9 rounded-xl ${app.cls} flex items-center justify-center text-sm shrink-0">
-                                <i class="fa-solid ${app.icon}"></i>
-                            </div>
+                            <div class="w-9 h-9 rounded-xl ${app.cls} flex items-center justify-center text-sm shrink-0"><i class="fa-solid ${app.icon}"></i></div>
                             <div class="min-w-0">
                                 <p class="text-xs font-bold text-slate-900">${app.name}</p>
                                 <p class="text-[11px] text-slate-500 truncate">${isHere ? 'Đang mở tại đây' : app.desc}</p>
@@ -3600,17 +3693,17 @@
                         </a>
                     `;
                 }).join('')}
-                <a href="${enTargetHref}" ${isOnlineApp ? '' : 'target="_blank" rel="noopener noreferrer"'}
-                    class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-teal-50 transition-colors border-t border-slate-100 mt-1 pt-2.5">
+                <a href="${viHubHref}" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-emerald-50 transition-colors border-t border-slate-100 mt-1 pt-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-gift"></i></div>
+                    <div class="min-w-0"><p class="text-xs font-bold text-slate-900">Tài liệu &amp; Quiz Free (VN)</p><p class="text-[11px] text-slate-500 truncate">tai-nguyen.html</p></div>
+                </a>
+                <a href="${enTargetHref}" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-teal-50 transition-colors">
                     <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-base shrink-0">🌍</div>
-                    <div class="min-w-0">
-                        <p class="text-xs font-bold text-slate-900">IC Dalat Global (EN)</p>
-                        <p class="text-[11px] text-slate-500 truncate">Phiên bản tiếng Anh quốc tế</p>
-                    </div>
+                    <div class="min-w-0"><p class="text-xs font-bold text-slate-900">IC Dalat Global (EN)</p><p class="text-[11px] text-slate-500 truncate">en.html • resources.html</p></div>
                 </a>
             </div>
         `;
-        host.insertBefore(wrap, host.firstChild);
+        rightSlot.insertBefore(wrap, rightSlot.firstChild);
 
         const btn = document.getElementById('ic-eco-btn');
         const menu = document.getElementById('ic-eco-menu');
@@ -3623,18 +3716,24 @@
         });
     }
 
-    // 6. Bổ sung link "English / Global Version" vào cột Footer "Hệ sinh thái IC Dalat"
-    function ensureFooterEnLink() {
+    function ensureFooterLinks() {
         const footer = document.querySelector('footer');
-        if (!footer || footer.querySelector(`a[href*="${EN_PAGE_PATH}"], a[data-ic-footer-en="1"]`)) return;
+        if (!footer) return;
         const list = footer.querySelector('ul');
         if (!list) return;
-        const li = document.createElement('li');
-        li.innerHTML = `<a href="${enTargetHref}" data-ic-footer-en="1" class="hover:text-teal-300 transition-colors">• 🌍 Global Version (English)</a>`;
-        list.insertBefore(li, list.firstChild);
+
+        const addLi = (match, href, text, hoverCls) => {
+            if (list.querySelector(`a[href*="${match}"]`)) return;
+            const li = document.createElement('li');
+            li.innerHTML = `<a href="${href}" class="${hoverCls} transition-colors">${text}</a>`;
+            list.insertBefore(li, list.firstChild);
+        };
+
+        addLi(EN_HUB_PATH, enHubHref, '• 🌏 Free English &amp; Da Lat Phrases (EN)', 'hover:text-amber-300');
+        addLi(VI_HUB_PATH, viHubHref, '• 📚 Tài liệu &amp; Quiz Miễn phí (VN)', 'hover:text-emerald-300');
+        addLi(EN_PAGE_PATH, enTargetHref, '• 🌍 Global Version (English)', 'hover:text-teal-300');
     }
 
-    // 7. Đồng bộ link mời Zalo (?ref=...) và link UTM Marketing sang đúng domain Vercel
     function patchDynamicLinkGenerators() {
         if (typeof window.shareReferralZalo === 'function' && !window.shareReferralZalo.__icVercelPatched) {
             const wrappedShare = function () {
@@ -3675,23 +3774,37 @@
         }
     }
 
-    function bootGlobalEnBridge() {
+    function bootGlobalEnBridgeV2() {
         rewriteAnchorLinks(document);
-        ensureHeaderEnButton();
+        fixAndPolishHeader();
         upgradeExistingAppSwitcher();
         injectHeaderSwitcherIfMissing();
-        ensureFooterEnLink();
+        ensureFooterLinks();
         patchDynamicLinkGenerators();
 
-        // Chỉ quét các phần tử <a> mới được thêm vào DOM, không gây nặng hay lặp vô hạn
+        setTimeout(fixAndPolishHeader, 150);
+        setTimeout(fixAndPolishHeader, 500);
+
         if (window.MutationObserver && document.body) {
+            let scheduled = false;
             const observer = new MutationObserver((mutations) => {
+                let touchedHeader = false;
                 for (const m of mutations) {
                     for (const node of m.addedNodes) {
                         if (node.nodeType === 1) {
                             rewriteAnchorLinks(node);
+                            if (node.id === 'header-btn-pricing' || (node.dataset && node.dataset.nav === 'curriculum')) {
+                                touchedHeader = true;
+                            }
                         }
                     }
+                }
+                if (touchedHeader && !scheduled) {
+                    scheduled = true;
+                    queueMicrotask(() => {
+                        scheduled = false;
+                        fixAndPolishHeader();
+                    });
                 }
             });
             observer.observe(document.body, { childList: true, subtree: true });
@@ -3699,24 +3812,17 @@
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', bootGlobalEnBridge);
+        document.addEventListener('DOMContentLoaded', bootGlobalEnBridgeV2);
     } else {
-        bootGlobalEnBridge();
+        bootGlobalEnBridgeV2();
     }
 })();
-</script><!-- =========================================================================
-     IC DALAT ONLINE ADD-ON 10: CỔNG THU PHÍ & THANH TOÁN VIETQR TỰ ĐỘNG
-     (ĐÃ CẬP NHẬT GIÁ & SỐ LƯỢT Q&A ĐỂ BẢO VỆ BIÊN LỢI NHUẬN 21%–36% KHI THUÊ GV BẢN NGỮ)
-     - 3 nhóm gói dịch vụ:
-       1. Tự học & Giải đáp Q&A (15p/30p): 299.000đ / 790.000đ
-       2. Học 1-1 Toàn cầu (8 buổi 45p): 1.750.000đ / 2.800.000đ
-       3. Khóa Chính khóa 24 buổi: 1.800.000đ / 2.600.000đ
-     - Sinh mã VietQR động tài khoản Công ty VietinBank (114002975689)
-     - Tự động đẩy Hóa đơn "Chưa đóng" về CMS & nổ chuông Telegram 24/7
-     - Tích hợp Giới thiệu 0đ (?ref=SĐT) tặng +01 lượt Q&A 15p cho cả hai
-     Hướng dẫn: Copy toàn bộ đoạn này dán ngay phía trên thẻ </body> ở cuối file index.html
-     ========================================================================= -->
+</script>
 
+<!-- =========================================================================
+     SCRIPT 9: CỔNG THU PHÍ & THANH TOÁN VIETQR TỰ ĐỘNG + GIỚI THIỆU 0Đ (?ref=...)
+     (ĐÃ CẬP NHẬT GIÁ & BỘ CHỌN NÚT GÓC PHẢI ĐỂ KHÔNG CHÈN NHẦM VÀO <nav>)
+     ========================================================================= -->
 <script>
 (function initIcDalatOnlinePaymentCheckout() {
     if (document.getElementById('modal-ic-checkout')) return;
@@ -3725,7 +3831,6 @@
     const SUPABASE_URL = 'https://hoshkrvrebczvedmpxgz.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_K5h5BdrUOMB1wv2Wz23Yfw_pfG-wDAY';
 
-    // Tài khoản Công ty IC Dalat (đồng bộ 100% với Phiếu thu VietQR trên CMS)
     const COMPANY_BANK = {
         bankId: 'ICB',
         bankName: 'VietinBank',
@@ -3736,7 +3841,6 @@
     };
 
     const PACKAGES = [
-        // Nhóm 1: Tự học & Q&A Clinic (biên lợi nhuận ~65%, phễu kéo khách cực tốt)
         {
             code: 'QA_1M',
             group: 'selfstudy',
@@ -3765,7 +3869,6 @@
                 'Lưu trữ Hộp thời gian Giọng nói (Voice Time-Capsule)'
             ]
         },
-        // Nhóm 2: Học 1-1 Toàn cầu (đã điều chỉnh bảo vệ biên lợi nhuận khi trả GV Bản ngữ $10–$14/45p)
         {
             code: 'ONE_ON_ONE_8',
             group: 'oneonone',
@@ -3794,7 +3897,6 @@
                 'Tặng 02 lượt Q&A 15p & Chứng nhận hoàn thành khóa'
             ]
         },
-        // Nhóm 3: Khóa Lộ trình 24 buổi (Trực tiếp hoặc Online)
         {
             code: 'COURSE_KIDS_24',
             group: 'courses',
@@ -3896,7 +3998,7 @@
     const payState = {
         activeGroup: 'selfstudy',
         selectedPkgCode: 'QA_1M',
-        step: 'select', // 'select' | 'qr' | 'receipt'
+        step: 'select',
         currentOrder: null,
         referrerPrefill: '',
         userPass: null
@@ -3930,15 +4032,17 @@
         } catch (err) {}
     }
 
+    // Trỏ chính xác vào cụm nút góc phải (KHÔNG chọn nhầm nút trong <nav>)
     function injectCheckoutTriggersAndModal() {
-        const testBtn = document.querySelector('header button[onclick="navigateView(\'test\')"]');
+        const testBtn = document.querySelector('header > div > div:last-child button[onclick="navigateView(\'test\')"]');
         if (testBtn && !document.getElementById('header-btn-pricing')) {
             const btn = document.createElement('button');
             btn.id = 'header-btn-pricing';
             btn.type = 'button';
             btn.onclick = () => window.openIcCheckoutModal('selfstudy');
-            btn.className = 'hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors shrink-0';
-            btn.innerHTML = '<i class="fa-solid fa-qrcode"></i><span>Gói học &amp; Phí</span>';
+            btn.title = 'Gói học & Thanh toán VietQR';
+            btn.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors whitespace-nowrap shrink-0';
+            btn.innerHTML = '<i class="fa-solid fa-qrcode"></i><span class="hidden lg:inline">Gói học</span>';
             testBtn.parentNode.insertBefore(btn, testBtn);
         }
 
