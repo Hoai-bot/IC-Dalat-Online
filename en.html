@@ -76,7 +76,6 @@
 
             <!-- Right Actions -->
             <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
-                <!-- Back to Vietnamese Site -->
                 <a href="/" title="Chuyển sang Tiếng Việt" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-indigo-700 hover:bg-indigo-50 border border-slate-200/80 transition-colors shrink-0">
                     <span>🇻🇳</span>
                     <span class="hidden sm:inline">VI</span>
@@ -317,7 +316,7 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" onclick="filterTeachers('all')" data-tier="all" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">All Tiers (7)</button>
+                    <button type="button" onclick="filterTeachers('all')" data-tier="all" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">All Tiers (8)</button>
                     <button type="button" onclick="filterTeachers('vn')" data-tier="vn" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">🇻🇳 Vietnamese Faculty</button>
                     <button type="button" onclick="filterTeachers('ph')" data-tier="ph" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">🇵🇭 Philippine TESOL</button>
                     <button type="button" onclick="filterTeachers('native')" data-tier="native" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">🇬🇧🇺🇸🇦🇺 Native (UK/US/AU)</button>
@@ -553,12 +552,10 @@
 
     <!-- ================= SCRIPT (LIGHTWEIGHT, CLEAN & SUPABASE CONNECTED) ================= -->
     <script>
-        // Shared Supabase Brain with IC Dalat CMS & Telegram Alerts
         const SUPABASE_URL = 'https://hoshkrvrebczvedmpxgz.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_K5h5BdrUOMB1wv2Wz23Yfw_pfG-wDAY';
         const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-        // Verified company VietinBank account (for Expats paying VND via VietQR)
         const COMPANY_BANK = {
             bankId: 'ICB',
             bankName: 'VietinBank',
@@ -644,7 +641,6 @@
             }
         };
 
-        // Generates upcoming UTC ISO slots so weekday/date/time conversions are always exact across borders
         function makeUtcISO(daysFromNow, utcHour) {
             const now = new Date();
             return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysFromNow, utcHour, 0, 0)).toISOString();
@@ -661,8 +657,38 @@
             }
         }
 
-        // Faculty display rates aligned with upgraded pack tuition ($89 1-on-1 / $135 Hybrid / $149 Group)
+        // Safe fallback when a teacher portrait hasn't been uploaded yet (tries alt filename, then reveals initials)
+        window.icAvatarFallback = function (img) {
+            if (!img) return;
+            const altSrc = img.dataset.fallback;
+            if (altSrc && !img.dataset.triedAlt) {
+                img.dataset.triedAlt = '1';
+                img.src = altSrc;
+                return;
+            }
+            img.remove();
+        };
+
         const TEACHERS = [
+            {
+                id: 't_dr_nguyen_manh_hoai',
+                name: 'Dr. Nguyen Manh Hoai',
+                flag: '🇻🇳',
+                origin: 'Da Lat, Vietnam • Dalat College',
+                tier: 'vn',
+                tierLabel: 'Senior Faculty (VN) • Verified',
+                cert: 'Ph.D. Language Education • 30+ yrs',
+                focus: 'Dalat College Lecturer • Foundations & Academic English',
+                rating: 'New',
+                verified: true,
+                price: 'Senior Tier / Inquire',
+                bg: 'from-indigo-700 to-emerald-600',
+                init: 'NH',
+                avatarUrl: '/nguyen-manh-hoai.jpg',
+                avatarFallback: '/IMG_2119.JPG',
+                avatarPos: 'object-[62%_18%]',
+                slots: [makeUtcISO(1, 11), makeUtcISO(1, 12), makeUtcISO(1, 13)]
+            },
             { id: 't_gary_ziebarth', name: 'Teacher Gary Ziebarth', flag: '🇺🇸', origin: 'United States (UTC-5) • Vietnam', tier: 'native', tierLabel: 'Native (US) • Verified', cert: 'CELTA • M.A. English', focus: 'Native Speaking, Fluency & Academic English', rating: 'New', verified: true, price: '$20–22 / 45m (hybrid)', bg: 'from-blue-600 to-indigo-700', init: 'GZ', slots: [makeUtcISO(1, 11), makeUtcISO(1, 12), makeUtcISO(1, 13)] },
             { id: 't1', name: 'Ms. Thu Ha', flag: '🇻🇳', origin: 'Da Lat, Vietnam', tier: 'vn', tierLabel: 'Vietnamese Faculty', cert: 'IELTS 8.0 • 7 yrs exp.', focus: 'Cambridge Kids, Grammar, Foundations', rating: '4.9', price: '$11 / 45m (in pack)', bg: 'from-indigo-500 to-blue-600', init: 'TH', slots: [makeUtcISO(1, 10), makeUtcISO(1, 11), makeUtcISO(1, 12)] },
             { id: 't2', name: 'Teacher Mia S.', flag: '🇵🇭', origin: 'Manila, Philippines', tier: 'ph', tierLabel: 'Philippine TESOL', cert: 'TESOL • Kids Specialist', focus: 'Pre-School Phonics, High-Energy Speaking', rating: '4.9', price: '$11 / 45m (in pack)', bg: 'from-emerald-500 to-teal-600', init: 'MS', slots: [makeUtcISO(1, 9), makeUtcISO(1, 10), makeUtcISO(1, 12)] },
@@ -672,7 +698,6 @@
             { id: 't6', name: 'Teacher Liam D.', flag: '🇦🇺', origin: 'Melbourne, Australia', tier: 'native', tierLabel: 'Native (AU)', cert: 'TESOL Australia', focus: 'Natural Accent, Study Abroad Prep', rating: '4.9', price: '$20–22 / 45m (hybrid)', bg: 'from-amber-500 to-orange-600', init: 'LD', slots: [makeUtcISO(1, 9), makeUtcISO(1, 10), makeUtcISO(1, 12)] }
         ];
 
-        // Margin-protected USD packages (supports $11–$14 / 45m native teacher pay with 21%–33% net margin)
         const PACKAGES = [
             {
                 code: 'QA_1M_EN', badge: 'Starter Plan', name: 'Self-Study + Q&A Clinic',
@@ -712,7 +737,7 @@
                 title: 'Ages 7 – 11 (Cambridge YLE)',
                 mode: 'text',
                 questions: [
-                    { q: '1. Teacher says: "How are you today?" — Best reply:', audio: 'How are you today?', correct: 1, opts: ['I am nine years old.', 'I am fine, thank you! And you?', 'My name is Leo.', 'It is a red pen.'] },
+                    { q: '1. Teacher asks: "How are you today?" — Best reply:', audio: 'How are you today?', correct: 1, opts: ['I am nine years old.', 'I am fine, thank you! And you?', 'My name is Leo.', 'It is a red pen.'] },
                     { q: '2. Which animal can fly?', correct: 1, opts: ['A fish 🐟', 'A bird 🐦', 'A lion 🦁', 'A turtle 🐢'] },
                     { q: '3. There _______ three apples on the table.', correct: 2, opts: ['is', 'am', 'are', 'be'] },
                     { q: '4. Look! Maya is _______ a book right now.', correct: 2, opts: ['read', 'reads', 'reading', 'to read'] },
@@ -741,7 +766,6 @@
             { q: 'Are your teachers vetted for children?', a: 'Yes. We are a licensed Vietnamese academy operating since 2013. All educators complete identity checks, sample teaching demos, and follow our Child Safety Policy.' }
         ];
 
-        // State
         let activeProg = 'kids';
         let activeTier = 'all';
         let quizTrackKey = null;
@@ -909,6 +933,13 @@
             renderTeachers();
         }
 
+        function renderTeacherAvatarHtml(t, sizeCls) {
+            const imgHtml = t.avatarUrl
+                ? `<img src="${escapeHTML(t.avatarUrl)}" alt="${escapeHTML(t.name)}" loading="lazy" ${t.avatarFallback ? `data-fallback="${escapeHTML(t.avatarFallback)}"` : ''} onerror="window.icAvatarFallback(this)" class="absolute inset-0 w-full h-full object-cover ${escapeHTML(t.avatarPos || 'object-center')}">`
+                : '';
+            return `<div class="relative overflow-hidden ${sizeCls} bg-gradient-to-br ${t.bg} text-white font-black text-base flex items-center justify-center shadow-sm shrink-0 ${t.verified ? 'ring-2 ring-emerald-200' : ''}"><span>${escapeHTML(t.init)}</span>${imgHtml}</div>`;
+        }
+
         function renderTeachers() {
             const tz = document.getElementById('tz-select')?.value || 'Asia/Bangkok';
             const list = activeTier === 'all' ? TEACHERS : TEACHERS.filter(t => t.tier === activeTier);
@@ -917,7 +948,7 @@
                     <div class="space-y-3">
                         <div class="flex items-start justify-between gap-3">
                             <div class="flex items-center gap-3">
-                                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${t.bg} text-white font-black text-base flex items-center justify-center shadow-sm shrink-0">${escapeHTML(t.init)}</div>
+                                ${renderTeacherAvatarHtml(t, 'w-14 h-14 rounded-2xl')}
                                 <div>
                                     <h3 class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(t.name)} ${t.flag}</h3>
                                     <p class="text-xs text-slate-500">${escapeHTML(t.origin)}</p>
@@ -955,7 +986,7 @@
             const tz = document.getElementById('tz-select')?.value || 'Asia/Bangkok';
             document.getElementById('bk-modal-title').textContent = 'Book a 1-on-1 Trial Class';
             document.getElementById('bk-summary').innerHTML = `
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${t.bg} text-white font-black flex items-center justify-center shrink-0">${escapeHTML(t.init)}</div>
+                ${renderTeacherAvatarHtml(t, 'w-12 h-12 rounded-xl')}
                 <div>
                     <p class="font-bold text-slate-900 text-sm">${escapeHTML(t.name)} ${t.flag}</p>
                     <p class="text-xs text-slate-500">${escapeHTML(t.origin)} • ${escapeHTML(t.cert)}</p>
@@ -1552,7 +1583,7 @@
                             <span class="font-bold text-slate-900 text-xs sm:text-sm">${escapeHTML(item.q)}</span>
                             <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform ${open ? 'rotate-180 text-indigo-600' : ''}"></i>
                         </button>
-                        ${open ? `<div class="px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3 fade-in">${escapeHTML(item.a)}</div>` : ''}
+                        ${open ? `<div class="px-5 pb-4 pt-2 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed fade-in">${escapeHTML(item.a)}</div>` : ''}
                     </div>
                 `;
             }).join('');
