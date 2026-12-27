@@ -316,7 +316,7 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" onclick="filterTeachers('all')" data-tier="all" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">All Tiers (9)</button>
+                    <button type="button" onclick="filterTeachers('all')" data-tier="all" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">All Tiers (10)</button>
                     <button type="button" onclick="filterTeachers('vn')" data-tier="vn" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">🇻🇳 Vietnamese Faculty</button>
                     <button type="button" onclick="filterTeachers('ph')" data-tier="ph" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">🇵🇭 Philippine TESOL</button>
                     <button type="button" onclick="filterTeachers('native')" data-tier="native" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">🇬🇧🇺🇸🇦🇺 Native (UK/US/AU)</button>
@@ -726,6 +726,29 @@
                     makeNextWeekdayUtcISO(3, 1), // Wed 08:00 ICT
                     makeNextWeekdayUtcISO(3, 7), // Wed 14:00 ICT
                     makeNextWeekdayUtcISO(5, 1)  // Fri 08:00 ICT
+                ].sort()
+            },
+            {
+                id: 't_tran_thi_cuc_phuong',
+                name: 'Ms. Tran Thi Cuc Phuong',
+                flag: '🇻🇳',
+                origin: 'Vietnam (UTC+7)',
+                tier: 'vn',
+                tierLabel: 'Vietnamese Faculty • Verified',
+                cert: 'B.A. English Studies • 4 yrs exp.',
+                focus: 'Elementary to Intermediate • Kids, Teens & Adults (Mon–Wed 14:00 ICT)',
+                rating: 'New',
+                verified: true,
+                price: '$11 / 45m (in pack)',
+                bg: 'from-rose-400 to-indigo-600',
+                init: 'CP',
+                avatarUrl: '/Cuc%20Phuong.jpg',
+                avatarFallback: '/cuc-phuong.jpg',
+                avatarPos: 'object-[50%_22%]',
+                slots: [
+                    makeNextWeekdayUtcISO(1, 7), // Mon 14:00 ICT
+                    makeNextWeekdayUtcISO(2, 7), // Tue 14:00 ICT
+                    makeNextWeekdayUtcISO(3, 7)  // Wed 14:00 ICT
                 ].sort()
             },
             { id: 't1', name: 'Ms. Thu Ha', flag: '🇻🇳', origin: 'Da Lat, Vietnam', tier: 'vn', tierLabel: 'Vietnamese Faculty', cert: 'IELTS 8.0 • 7 yrs exp.', focus: 'Cambridge Kids, Grammar, Foundations', rating: '4.9', price: '$11 / 45m (in pack)', bg: 'from-indigo-500 to-blue-600', init: 'TH', slots: [makeUtcISO(1, 10), makeUtcISO(1, 11), makeUtcISO(1, 12)] },
