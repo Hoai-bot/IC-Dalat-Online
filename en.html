@@ -7,7 +7,8 @@
     <meta name="description" content="Established in 2013 in Da Lat, Vietnam. Live 1-on-1 &amp; small-group English classes with Vietnamese, Philippine &amp; Native teachers for Kids, Teens &amp; Adults across Asia, plus Da Lat Highland English Study Camp.">
     <!-- Open Graph / WhatsApp, LINE, Facebook & KakaoTalk Link Preview -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://ic-dalat-online.vercel.app/en.html">
+    <meta property="og:url" content="https://icdalat.edu.vn/en.html">
+    <link rel="canonical" href="https://icdalat.edu.vn/en.html">
     <meta property="og:title" content="IC Dalat Global (Since 2013) — Live English &amp; Da Lat Study Camp">
     <meta property="og:description" content="60%+ student talk time, dual-teacher continuity, Voice Time-Capsule progress tracking &amp; Asia-friendly timezones (UTC+7). Free 2-min AI placement test!">
     <meta name="theme-color" content="#4f46e5">
@@ -43,7 +44,7 @@
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     </style>
 </head>
-<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-700 min-h-screen flex flex-col overflow-x-hidden">
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-700 min-h-screen flex flex-col overflow-x-clip">
 
     <!-- ================= STICKY HEADER ================= -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
@@ -62,39 +63,41 @@
                 </div>
             </a>
 
-            <!-- Desktop Navigation -->
-            <nav class="hidden lg:flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60 text-xs font-semibold text-slate-600">
-                <a href="#programs" class="px-3 py-1.5 rounded-xl hover:bg-white hover:text-indigo-700 transition-all">Programs</a>
-                <a href="#teachers" class="px-3 py-1.5 rounded-xl hover:bg-white hover:text-indigo-700 transition-all">Teachers</a>
-                <a href="#camp" class="px-3 py-1.5 rounded-xl hover:bg-white hover:text-indigo-700 transition-all">Da Lat Camp</a>
-                <a href="#test" class="px-3 py-1.5 rounded-xl hover:bg-white hover:text-indigo-700 transition-all">AI Test</a>
-                <a href="#pricing" class="px-3 py-1.5 rounded-xl hover:bg-white hover:text-indigo-700 transition-all">Pricing</a>
-                <a href="#faq" class="px-3 py-1.5 rounded-xl hover:bg-white hover:text-indigo-700 transition-all">FAQ</a>
+            <!-- Desktop Navigation (Added Resources -> /resources.html, kept on 1 line) -->
+            <nav class="hidden lg:flex items-center gap-0.5 xl:gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60 text-xs font-semibold text-slate-600 whitespace-nowrap shrink-0">
+                <a href="#programs" class="px-2.5 xl:px-3 py-1.5 rounded-xl hover:bg-white hover:text-indigo-700 transition-all">Programs</a>
+                <a href="#teachers" class="px-2.5 xl:px-3 py-1.5 rounded-xl hover:bg-white hover:text-indigo-700 transition-all">Teachers</a>
+                <a href="#camp" class="px-2.5 xl:px-3 py-1.5 rounded-xl hover:bg-white hover:text-indigo-700 transition-all"><span class="hidden xl:inline">Da Lat </span>Camp</a>
+                <a href="/resources.html" title="Free Quizzes, Accent Lab &amp; Da Lat Travel Phrases" class="px-2.5 xl:px-3 py-1.5 rounded-xl text-emerald-700 font-bold hover:bg-white hover:text-emerald-800 transition-all">Resources</a>
+                <a href="#test" class="px-2.5 xl:px-3 py-1.5 rounded-xl hover:bg-white hover:text-indigo-700 transition-all">AI Test</a>
+                <a href="#pricing" class="px-2.5 xl:px-3 py-1.5 rounded-xl hover:bg-white hover:text-indigo-700 transition-all">Pricing</a>
+                <a href="#faq" class="px-2.5 xl:px-3 py-1.5 rounded-xl hover:bg-white hover:text-indigo-700 transition-all">FAQ</a>
             </nav>
 
             <!-- Right Actions -->
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
                 <!-- Back to Vietnamese Site -->
-                <a href="/" title="Chuyển sang Tiếng Việt" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-indigo-700 hover:bg-indigo-50 border border-slate-200/80 transition-colors">
+                <a href="/" title="Chuyển sang Tiếng Việt" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-indigo-700 hover:bg-indigo-50 border border-slate-200/80 transition-colors shrink-0">
                     <span>🇻🇳</span>
                     <span class="hidden sm:inline">VI</span>
                 </a>
-                <button type="button" onclick="openTeacherApplyModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition-colors">
+                <button type="button" onclick="openTeacherApplyModal()" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition-colors shrink-0">
                     <i class="fa-solid fa-earth-americas text-indigo-500"></i>
                     <span>Teach With Us</span>
                 </button>
-                <a href="#test" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all">
+                <a href="#test" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all shrink-0">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                     <span>Free AI Test</span>
                 </a>
             </div>
         </div>
 
-        <!-- Mobile Scrollable Strip -->
+        <!-- Mobile Scrollable Strip (Added Free Resources) -->
         <div class="lg:hidden flex items-center gap-2 overflow-x-auto whitespace-nowrap px-4 py-1.5 bg-slate-50 border-t border-slate-200/70 text-[11px] font-semibold text-slate-600">
             <a href="#programs" class="px-2.5 py-1 rounded-lg hover:bg-indigo-100 hover:text-indigo-700 shrink-0">Programs</a>
             <a href="#teachers" class="px-2.5 py-1 rounded-lg hover:bg-indigo-100 hover:text-indigo-700 shrink-0">Teachers</a>
             <a href="#camp" class="px-2.5 py-1 rounded-lg hover:bg-indigo-100 hover:text-indigo-700 shrink-0">Da Lat Camp</a>
+            <a href="/resources.html" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold shrink-0">🎁 Free Resources</a>
             <a href="#test" class="px-2.5 py-1 rounded-lg hover:bg-indigo-100 hover:text-indigo-700 shrink-0">Free AI Test</a>
             <a href="#pricing" class="px-2.5 py-1 rounded-lg hover:bg-indigo-100 hover:text-indigo-700 shrink-0">USD Pricing</a>
             <a href="#faq" class="px-2.5 py-1 rounded-lg hover:bg-indigo-100 hover:text-indigo-700 shrink-0">FAQ</a>
@@ -135,6 +138,10 @@
                             <a href="#camp" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 font-semibold text-sm border border-amber-300/30 transition-all">
                                 <i class="fa-solid fa-mountain-sun"></i>
                                 <span>Da Lat Study Camp</span>
+                            </a>
+                            <a href="/resources.html" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-sky-400/20 hover:bg-sky-400/30 text-sky-200 font-semibold text-sm border border-sky-300/30 transition-all">
+                                <i class="fa-solid fa-gift"></i>
+                                <span>Free Resources &amp; Phrases</span>
                             </a>
                         </div>
 
@@ -310,7 +317,7 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" onclick="filterTeachers('all')" data-tier="all" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">All Tiers (6)</button>
+                    <button type="button" onclick="filterTeachers('all')" data-tier="all" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">All Tiers (7)</button>
                     <button type="button" onclick="filterTeachers('vn')" data-tier="vn" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">🇻🇳 Vietnamese Faculty</button>
                     <button type="button" onclick="filterTeachers('ph')" data-tier="ph" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">🇵🇭 Philippine TESOL</button>
                     <button type="button" onclick="filterTeachers('native')" data-tier="native" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">🇬🇧🇺🇸🇦🇺 Native (UK/US/AU)</button>
@@ -405,6 +412,7 @@
                 <p class="font-bold text-white uppercase tracking-wider text-[11px]">Links &amp; Policies</p>
                 <ul class="space-y-1.5">
                     <li><a href="/" class="hover:text-emerald-300">• 🇻🇳 Vietnamese Website</a></li>
+                    <li><a href="/resources.html" class="hover:text-amber-300">• 🌏 Free Practice Hub &amp; Da Lat Phrases</a></li>
                     <li><a href="https://vibe-speak.vercel.app/" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-300">• VibeSpeak Academy</a></li>
                     <li><a href="https://vipespeak-arena.vercel.app/" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300">• VipeSpeak Arena</a></li>
                     <li><button type="button" onclick="openPolicyModal('safety')" class="hover:text-white">• Child Safety &amp; Privacy</button></li>
@@ -655,6 +663,7 @@
 
         // Faculty display rates aligned with upgraded pack tuition ($89 1-on-1 / $135 Hybrid / $149 Group)
         const TEACHERS = [
+            { id: 't_gary_ziebarth', name: 'Teacher Gary Ziebarth', flag: '🇺🇸', origin: 'United States (UTC-5) • Vietnam', tier: 'native', tierLabel: 'Native (US) • Verified', cert: 'CELTA • M.A. English', focus: 'Native Speaking, Fluency & Academic English', rating: 'New', verified: true, price: '$20–22 / 45m (hybrid)', bg: 'from-blue-600 to-indigo-700', init: 'GZ', slots: [makeUtcISO(1, 11), makeUtcISO(1, 12), makeUtcISO(1, 13)] },
             { id: 't1', name: 'Ms. Thu Ha', flag: '🇻🇳', origin: 'Da Lat, Vietnam', tier: 'vn', tierLabel: 'Vietnamese Faculty', cert: 'IELTS 8.0 • 7 yrs exp.', focus: 'Cambridge Kids, Grammar, Foundations', rating: '4.9', price: '$11 / 45m (in pack)', bg: 'from-indigo-500 to-blue-600', init: 'TH', slots: [makeUtcISO(1, 10), makeUtcISO(1, 11), makeUtcISO(1, 12)] },
             { id: 't2', name: 'Teacher Mia S.', flag: '🇵🇭', origin: 'Manila, Philippines', tier: 'ph', tierLabel: 'Philippine TESOL', cert: 'TESOL • Kids Specialist', focus: 'Pre-School Phonics, High-Energy Speaking', rating: '4.9', price: '$11 / 45m (in pack)', bg: 'from-emerald-500 to-teal-600', init: 'MS', slots: [makeUtcISO(1, 9), makeUtcISO(1, 10), makeUtcISO(1, 12)] },
             { id: 't3', name: 'Teacher Oliver G.', flag: '🇬🇧', origin: 'London, UK', tier: 'native', tierLabel: 'Native (UK)', cert: 'CELTA Cambridge', focus: 'IELTS Speaking, Teen Debate & Fluency', rating: '5.0', price: '$20–22 / 45m (hybrid)', bg: 'from-violet-600 to-purple-700', init: 'OG', slots: [makeUtcISO(1, 11), makeUtcISO(1, 12), makeUtcISO(1, 13)] },
@@ -703,7 +712,7 @@
                 title: 'Ages 7 – 11 (Cambridge YLE)',
                 mode: 'text',
                 questions: [
-                    { q: '1. Teacher says: "Hello! How are you today?" — Best reply:', audio: 'Hello! How are you today?', correct: 1, opts: ['I am nine years old.', 'I am fine, thank you! And you?', 'My name is Leo.', 'It is a red pen.'] },
+                    { q: '1. Teacher says: "How are you today?" — Best reply:', audio: 'How are you today?', correct: 1, opts: ['I am nine years old.', 'I am fine, thank you! And you?', 'My name is Leo.', 'It is a red pen.'] },
                     { q: '2. Which animal can fly?', correct: 1, opts: ['A fish 🐟', 'A bird 🐦', 'A lion 🦁', 'A turtle 🐢'] },
                     { q: '3. There _______ three apples on the table.', correct: 2, opts: ['is', 'am', 'are', 'be'] },
                     { q: '4. Look! Maya is _______ a book right now.', correct: 2, opts: ['read', 'reads', 'reading', 'to read'] },
@@ -904,7 +913,7 @@
             const tz = document.getElementById('tz-select')?.value || 'Asia/Bangkok';
             const list = activeTier === 'all' ? TEACHERS : TEACHERS.filter(t => t.tier === activeTier);
             document.getElementById('teachers-grid').innerHTML = list.map(t => `
-                <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between space-y-4">
+                <div class="bg-white rounded-3xl border ${t.verified ? 'border-emerald-300 ring-1 ring-emerald-200/70' : 'border-slate-200/80'} shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between space-y-4">
                     <div class="space-y-3">
                         <div class="flex items-start justify-between gap-3">
                             <div class="flex items-center gap-3">
@@ -914,7 +923,10 @@
                                     <p class="text-xs text-slate-500">${escapeHTML(t.origin)}</p>
                                 </div>
                             </div>
-                            <span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 text-xs font-bold shrink-0">★ ${escapeHTML(t.rating)}</span>
+                            ${t.verified
+                                ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold shrink-0">✓ Real Tutor</span>`
+                                : `<span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 text-xs font-bold shrink-0">★ ${escapeHTML(t.rating)}</span>`
+                            }
                         </div>
                         <div class="flex flex-wrap gap-1.5 text-[11px]">
                             <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">${escapeHTML(t.tierLabel)}</span>
@@ -1536,8 +1548,8 @@
                 const open = i === openFaqIdx;
                 return `
                     <div class="bg-white rounded-2xl border ${open ? 'border-indigo-300' : 'border-slate-200'} overflow-hidden shadow-sm">
-                        <button type="button" onclick="openFaqIdx = ${open ? -1 : i}; renderFaq();" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3">
-                            <span class="font-bold text-slate-900 text-sm">${escapeHTML(item.q)}</span>
+                        <button type="button" onclick="openFaqIdx=${open ? -1 : i}; renderFaq();" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3">
+                            <span class="font-bold text-slate-900 text-xs sm:text-sm">${escapeHTML(item.q)}</span>
                             <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform ${open ? 'rotate-180 text-indigo-600' : ''}"></i>
                         </button>
                         ${open ? `<div class="px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3 fade-in">${escapeHTML(item.a)}</div>` : ''}
@@ -1571,179 +1583,6 @@
             renderPricing();
             renderFaq();
         });
-    </script><!-- =========================================================================
-     IC DALAT GLOBAL (en.html) - MÃ PHỤ GẮN LIÊN KẾT SANG /resources.html
-     Cách dùng: Copy toàn bộ đoạn này dán ngay phía trên thẻ </body> ở cuối
-     file en.html gốc (không cần sửa 5 chỗ bên trong mã cũ).
-     Tác dụng:
-       1. Thêm nút "Resources" trên thanh Header Desktop (gọn 1 dòng, không tràn)
-       2. Thêm nút "🎁 Free Resources" trên thanh cuộn Mobile
-       3. Thêm nút "Free Resources & Phrases" ở khu vực Hero đầu trang
-       4. Thêm dòng "Free Practice Hub & Da Lat Phrases" ở Footer
-       5. Chống trùng lặp tuyệt đối nếu dán lại hoặc đã có sẵn link
-       6. Đổi overflow-x-hidden -> overflow-x-clip giúp sticky header mượt hơn
-     ========================================================================= -->
-
-<script>
-(function initIcDalatEnResourcesBridge() {
-    const RESOURCES_PATH = '/resources.html';
-
-    // Hàm kiểm tra phần tử chứa link resources.html đã tồn tại trong phạm vi hay chưa
-    function hasResourcesLink(container) {
-        if (!container || typeof container.querySelector !== 'function') return false;
-        return Boolean(
-            container.querySelector(`a[href*="${RESOURCES_PATH}"], a[data-ic-en-res]`)
-        );
-    }
-
-    // 1. Sửa nhẹ class overflow trên body để thanh sticky header luôn bám đỉnh mượt
-    function polishStickyBody() {
-        try {
-            if (document.body && document.body.classList.contains('overflow-x-hidden')) {
-                document.body.classList.remove('overflow-x-hidden');
-                document.body.classList.add('overflow-x-clip');
-            }
-        } catch (err) {
-            console.warn('Sticky body polish skipped:', err);
-        }
-    }
-
-    // 2. Thêm nút "Resources" vào menu Desktop (<nav>) và giữ gọn 1 dòng ở 1024px+
-    function injectDesktopNavLink() {
-        try {
-            const header = document.querySelector('header');
-            if (!header) return;
-
-            const nav = header.querySelector('nav');
-            if (!nav) return;
-
-            // Khóa không rớt dòng và thu gọn nhẹ khoảng cách giữa các mục
-            nav.classList.remove('gap-1');
-            nav.classList.add('gap-0.5', 'xl:gap-1', 'whitespace-nowrap', 'shrink-0');
-
-            nav.querySelectorAll('a').forEach((link) => {
-                link.classList.remove('px-3');
-                link.classList.add('px-2.5', 'xl:px-3', 'whitespace-nowrap', 'shrink-0');
-            });
-
-            // Thu gọn chữ "Da Lat Camp" thành "Camp" ở màn hình 1024px để đủ chỗ cho "Resources"
-            const campNavLink = nav.querySelector('a[href="#camp"]');
-            if (campNavLink && !campNavLink.dataset.icCompact) {
-                campNavLink.dataset.icCompact = '1';
-                campNavLink.innerHTML = '<span class="hidden xl:inline">Da Lat </span>Camp';
-            }
-
-            // Chỉ hiện nút "Teach With Us" từ màn hình xl trở lên tránh ép thanh menu
-            const applyBtn = header.querySelector('button[onclick*="openTeacherApplyModal"]');
-            if (applyBtn) {
-                applyBtn.classList.remove('lg:inline-flex');
-                applyBtn.classList.add('xl:inline-flex', 'whitespace-nowrap', 'shrink-0');
-            }
-
-            // Đảm bảo cụm nút bên phải và thương hiệu không bị co rớt dòng
-            const topRow = header.firstElementChild;
-            if (topRow) {
-                const rightActions = Array.from(topRow.children).filter((el) => el.tagName === 'DIV').pop();
-                if (rightActions) {
-                    rightActions.classList.add('whitespace-nowrap', 'shrink-0');
-                }
-            }
-
-            // Chèn nút Resources ngay trước mục AI Test (nếu chưa có)
-            if (!hasResourcesLink(nav)) {
-                const resLink = document.createElement('a');
-                resLink.href = RESOURCES_PATH;
-                resLink.dataset.icEnRes = 'nav';
-                resLink.title = 'Free Quizzes, Accent Lab & Da Lat Travel Phrases';
-                resLink.className = 'px-2.5 xl:px-3 py-1.5 rounded-xl text-emerald-700 font-bold hover:bg-white hover:text-emerald-800 whitespace-nowrap shrink-0 transition-all';
-                resLink.textContent = 'Resources';
-
-                const testLink = nav.querySelector('a[href="#test"]');
-                nav.insertBefore(resLink, testLink || null);
-            }
-        } catch (err) {
-            console.warn('Desktop nav Resources injection skipped:', err);
-        }
-    }
-
-    // 3. Thêm nút "🎁 Free Resources" vào thanh cuộn ngang Mobile
-    function injectMobileStripLink() {
-        try {
-            const header = document.querySelector('header');
-            if (!header) return;
-
-            const mobileStrip = Array.from(header.querySelectorAll('div')).find(
-                (el) => el.classList.contains('lg:hidden') && el.querySelector('a[href="#test"]')
-            );
-            if (!mobileStrip || hasResourcesLink(mobileStrip)) return;
-
-            const mLink = document.createElement('a');
-            mLink.href = RESOURCES_PATH;
-            mLink.dataset.icEnRes = 'mobile';
-            mLink.className = 'px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold shrink-0';
-            mLink.textContent = '🎁 Free Resources';
-
-            const mobileTestLink = mobileStrip.querySelector('a[href="#test"]');
-            mobileStrip.insertBefore(mLink, mobileTestLink || null);
-        } catch (err) {
-            console.warn('Mobile strip Resources injection skipped:', err);
-        }
-    }
-
-    // 4. Thêm nút "Free Resources & Phrases" ở khu vực Hero ngay cạnh "Da Lat Study Camp"
-    function injectHeroButton() {
-        try {
-            const heroCampBtn = document.querySelector('main section a[href="#camp"]');
-            if (!heroCampBtn || !heroCampBtn.parentElement) return;
-            const btnWrap = heroCampBtn.parentElement;
-            if (hasResourcesLink(btnWrap)) return;
-
-            const heroResBtn = document.createElement('a');
-            heroResBtn.href = RESOURCES_PATH;
-            heroResBtn.dataset.icEnRes = 'hero';
-            heroResBtn.className = 'inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-sky-400/20 hover:bg-sky-400/30 text-sky-200 font-semibold text-sm border border-sky-300/30 transition-all';
-            heroResBtn.innerHTML = '<i class="fa-solid fa-gift"></i><span>Free Resources &amp; Phrases</span>';
-
-            heroCampBtn.insertAdjacentElement('afterend', heroResBtn);
-        } catch (err) {
-            console.warn('Hero Resources button injection skipped:', err);
-        }
-    }
-
-    // 5. Thêm mục "Free Practice Hub & Da Lat Phrases" vào cột Links & Policies ở Footer
-    function injectFooterLink() {
-        try {
-            const footerList = document.querySelector('footer ul');
-            if (!footerList || hasResourcesLink(footerList)) return;
-
-            const li = document.createElement('li');
-            li.innerHTML = `<a href="${RESOURCES_PATH}" data-ic-en-res="footer" class="hover:text-amber-300">• 🌏 Free Practice Hub &amp; Da Lat Phrases</a>`;
-
-            const firstItem = footerList.firstElementChild;
-            if (firstItem) {
-                firstItem.insertAdjacentElement('afterend', li);
-            } else {
-                footerList.appendChild(li);
-            }
-        } catch (err) {
-            console.warn('Footer Resources link injection skipped:', err);
-        }
-    }
-
-    function bootResourcesBridge() {
-        polishStickyBody();
-        injectDesktopNavLink();
-        injectMobileStripLink();
-        injectHeroButton();
-        injectFooterLink();
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', bootResourcesBridge);
-    } else {
-        bootResourcesBridge();
-    }
-})();
-</script>
+    </script>
 </body>
 </html>
