@@ -1571,6 +1571,179 @@
             renderPricing();
             renderFaq();
         });
-    </script>
+    </script><!-- =========================================================================
+     IC DALAT GLOBAL (en.html) - MÃ PHỤ GẮN LIÊN KẾT SANG /resources.html
+     Cách dùng: Copy toàn bộ đoạn này dán ngay phía trên thẻ </body> ở cuối
+     file en.html gốc (không cần sửa 5 chỗ bên trong mã cũ).
+     Tác dụng:
+       1. Thêm nút "Resources" trên thanh Header Desktop (gọn 1 dòng, không tràn)
+       2. Thêm nút "🎁 Free Resources" trên thanh cuộn Mobile
+       3. Thêm nút "Free Resources & Phrases" ở khu vực Hero đầu trang
+       4. Thêm dòng "Free Practice Hub & Da Lat Phrases" ở Footer
+       5. Chống trùng lặp tuyệt đối nếu dán lại hoặc đã có sẵn link
+       6. Đổi overflow-x-hidden -> overflow-x-clip giúp sticky header mượt hơn
+     ========================================================================= -->
+
+<script>
+(function initIcDalatEnResourcesBridge() {
+    const RESOURCES_PATH = '/resources.html';
+
+    // Hàm kiểm tra phần tử chứa link resources.html đã tồn tại trong phạm vi hay chưa
+    function hasResourcesLink(container) {
+        if (!container || typeof container.querySelector !== 'function') return false;
+        return Boolean(
+            container.querySelector(`a[href*="${RESOURCES_PATH}"], a[data-ic-en-res]`)
+        );
+    }
+
+    // 1. Sửa nhẹ class overflow trên body để thanh sticky header luôn bám đỉnh mượt
+    function polishStickyBody() {
+        try {
+            if (document.body && document.body.classList.contains('overflow-x-hidden')) {
+                document.body.classList.remove('overflow-x-hidden');
+                document.body.classList.add('overflow-x-clip');
+            }
+        } catch (err) {
+            console.warn('Sticky body polish skipped:', err);
+        }
+    }
+
+    // 2. Thêm nút "Resources" vào menu Desktop (<nav>) và giữ gọn 1 dòng ở 1024px+
+    function injectDesktopNavLink() {
+        try {
+            const header = document.querySelector('header');
+            if (!header) return;
+
+            const nav = header.querySelector('nav');
+            if (!nav) return;
+
+            // Khóa không rớt dòng và thu gọn nhẹ khoảng cách giữa các mục
+            nav.classList.remove('gap-1');
+            nav.classList.add('gap-0.5', 'xl:gap-1', 'whitespace-nowrap', 'shrink-0');
+
+            nav.querySelectorAll('a').forEach((link) => {
+                link.classList.remove('px-3');
+                link.classList.add('px-2.5', 'xl:px-3', 'whitespace-nowrap', 'shrink-0');
+            });
+
+            // Thu gọn chữ "Da Lat Camp" thành "Camp" ở màn hình 1024px để đủ chỗ cho "Resources"
+            const campNavLink = nav.querySelector('a[href="#camp"]');
+            if (campNavLink && !campNavLink.dataset.icCompact) {
+                campNavLink.dataset.icCompact = '1';
+                campNavLink.innerHTML = '<span class="hidden xl:inline">Da Lat </span>Camp';
+            }
+
+            // Chỉ hiện nút "Teach With Us" từ màn hình xl trở lên tránh ép thanh menu
+            const applyBtn = header.querySelector('button[onclick*="openTeacherApplyModal"]');
+            if (applyBtn) {
+                applyBtn.classList.remove('lg:inline-flex');
+                applyBtn.classList.add('xl:inline-flex', 'whitespace-nowrap', 'shrink-0');
+            }
+
+            // Đảm bảo cụm nút bên phải và thương hiệu không bị co rớt dòng
+            const topRow = header.firstElementChild;
+            if (topRow) {
+                const rightActions = Array.from(topRow.children).filter((el) => el.tagName === 'DIV').pop();
+                if (rightActions) {
+                    rightActions.classList.add('whitespace-nowrap', 'shrink-0');
+                }
+            }
+
+            // Chèn nút Resources ngay trước mục AI Test (nếu chưa có)
+            if (!hasResourcesLink(nav)) {
+                const resLink = document.createElement('a');
+                resLink.href = RESOURCES_PATH;
+                resLink.dataset.icEnRes = 'nav';
+                resLink.title = 'Free Quizzes, Accent Lab & Da Lat Travel Phrases';
+                resLink.className = 'px-2.5 xl:px-3 py-1.5 rounded-xl text-emerald-700 font-bold hover:bg-white hover:text-emerald-800 whitespace-nowrap shrink-0 transition-all';
+                resLink.textContent = 'Resources';
+
+                const testLink = nav.querySelector('a[href="#test"]');
+                nav.insertBefore(resLink, testLink || null);
+            }
+        } catch (err) {
+            console.warn('Desktop nav Resources injection skipped:', err);
+        }
+    }
+
+    // 3. Thêm nút "🎁 Free Resources" vào thanh cuộn ngang Mobile
+    function injectMobileStripLink() {
+        try {
+            const header = document.querySelector('header');
+            if (!header) return;
+
+            const mobileStrip = Array.from(header.querySelectorAll('div')).find(
+                (el) => el.classList.contains('lg:hidden') && el.querySelector('a[href="#test"]')
+            );
+            if (!mobileStrip || hasResourcesLink(mobileStrip)) return;
+
+            const mLink = document.createElement('a');
+            mLink.href = RESOURCES_PATH;
+            mLink.dataset.icEnRes = 'mobile';
+            mLink.className = 'px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold shrink-0';
+            mLink.textContent = '🎁 Free Resources';
+
+            const mobileTestLink = mobileStrip.querySelector('a[href="#test"]');
+            mobileStrip.insertBefore(mLink, mobileTestLink || null);
+        } catch (err) {
+            console.warn('Mobile strip Resources injection skipped:', err);
+        }
+    }
+
+    // 4. Thêm nút "Free Resources & Phrases" ở khu vực Hero ngay cạnh "Da Lat Study Camp"
+    function injectHeroButton() {
+        try {
+            const heroCampBtn = document.querySelector('main section a[href="#camp"]');
+            if (!heroCampBtn || !heroCampBtn.parentElement) return;
+            const btnWrap = heroCampBtn.parentElement;
+            if (hasResourcesLink(btnWrap)) return;
+
+            const heroResBtn = document.createElement('a');
+            heroResBtn.href = RESOURCES_PATH;
+            heroResBtn.dataset.icEnRes = 'hero';
+            heroResBtn.className = 'inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-sky-400/20 hover:bg-sky-400/30 text-sky-200 font-semibold text-sm border border-sky-300/30 transition-all';
+            heroResBtn.innerHTML = '<i class="fa-solid fa-gift"></i><span>Free Resources &amp; Phrases</span>';
+
+            heroCampBtn.insertAdjacentElement('afterend', heroResBtn);
+        } catch (err) {
+            console.warn('Hero Resources button injection skipped:', err);
+        }
+    }
+
+    // 5. Thêm mục "Free Practice Hub & Da Lat Phrases" vào cột Links & Policies ở Footer
+    function injectFooterLink() {
+        try {
+            const footerList = document.querySelector('footer ul');
+            if (!footerList || hasResourcesLink(footerList)) return;
+
+            const li = document.createElement('li');
+            li.innerHTML = `<a href="${RESOURCES_PATH}" data-ic-en-res="footer" class="hover:text-amber-300">• 🌏 Free Practice Hub &amp; Da Lat Phrases</a>`;
+
+            const firstItem = footerList.firstElementChild;
+            if (firstItem) {
+                firstItem.insertAdjacentElement('afterend', li);
+            } else {
+                footerList.appendChild(li);
+            }
+        } catch (err) {
+            console.warn('Footer Resources link injection skipped:', err);
+        }
+    }
+
+    function bootResourcesBridge() {
+        polishStickyBody();
+        injectDesktopNavLink();
+        injectMobileStripLink();
+        injectHeroButton();
+        injectFooterLink();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootResourcesBridge);
+    } else {
+        bootResourcesBridge();
+    }
+})();
+</script>
 </body>
 </html>
