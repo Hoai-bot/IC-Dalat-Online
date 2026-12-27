@@ -7147,6 +7147,810 @@
         setTimeout(upsertVerifiedRealTeachers, 150);
     }
 })();
+</script><!-- =========================================================================
+     IC DALAT ONLINE - ADD-ON VÁ LỖI TỔNG HỢP CHO CUỐI index.html
+     Cách dùng: Copy toàn bộ đoạn này dán ngay phía trên thẻ </body> ở cuối
+     file index.html gốc (KHÔNG cần xóa các Script 1–9 phía trên).
+     Lưu ý: KHÔNG dán file addon-en-resources-link.html (của en.html) vào đây.
+
+     Danh sách các lỗi thực tế đã được vá tự động:
+       1. Chống tạo mã VietQR "ảo" khi Supabase RPC ic_create_online_payment_order
+          bị lỗi / mất mạng (giữ nguyên dữ liệu form để khách bấm thử lại).
+       2. Chống báo thành công giả khi ic_confirm_online_transfer_reported lỗi
+          (khôi phục số dư localStorage & hiện nút Thử gửi lại xác nhận).
+       3. Chống báo đặt lịch Q&A thành công giả khi ic_create_qa_booking lỗi
+          (mở lại form giữ nguyên nội dung, khôi phục XP & sửa nhãn trạng thái).
+       4. Sửa toast báo xanh giả của Trợ lý AI 24/7 khi gửi Lead thất bại.
+       5. Đồng bộ biến userXp thật + cộng +20 XP (1 lần/câu) ở Quiz Tự học.
+       6. Ảnh VietQR lỗi mạng/adblock tự chuyển sang khung thông tin CK thủ công.
+       7. Cảnh báo sớm lỗi dư dấu chấm trước "@" (VD: diem.gv.@icdalat.vn) khi
+          giáo viên đăng nhập Phòng học Live.
+       8. Thêm nút "💳 Gói học" trên thanh cuộn Mobile (< 640px) & tinh chỉnh
+      10. Thêm 3 hồ sơ Giáo viên thật đã xác thực lên đầu danh sách:
+          • TS. Nguyễn Mạnh Hoài (Đà Lạt / Cao đẳng Đà Lạt, 30+ năm KN) —
+            ảnh `/nguyen-manh-hoai.jpg` (dự phòng `/IMG_2119.JPG` / chữ "NH")
+          • Teacher Gary Ziebarth (US / VN, CELTA, Thạc sĩ Ngôn ngữ Anh)
+          • Cô Nguyễn Quỳnh Anh (VN, BA in English Literature, 4 năm KN,
+            lịch 08:00 T2-4-6 & 14:00 T2-3-4 UTC+7) — ảnh `/quynh%20anh.jpg`
+            (dự phòng `/quynh-anh.jpg` / chữ "QA")
+          (ẩn thông tin riêng tư, gắn viền xanh & nhãn "✓ GV thật").
+     ========================================================================= -->
+
+<script>
+(function initIcDalatIndexAuditHotfix() {
+    if (window.__icIndexHotfixApplied) return;
+    window.__icIndexHotfixApplied = true;
+
+    const PASS_KEY = 'ic_dalat_online_pass_v1';
+    const QA_KEY = 'ic_dalat_qa_tickets_v1';
+    const HOTLINE_TEXT = '0263 3628 629 / 0263 3628 789';
+
+    // Biến theo dõi giao dịch RPC hiện hành để phát hiện lỗi thật từ các hàm trong IIFE đóng
+    let activeGuard = null;
+    const rewardedQuizQuestions = new Set();
+
+    // Tiện ích hiển thị thông báo an toàn (giữ tham chiếu tới hàm showToast gốc)
+    const nativeToast = typeof window.showToast === 'function'
+        ? window.showToast.bind(window)
+        : function () {};
+
+    // Hàm escape chuỗi ngắn gọn chống XSS
+    function esc(str) {
+        if (typeof window.escapeHTML === 'function') return window.escapeHTML(str);
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    // Định dạng điểm XP thống nhất dấu phẩy (khớp với HTML gốc "1,250 XP")
+    function formatXpText(val) {
+        return `${Number(val || 0).toLocaleString('en-US')} XP`;
+    }
+
+    // Đọc số XP hiện đang hiển thị trên DOM
+    function readDomXp() {
+        const el = document.getElementById('portal-xp');
+        if (!el) return 1250;
+        return Number(el.textContent.replace(/[^0-9]/g, '')) || 1250;
+    }
+
+    // Đồng bộ cộng XP cho cả biến global `userXp` (Script 1) lẫn DOM #portal-xp
+    function syncAddXp(delta) {
+        let nextXp = readDomXp() + delta;
+        try {
+            if (typeof userXp === 'number') {
+                userXp += delta;
+                nextXp = userXp;
+            }
+        } catch (err) {
+            console.warn('XP variable sync skipped:', err);
+        }
+        const xpEl = document.getElementById('portal-xp');
+        if (xpEl) xpEl.textContent = formatXpText(nextXp);
+        return nextXp;
+    }
+
+    // Gắn bộ quan sát nhẹ lên window.sb.rpc (giữ nguyên tham số, context `this` và kết quả trả về)
+    function ensureRpcObserver() {
+        try {
+            const client = window.sb;
+            if (!client || typeof client.rpc !== 'function' || client.rpc.__icAuditObserved) return;
+            const origRpc = client.rpc.bind(client);
+
+            const observedRpc = async function (fnName, params) {
+                try {
+                    const res = await origRpc(fnName, params);
+                    if (activeGuard && activeGuard.target === fnName) {
+                        activeGuard.called = true;
+                        activeGuard.ok = Boolean(!res?.error && (res?.data?.ok !== false));
+                        activeGuard.errorMsg = res?.error?.message || '';
+                        activeGuard.params = params || {};
+                        activeGuard.data = res?.data || null;
+                    }
+                    return res;
+                } catch (err) {
+                    if (activeGuard && activeGuard.target === fnName) {
+                        activeGuard.called = true;
+                        activeGuard.ok = false;
+                        activeGuard.errorMsg = err?.message || 'Lỗi kết nối máy chủ';
+                        activeGuard.params = params || {};
+                    }
+                    throw err;
+                }
+            };
+            observedRpc.__icAuditObserved = true;
+            client.rpc = observedRpc;
+        } catch (err) {
+            console.warn('RPC observer skipped:', err);
+        }
+    }
+
+    // Bọc window.showToast để tạm chặn toast báo thành công giả khi RPC thất bại
+    if (typeof window.showToast === 'function' && !window.showToast.__icAuditWrapped) {
+        const wrappedToast = function (msg, type) {
+            if (activeGuard && activeGuard.suppressKeyword) {
+                const text = String(msg || '');
+                if (text.includes(activeGuard.suppressKeyword)) {
+                    activeGuard.sawSuccessToast = true;
+                    if (!activeGuard.called || !activeGuard.ok) {
+                        return;
+                    }
+                }
+            }
+            return nativeToast(msg, type);
+        };
+        wrappedToast.__icAuditWrapped = true;
+        window.showToast = wrappedToast;
+    }
+
+    // =========================================================================
+    // 1. VÁ LUỒNG TẠO ĐƠN VIETQR: KHÔNG HIỆN MÃ QR GIẢ NẾU SUPABASE RPC LỖI
+    // =========================================================================
+    if (typeof window._icPayCreateOrder === 'function' && !window._icPayCreateOrder.__icHotfix) {
+        const origCreateOrder = window._icPayCreateOrder;
+
+        const patchedCreateOrder = async function (e) {
+            ensureRpcObserver();
+
+            const saved = {
+                name: document.getElementById('pay-st-name')?.value || '',
+                phone: document.getElementById('pay-st-phone')?.value || '',
+                note: document.getElementById('pay-st-note')?.value || '',
+                referrer: document.getElementById('pay-st-referrer')?.value || ''
+            };
+
+            const guard = {
+                target: 'ic_create_online_payment_order',
+                suppressKeyword: 'Đã tạo mã VietQR',
+                called: false,
+                ok: false,
+                sawSuccessToast: false,
+                errorMsg: ''
+            };
+            activeGuard = guard;
+
+            try {
+                await origCreateOrder.call(this, e);
+            } finally {
+                activeGuard = null;
+            }
+
+            if ((guard.sawSuccessToast || guard.called) && !guard.ok) {
+                if (typeof window._icPayBackToSelect === 'function') {
+                    window._icPayBackToSelect();
+                }
+                const setVal = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = val;
+                };
+                setVal('pay-st-name', saved.name);
+                setVal('pay-st-phone', saved.phone);
+                setVal('pay-st-note', saved.note);
+                setVal('pay-st-referrer', saved.referrer);
+
+                const form = document.querySelector('#ic-checkout-body form');
+                if (form) {
+                    const oldErr = document.getElementById('ic-hotfix-order-err');
+                    if (oldErr) oldErr.remove();
+                    const box = document.createElement('div');
+                    box.id = 'ic-hotfix-order-err';
+                    box.className = 'p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold leading-relaxed';
+                    box.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-rose-600 mr-1.5"></i>Chưa tạo được mã đơn trên hệ thống (${esc(guard.errorMsg || 'mất kết nối máy chủ')}). Vui lòng <strong>chưa chuyển khoản vội</strong> — hãy bấm thử lại hoặc liên hệ Zalo/Hotline <strong>${HOTLINE_TEXT}</strong> để được tạo đơn trực tiếp ạ!`;
+                    form.insertBefore(box, form.firstChild);
+                }
+                nativeToast('Chưa tạo được đơn VietQR trên hệ thống. Vui lòng thử lại!', 'error');
+            }
+        };
+        patchedCreateOrder.__icHotfix = true;
+        window._icPayCreateOrder = patchedCreateOrder;
+    }
+
+    // =========================================================================
+    // 2. VÁ XÁC NHẬN "TÔI ĐÃ CHUYỂN KHOẢN XONG" + NÚT THỬ GỬI LẠI TRỰC TIẾP
+    // =========================================================================
+    if (typeof window._icPayConfirmTransferred === 'function' && !window._icPayConfirmTransferred.__icHotfix) {
+        const origConfirm = window._icPayConfirmTransferred;
+
+        const patchedConfirm = async function () {
+            ensureRpcObserver();
+            let prevPassRaw = null;
+            try { prevPassRaw = localStorage.getItem(PASS_KEY); } catch (err) {}
+
+            const qrMemoText = document.querySelector('#ic-checkout-body strong.font-mono.text-xs')?.textContent?.trim() || '';
+            const qrCodeGuess = qrMemoText.split(/\s+/)[0] || '';
+
+            const guard = {
+                target: 'ic_confirm_online_transfer_reported',
+                suppressKeyword: 'Đã xác nhận chuyển khoản',
+                called: false,
+                ok: false,
+                sawSuccessToast: false,
+                errorMsg: '',
+                params: {}
+            };
+            activeGuard = guard;
+
+            try {
+                await origConfirm.call(this);
+            } finally {
+                activeGuard = null;
+            }
+
+            if ((guard.sawSuccessToast || guard.called) && !guard.ok) {
+                try {
+                    if (prevPassRaw === null) localStorage.removeItem(PASS_KEY);
+                    else localStorage.setItem(PASS_KEY, prevPassRaw);
+                } catch (err) {}
+
+                const retryCode = guard.params?.p_order_code || qrCodeGuess;
+                const retryPhone = guard.params?.p_phone || '';
+
+                const body = document.getElementById('ic-checkout-body');
+                if (body) {
+                    const badge = body.querySelector('span.rounded-full');
+                    if (badge && /ĐÃ GHI NHẬN THANH TOÁN/i.test(badge.textContent || '')) {
+                        badge.className = 'px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold';
+                        badge.textContent = '⚠️ CHƯA GỬI ĐƯỢC THÔNG BÁO LÊN CMS — VUI LÒNG THỬ LẠI';
+                    }
+
+                    const retryWrap = document.createElement('div');
+                    retryWrap.id = 'ic-hotfix-confirm-retry';
+                    retryWrap.className = 'p-3.5 rounded-2xl bg-amber-50 border border-amber-200 max-w-md mx-auto text-xs text-amber-950 space-y-2.5';
+                    retryWrap.innerHTML = `
+                        <p class="font-semibold leading-relaxed">Hệ thống tạm thời chưa nhận được tín hiệu báo chuyển khoản (${esc(guard.errorMsg || 'mất kết nối')}). Đơn hàng của bạn vẫn có thể đối soát theo mã <strong>#${esc(retryCode)}</strong> hoặc gọi <strong>${HOTLINE_TEXT}</strong>.</p>
+                        ${retryCode && retryPhone ? `<button type="button" id="ic-hotfix-retry-confirm-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs shadow-sm">Thử gửi lại xác nhận</button>` : ''}
+                    `;
+                    body.appendChild(retryWrap);
+
+                    const retryBtn = document.getElementById('ic-hotfix-retry-confirm-btn');
+                    if (retryBtn) {
+                        retryBtn.addEventListener('click', async () => {
+                            retryBtn.disabled = true;
+                            retryBtn.textContent = 'Đang gửi lại...';
+                            try {
+                                const client = window.sb;
+                                if (!client) throw new Error('Chưa kết nối Supabase');
+                                const { error } = await client.rpc('ic_confirm_online_transfer_reported', {
+                                    p_order_code: retryCode,
+                                    p_phone: retryPhone
+                                });
+                                if (error) throw error;
+                                retryWrap.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 max-w-md mx-auto text-xs text-emerald-900 font-bold';
+                                retryWrap.textContent = '✅ Đã gửi thông báo đối soát thành công về IC Dalat CMS & Telegram!';
+                                nativeToast('Đã gửi lại xác nhận chuyển khoản thành công! 🎉');
+                            } catch (err) {
+                                retryBtn.disabled = false;
+                                retryBtn.textContent = 'Thử gửi lại xác nhận';
+                                nativeToast('Vẫn chưa gửi được, bạn vui lòng nhắn Zalo/Hotline kèm mã #' + retryCode, 'error');
+                            }
+                        });
+                    }
+                }
+                nativeToast('Chưa gửi được xác nhận lên CMS — hãy bấm Thử gửi lại hoặc nhắn Hotline!', 'error');
+            }
+        };
+        patchedConfirm.__icHotfix = true;
+        window._icPayConfirmTransferred = patchedConfirm;
+    }
+
+    // =========================================================================
+    // 3. VÁ ĐẶT LỊCH Q&A 15P/30P: KHÔNG BÁO GIẢ + ĐỒNG BỘ BIẾN userXp THẬT
+    // =========================================================================
+    if (typeof window._ssSubmitQaBooking === 'function' && !window._ssSubmitQaBooking.__icHotfix) {
+        const origSubmitQa = window._ssSubmitQaBooking;
+
+        const patchedSubmitQa = async function (e) {
+            ensureRpcObserver();
+
+            let prevTicketsRaw = null;
+            try { prevTicketsRaw = localStorage.getItem(QA_KEY); } catch (err) {}
+            const prevXpText = document.getElementById('portal-xp')?.textContent || '1,250 XP';
+            const saved = {
+                name: document.getElementById('qa-student-name')?.value || '',
+                phone: document.getElementById('qa-student-phone')?.value || '',
+                question: document.getElementById('qa-question-text')?.value || '',
+                topic: document.getElementById('qa-lesson-topic')?.value || '',
+                lessonId: document.getElementById('qa-lesson-id')?.value || '',
+                slot: document.getElementById('qa-slot-display')?.value || '',
+                attachment: document.getElementById('qa-attachment-url')?.value || '',
+                duration: document.querySelector('input[name="qa-duration"]:checked')?.value || '15'
+            };
+
+            const guard = {
+                target: 'ic_create_qa_booking',
+                suppressKeyword: 'Đã lưu phiếu hỏi đáp',
+                called: false,
+                ok: false,
+                sawSuccessToast: false,
+                errorMsg: ''
+            };
+            activeGuard = guard;
+
+            try {
+                await origSubmitQa.call(this, e);
+            } finally {
+                activeGuard = null;
+            }
+
+            if (guard.called && guard.ok) {
+                try {
+                    if (typeof userXp === 'number') {
+                        userXp += 30;
+                        const xpEl = document.getElementById('portal-xp');
+                        if (xpEl) xpEl.textContent = formatXpText(userXp);
+                    }
+                } catch (err) {}
+                return;
+            }
+
+            if ((guard.sawSuccessToast || guard.called) && !guard.ok) {
+                const xpEl = document.getElementById('portal-xp');
+                if (xpEl) xpEl.textContent = prevXpText;
+                try {
+                    if (prevTicketsRaw === null) localStorage.removeItem(QA_KEY);
+                    else localStorage.setItem(QA_KEY, prevTicketsRaw);
+                } catch (err) {}
+
+                document.querySelectorAll('#ss-qa-tickets-list span').forEach((sp) => {
+                    if (/Đã lưu cục bộ/i.test(sp.textContent || '')) {
+                        sp.className = 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold';
+                        sp.textContent = 'Chưa gửi được CRM';
+                    }
+                });
+
+                if (typeof window._ssOpenQaModal === 'function') {
+                    window._ssOpenQaModal(saved.topic, saved.lessonId || null);
+                }
+                const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+                setVal('qa-student-name', saved.name);
+                setVal('qa-student-phone', saved.phone);
+                setVal('qa-question-text', saved.question);
+                setVal('qa-slot-display', saved.slot);
+                setVal('qa-attachment-url', saved.attachment);
+                const radio = document.querySelector(`input[name="qa-duration"][value="${saved.duration}"]`);
+                if (radio) radio.checked = true;
+
+                nativeToast(
+                    `Chưa gửi được lịch Q&A lên hệ thống (${guard.errorMsg || 'lỗi kết nối'}). Vui lòng thử lại hoặc gọi ${HOTLINE_TEXT}!`,
+                    'error'
+                );
+            }
+        };
+        patchedSubmitQa.__icHotfix = true;
+        window._ssSubmitQaBooking = patchedSubmitQa;
+    }
+
+    // Cộng thật +20 XP (chống bấm lặp nhiều lần cùng 1 câu) khi làm Quiz Góc Tự học
+    if (typeof window._ssPickQuiz === 'function' && !window._ssPickQuiz.__icHotfix) {
+        const origPickQuiz = window._ssPickQuiz;
+        const patchedPickQuiz = function (qid, ok) {
+            const result = origPickQuiz.call(this, qid, ok);
+            if (ok) {
+                const title = document.getElementById('ss-player-title')?.textContent?.trim() || 'lesson';
+                const uniqueKey = `${title}::${qid}`;
+                if (!rewardedQuizQuestions.has(uniqueKey)) {
+                    rewardedQuizQuestions.add(uniqueKey);
+                    syncAddXp(20);
+                }
+            }
+            return result;
+        };
+        patchedPickQuiz.__icHotfix = true;
+        window._ssPickQuiz = patchedPickQuiz;
+    }
+
+    // =========================================================================
+    // 4. VÁ TOAST BÁO XANH GIẢ CỦA TRỢ LÝ AI TUYỂN SINH 24/7
+    // =========================================================================
+    if (typeof window._icAgentSubmitLead === 'function' && !window._icAgentSubmitLead.__icHotfix) {
+        const origAgentSubmit = window._icAgentSubmitLead;
+        const patchedAgentSubmit = async function (e) {
+            ensureRpcObserver();
+            const guard = {
+                target: 'ic_submit_placement_lead',
+                suppressKeyword: 'Đã gửi yêu cầu tư vấn về IC Dalat CRM',
+                called: false,
+                ok: false,
+                sawSuccessToast: false,
+                errorMsg: ''
+            };
+            activeGuard = guard;
+
+            try {
+                await origAgentSubmit.call(this, e);
+            } finally {
+                activeGuard = null;
+            }
+
+            if ((guard.sawSuccessToast || guard.called) && !guard.ok) {
+                nativeToast(`Tạm chưa lưu được online — Anh/Chị gọi giúp Hotline ${HOTLINE_TEXT} nhé!`, 'error');
+            }
+        };
+        patchedAgentSubmit.__icHotfix = true;
+        window._icAgentSubmitLead = patchedAgentSubmit;
+    }
+
+    // =========================================================================
+    // 5. CẢNH BÁO SỚM LỖI DƯ DẤU CHẤM ".@" KHI GIÁO VIÊN ĐĂNG NHẬP PHÒNG HỌC
+    // =========================================================================
+    if (typeof window._lcSubmitLogin === 'function' && !window._lcSubmitLogin.__icHotfix) {
+        const origLogin = window._lcSubmitLogin;
+        const patchedLogin = async function (e) {
+            const emailEl = document.getElementById('lc-login-email');
+            const errEl = document.getElementById('lc-login-err');
+            const rawEmail = (emailEl?.value || '').trim().toLowerCase();
+
+            if (rawEmail.includes('.@')) {
+                if (e && typeof e.preventDefault === 'function') e.preventDefault();
+                const fixed = rawEmail.replace(/\.+@/g, '@');
+                if (errEl) {
+                    errEl.textContent = `Email bị dư dấu chấm trước "@"! Hãy sửa thành: ${fixed}`;
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+            if (emailEl) emailEl.value = rawEmail;
+            return origLogin.call(this, e);
+        };
+        patchedLogin.__icHotfix = true;
+        window._lcSubmitLogin = patchedLogin;
+    }
+
+    // =========================================================================
+    // 6. FALLBACK ẢNH MÃ VIETQR (NẾU MẠNG / ADBLOCK CHẶN img.vietqr.io)
+    // =========================================================================
+    function attachQrImageFallback() {
+        const qrImg = document.querySelector('#ic-checkout-body img[alt="Mã VietQR IC Dalat"]');
+        if (!qrImg || qrImg.dataset.icFallbackBound === '1') return;
+        qrImg.dataset.icFallbackBound = '1';
+        qrImg.addEventListener('error', () => {
+            const holder = qrImg.parentElement;
+            if (!holder) return;
+            holder.innerHTML = `
+                <div class="w-48 sm:w-52 py-6 px-3 text-center space-y-2 text-xs text-slate-700">
+                    <i class="fa-solid fa-building-columns text-3xl text-sky-600"></i>
+                    <p class="font-extrabold text-slate-900">Không tải được ảnh QR</p>
+                    <p class="text-[11px] text-slate-500">Vui lòng chuyển khoản thủ công theo <strong>Số TK VietinBank 114002975689</strong> &amp; Nội dung CK bên cạnh.</p>
+                </div>
+            `;
+        });
+    }
+
+    // =========================================================================
+    // 7. TINH CHỈNH HEADER GỌN ĐẸP (360px & 768px) + THÊM NÚT "GÓI HỌC" MOBILE
+    // =========================================================================
+    function polishResponsiveHeader() {
+        try {
+            const header = document.querySelector('header');
+            if (!header) return;
+
+            const brandName = Array.from(header.querySelectorAll('button[onclick="navigateView(\'home\')"] span'))
+                .find((sp) => /IC Dalat Online/i.test(sp.textContent || ''));
+            if (brandName) {
+                brandName.classList.add('truncate');
+                if (brandName.parentElement) brandName.parentElement.classList.add('min-w-0');
+            }
+
+            const nav = header.querySelector('nav');
+            if (nav) {
+                nav.querySelectorAll('button[data-nav]').forEach((btn) => {
+                    btn.classList.remove('px-2');
+                    btn.classList.add('px-1.5', 'lg:px-2', 'xl:px-3');
+                });
+            }
+
+            const mobileStrip = header.querySelector('.md\\:hidden');
+            if (mobileStrip && !document.getElementById('mobile-btn-pricing')) {
+                const mPayBtn = document.createElement('button');
+                mPayBtn.id = 'mobile-btn-pricing';
+                mPayBtn.type = 'button';
+                mPayBtn.className = 'sm:hidden px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0 whitespace-nowrap bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold';
+                mPayBtn.innerHTML = '<i class="fa-solid fa-qrcode"></i><span>Gói học</span>';
+                mPayBtn.addEventListener('click', () => {
+                    if (typeof window.openIcCheckoutModal === 'function') {
+                        window.openIcCheckoutModal('selfstudy');
+                    }
+                });
+                const mTest = mobileStrip.querySelector('button[data-nav-mobile="test"]');
+                mobileStrip.insertBefore(mPayBtn, mTest || null);
+            }
+        } catch (err) {
+            console.warn('Header polish skipped:', err);
+        }
+    }
+
+    function bootHotfix() {
+        ensureRpcObserver();
+        polishResponsiveHeader();
+        setTimeout(polishResponsiveHeader, 220);
+        setTimeout(polishResponsiveHeader, 650);
+
+        if (window.MutationObserver && document.body) {
+            new MutationObserver(() => {
+                attachQrImageFallback();
+            }).observe(document.body, { childList: true, subtree: true });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootHotfix);
+    } else {
+        bootHotfix();
+    }
+})();
+</script>
+
+<!-- =========================================================================
+     8. KHỐI ĐỘC LẬP CẬP NHẬT GIÁO VIÊN THẬT: TS. NGUYỄN MẠNH HOÀI (CÓ ẢNH),
+        TEACHER GARY ZIEBARTH & CÔ NGUYỄN QUỲNH ANH (CÓ ẢNH + LỊCH THẬT)
+        (Dùng cờ riêng __icVerifiedRealTeachersAppliedV4 — hoạt động độc lập
+         kể cả khi phía trên còn sót bản addon-va-loi-index.html cũ)
+        Ảnh chân dung trên GitHub (thư mục gốc cùng cấp index.html & en.html):
+          • TS. Nguyễn Mạnh Hoài: `nguyen-manh-hoai.jpg` hoặc `IMG_2119.JPG`
+          • Cô Nguyễn Quỳnh Anh: `quynh anh.jpg` (hoặc `quynh-anh.jpg`)
+        Nếu ảnh chưa tải lên sẽ tự hiện chữ viết tắt ("NH" / "QA").
+     ========================================================================= -->
+<script>
+(function initIcDalatVerifiedRealTeachersV4() {
+    if (window.__icVerifiedRealTeachersAppliedV4) return;
+    window.__icVerifiedRealTeachersAppliedV4 = true;
+
+    const REAL_TEACHER_IDS = [
+        't_dr_nguyen_manh_hoai',
+        't_gary_ziebarth',
+        't_nguyen_quynh_anh'
+    ];
+
+    // Gắn ảnh chân dung thật vào khung avatar (tự thử ảnh dự phòng rồi về chữ viết tắt nếu chưa tải ảnh)
+    function mountAvatarIntoBox(avatarBox, teacher, sizeClasses) {
+        if (!avatarBox || !teacher || !teacher.avatarUrl) return;
+        if (avatarBox.querySelector('img[data-ic-avatar="1"]')) return;
+
+        avatarBox.className = `relative overflow-hidden ${sizeClasses} bg-gradient-to-br ${teacher.avatarBg || 'from-indigo-700 to-emerald-600'} text-white font-black text-base flex items-center justify-center shadow-sm shrink-0`;
+
+        const img = document.createElement('img');
+        img.src = teacher.avatarUrl;
+        img.alt = teacher.name;
+        img.loading = 'lazy';
+        img.dataset.icAvatar = '1';
+        img.className = `absolute inset-0 w-full h-full object-cover ${teacher.avatarPos || 'object-center'}`;
+
+        img.addEventListener('error', () => {
+            if (teacher.avatarFallback && !img.dataset.triedAlt) {
+                img.dataset.triedAlt = '1';
+                img.src = teacher.avatarFallback;
+                return;
+            }
+            img.remove();
+        });
+
+        avatarBox.appendChild(img);
+    }
+
+    // Gắn ảnh chân dung, nhãn "✓ GV thật" & cập nhật số đếm "Tất cả (8 GV)"
+    function decorateRealTeacherBadges() {
+        try {
+            const grid = document.getElementById('teachers-grid');
+            if (!grid) return;
+
+            const allBtn = document.querySelector('.tier-btn[data-tier="all"]');
+            if (allBtn && typeof GLOBAL_TEACHERS !== 'undefined' && Array.isArray(GLOBAL_TEACHERS)) {
+                allBtn.textContent = `Tất cả (${GLOBAL_TEACHERS.length} GV)`;
+            }
+
+            REAL_TEACHER_IDS.forEach((id) => {
+                const btn = grid.querySelector(`button[onclick="openBookingModal('${id}')"]`);
+                const card = btn ? btn.closest('div.bg-white') : null;
+                if (!card) return;
+
+                card.classList.remove('border-slate-200/80');
+                card.classList.add('border-emerald-300', 'ring-1', 'ring-emerald-200/70');
+                card.querySelectorAll('span').forEach((sp) => {
+                    if ((sp.textContent || '').trim() === '★ Mới') {
+                        sp.className = 'px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold shrink-0';
+                        sp.textContent = '✓ GV thật';
+                    }
+                });
+
+                if (typeof GLOBAL_TEACHERS !== 'undefined' && Array.isArray(GLOBAL_TEACHERS)) {
+                    const teacher = GLOBAL_TEACHERS.find((t) => t.id === id);
+                    const avatarBox = card.querySelector('div.bg-gradient-to-br');
+                    if (teacher && teacher.avatarUrl && avatarBox) {
+                        mountAvatarIntoBox(avatarBox, teacher, 'w-14 h-14 rounded-2xl ring-2 ring-emerald-200');
+                    }
+                }
+            });
+        } catch (err) {
+            console.warn('Real teacher badge/avatar decoration skipped:', err);
+        }
+    }
+
+    // Gắn ảnh chân dung thật vào khung tóm tắt trong popup Đặt lịch học 1-1
+    function decorateBookingModalAvatar(teacherId) {
+        try {
+            if (typeof GLOBAL_TEACHERS === 'undefined' || !Array.isArray(GLOBAL_TEACHERS)) return;
+            const teacher = GLOBAL_TEACHERS.find((t) => t.id === teacherId);
+            if (!teacher || !teacher.avatarUrl) return;
+            const summary = document.getElementById('booking-teacher-summary');
+            const avatarBox = summary ? summary.querySelector('div.bg-gradient-to-br') : null;
+            if (avatarBox) {
+                mountAvatarIntoBox(avatarBox, teacher, 'w-12 h-12 rounded-xl ring-2 ring-emerald-200');
+            }
+        } catch (err) {
+            console.warn('Booking modal avatar decoration skipped:', err);
+        }
+    }
+
+    // Bọc renderTeachersGrid & openBookingModal để giữ nguyên ảnh và nhãn khi lọc hoặc đổi múi giờ
+    function wrapTeacherRenderers() {
+        try {
+            if (typeof window.renderTeachersGrid === 'function' && !window.renderTeachersGrid.__icRealTeacherWrappedV5) {
+                const origRenderTeachers = window.renderTeachersGrid;
+                const wrappedRenderTeachers = function () {
+                    const res = origRenderTeachers.apply(this, arguments);
+                    decorateRealTeacherBadges();
+                    return res;
+                };
+                wrappedRenderTeachers.__icRealTeacherWrappedV5 = true;
+                window.renderTeachersGrid = wrappedRenderTeachers;
+            }
+
+            if (typeof window.openBookingModal === 'function' && !window.openBookingModal.__icRealTeacherBookingWrappedV4) {
+                const origBooking = window.openBookingModal;
+                const wrappedBooking = function (teacherId) {
+                    const res = origBooking.apply(this, arguments);
+                    decorateBookingModalAvatar(teacherId);
+                    return res;
+                };
+                wrappedBooking.__icRealTeacherBookingWrappedV4 = true;
+                window.openBookingModal = wrappedBooking;
+            }
+        } catch (err) {
+            console.warn('Wrap teacher renderers skipped:', err);
+        }
+    }
+
+    // Chèn hoặc cập nhật đủ 3 GV thật theo đúng thứ tự đầu danh sách (không trùng lặp)
+    function upsertVerifiedRealTeachers() {
+        try {
+            if (typeof GLOBAL_TEACHERS === 'undefined' || !Array.isArray(GLOBAL_TEACHERS)) return false;
+
+            const makeSlotIso = (days, utcHour) => {
+                if (typeof makeUpcomingUtcISO === 'function') {
+                    return makeUpcomingUtcISO(days, utcHour);
+                }
+                const now = new Date();
+                return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + days, utcHour, 0, 0)).toISOString();
+            };
+
+            // Tính chính xác ngày gần nhất sắp tới theo thứ trong tuần (1=T2, 2=T3, 3=T4, 5=T6) và giờ UTC
+            // Lưu ý: 08:00 UTC+7 = 01:00 UTC | 14:00 UTC+7 = 07:00 UTC (cùng ngày)
+            const makeNextWeekdayUtcISO = (targetUtcDay, utcHour) => {
+                const now = new Date();
+                const diff = (targetUtcDay - now.getUTCDay() + 7) % 7;
+                const candidate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + diff, utcHour, 0, 0));
+                if (candidate.getTime() <= now.getTime()) {
+                    candidate.setUTCDate(candidate.getUTCDate() + 7);
+                }
+                return candidate.toISOString();
+            };
+
+            const REAL_TEACHERS = [
+                {
+                    id: 't_dr_nguyen_manh_hoai',
+                    name: 'TS. Nguyễn Mạnh Hoài',
+                    flag: '🇻🇳',
+                    country: 'Đà Lạt, Việt Nam • Cao đẳng Đà Lạt',
+                    tier: 'vn',
+                    tierLabel: 'GV Việt Nam • Đã xác thực',
+                    cert: 'TS. Giáo dục Ngôn ngữ • 30+ năm KN',
+                    specialty: 'Giảng viên CĐ Đà Lạt • Nền tảng, Giao tiếp & Học thuật',
+                    rating: 'Mới',
+                    priceLabel: 'Chuyên gia (Liên hệ)',
+                    avatarBg: 'from-indigo-700 to-emerald-600',
+                    initials: 'NH',
+                    avatarUrl: '/nguyen-manh-hoai.jpg',
+                    avatarFallback: '/IMG_2119.JPG',
+                    avatarPos: 'object-[62%_18%]',
+                    utcIsoSlots: [
+                        makeSlotIso(1, 11),
+                        makeSlotIso(1, 12),
+                        makeSlotIso(1, 13)
+                    ]
+                },
+                {
+                    id: 't_gary_ziebarth',
+                    name: 'Teacher Gary Ziebarth',
+                    flag: '🇺🇸',
+                    country: 'Hoa Kỳ (UTC-5) • Việt Nam',
+                    tier: 'native',
+                    tierLabel: 'GV Bản ngữ (US) • Đã xác thực',
+                    cert: 'CELTA • Thạc sĩ Ngôn ngữ Anh',
+                    specialty: 'Tiếng Anh bản xứ, Giao tiếp & Học thuật',
+                    rating: 'Mới',
+                    priceLabel: 'Cao cấp (Native)',
+                    avatarBg: 'from-blue-600 to-indigo-700',
+                    initials: 'GZ',
+                    utcIsoSlots: [
+                        makeSlotIso(1, 11),
+                        makeSlotIso(1, 12),
+                        makeSlotIso(1, 13)
+                    ]
+                },
+                {
+                    id: 't_nguyen_quynh_anh',
+                    name: 'Cô Nguyễn Quỳnh Anh',
+                    flag: '🇻🇳',
+                    country: 'Việt Nam (UTC+7)',
+                    tier: 'vn',
+                    tierLabel: 'GV Việt Nam • Đã xác thực',
+                    cert: 'BA in English Literature • 4 năm KN',
+                    specialty: 'Phonics cho bé, Teens, Mất gốc & Nền tảng (T2-4-6: 08:00 • T2-3-4: 14:00)',
+                    rating: 'Mới',
+                    priceLabel: 'Tiêu chuẩn (VNĐ)',
+                    avatarBg: 'from-pink-500 to-indigo-600',
+                    initials: 'QA',
+                    avatarUrl: '/quynh%20anh.jpg',
+                    avatarFallback: '/quynh-anh.jpg',
+                    avatarPos: 'object-[50%_30%]',
+                    utcIsoSlots: [
+                        makeNextWeekdayUtcISO(1, 1), // T2 08:00 UTC+7
+                        makeNextWeekdayUtcISO(1, 7), // T2 14:00 UTC+7
+                        makeNextWeekdayUtcISO(2, 7), // T3 14:00 UTC+7
+                        makeNextWeekdayUtcISO(3, 1), // T4 08:00 UTC+7
+                        makeNextWeekdayUtcISO(3, 7), // T4 14:00 UTC+7
+                        makeNextWeekdayUtcISO(5, 1)  // T6 08:00 UTC+7
+                    ].sort()
+                }
+            ];
+
+            let changed = false;
+            const alreadyOrdered = REAL_TEACHERS.every(
+                (r, idx) =>
+                    GLOBAL_TEACHERS[idx] &&
+                    GLOBAL_TEACHERS[idx].id === r.id &&
+                    GLOBAL_TEACHERS[idx].avatarUrl === r.avatarUrl &&
+                    GLOBAL_TEACHERS[idx].utcIsoSlots?.length === r.utcIsoSlots.length
+            );
+
+            if (!alreadyOrdered) {
+                for (let i = GLOBAL_TEACHERS.length - 1; i >= 0; i--) {
+                    const t = GLOBAL_TEACHERS[i];
+                    const isSame = REAL_TEACHERS.some(
+                        (r) => r.id === t.id || String(t.name || '').toLowerCase() === r.name.toLowerCase()
+                    );
+                    if (isSame) GLOBAL_TEACHERS.splice(i, 1);
+                }
+                GLOBAL_TEACHERS.unshift(...REAL_TEACHERS);
+                changed = true;
+            }
+
+            wrapTeacherRenderers();
+            if (changed && document.getElementById('teachers-grid') && typeof window.renderTeachersGrid === 'function') {
+                window.renderTeachersGrid();
+            } else {
+                decorateRealTeacherBadges();
+            }
+            return true;
+        } catch (err) {
+            console.warn('Upsert verified real teachers skipped:', err);
+            return false;
+        }
+    }
+
+    upsertVerifiedRealTeachers();
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            upsertVerifiedRealTeachers();
+            setTimeout(upsertVerifiedRealTeachers, 150);
+        });
+    } else {
+        setTimeout(upsertVerifiedRealTeachers, 150);
+    }
+})();
 </script>
 </body>
 </html>
