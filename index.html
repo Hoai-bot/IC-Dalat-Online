@@ -4520,6 +4520,550 @@
         bootCheckoutAddon();
     }
 })();
+</script><!-- =========================================================================
+     IC DALAT ONLINE - ADD-ON VÁ LỖI TỔNG HỢP CHO CUỐI index.html
+     Cách dùng: Copy toàn bộ đoạn này dán ngay phía trên thẻ </body> ở cuối
+     file index.html gốc (KHÔNG cần xóa các Script 1–9 phía trên).
+     Lưu ý: KHÔNG dán file addon-en-resources-link.html (của en.html) vào đây.
+
+     Danh sách các lỗi thực tế đã được vá tự động:
+       1. Chống tạo mã VietQR "ảo" khi Supabase RPC ic_create_online_payment_order
+          bị lỗi / mất mạng (giữ nguyên dữ liệu form để khách bấm thử lại).
+       2. Chống báo thành công giả khi ic_confirm_online_transfer_reported lỗi
+          (khôi phục số dư localStorage & hiện nút Thử gửi lại xác nhận).
+       3. Chống báo đặt lịch Q&A thành công giả khi ic_create_qa_booking lỗi
+          (mở lại form giữ nguyên nội dung, khôi phục XP & sửa nhãn trạng thái).
+       4. Sửa toast báo xanh giả của Trợ lý AI 24/7 khi gửi Lead thất bại.
+       5. Đồng bộ biến userXp thật + cộng +20 XP (1 lần/câu) ở Quiz Tự học.
+       6. Ảnh VietQR lỗi mạng/adblock tự chuyển sang khung thông tin CK thủ công.
+       7. Cảnh báo sớm lỗi dư dấu chấm trước "@" (VD: diem.gv.@icdalat.vn) khi
+          giáo viên đăng nhập Phòng học Live.
+       8. Thêm nút "💳 Gói học" trên thanh cuộn Mobile (< 640px) & tinh chỉnh
+          Header gọn đẹp trên điện thoại 360px lẫn iPad dọc 768px.
+       9. Chống trùng lặp tuyệt đối & bọc try/catch an toàn cho mọi hook.
+     ========================================================================= -->
+
+<script>
+(function initIcDalatIndexAuditHotfix() {
+    if (window.__icIndexHotfixApplied) return;
+    window.__icIndexHotfixApplied = true;
+
+    const PASS_KEY = 'ic_dalat_online_pass_v1';
+    const QA_KEY = 'ic_dalat_qa_tickets_v1';
+    const HOTLINE_TEXT = '0263 3628 629 / 0263 3628 789';
+
+    // Biến theo dõi giao dịch RPC hiện hành để phát hiện lỗi thật từ các hàm trong IIFE đóng
+    let activeGuard = null;
+    const rewardedQuizQuestions = new Set();
+
+    // Tiện ích hiển thị thông báo an toàn (giữ tham chiếu tới hàm showToast gốc)
+    const nativeToast = typeof window.showToast === 'function'
+        ? window.showToast.bind(window)
+        : function () {};
+
+    // Hàm escape chuỗi ngắn gọn chống XSS
+    function esc(str) {
+        if (typeof window.escapeHTML === 'function') return window.escapeHTML(str);
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    // Định dạng điểm XP thống nhất dấu phẩy (khớp với HTML gốc "1,250 XP")
+    function formatXpText(val) {
+        return `${Number(val || 0).toLocaleString('en-US')} XP`;
+    }
+
+    // Đọc số XP hiện đang hiển thị trên DOM
+    function readDomXp() {
+        const el = document.getElementById('portal-xp');
+        if (!el) return 1250;
+        return Number(el.textContent.replace(/[^0-9]/g, '')) || 1250;
+    }
+
+    // Đồng bộ cộng XP cho cả biến global `userXp` (Script 1) lẫn DOM #portal-xp
+    function syncAddXp(delta) {
+        let nextXp = readDomXp() + delta;
+        try {
+            // `let userXp` ở classic <script> nằm trong global lexical scope nên truy cập trực tiếp được
+            if (typeof userXp === 'number') {
+                userXp += delta;
+                nextXp = userXp;
+            }
+        } catch (err) {
+            console.warn('XP variable sync skipped:', err);
+        }
+        const xpEl = document.getElementById('portal-xp');
+        if (xpEl) xpEl.textContent = formatXpText(nextXp);
+        return nextXp;
+    }
+
+    // Gắn bộ quan sát nhẹ lên window.sb.rpc (giữ nguyên tham số, context `this` và kết quả trả về)
+    function ensureRpcObserver() {
+        try {
+            const client = window.sb;
+            if (!client || typeof client.rpc !== 'function' || client.rpc.__icAuditObserved) return;
+            const origRpc = client.rpc.bind(client);
+
+            const observedRpc = async function (fnName, params) {
+                try {
+                    const res = await origRpc(fnName, params);
+                    if (activeGuard && activeGuard.target === fnName) {
+                        activeGuard.called = true;
+                        activeGuard.ok = Boolean(!res?.error && (res?.data?.ok !== false));
+                        activeGuard.errorMsg = res?.error?.message || '';
+                        activeGuard.params = params || {};
+                        activeGuard.data = res?.data || null;
+                    }
+                    return res;
+                } catch (err) {
+                    if (activeGuard && activeGuard.target === fnName) {
+                        activeGuard.called = true;
+                        activeGuard.ok = false;
+                        activeGuard.errorMsg = err?.message || 'Lỗi kết nối máy chủ';
+                        activeGuard.params = params || {};
+                    }
+                    throw err;
+                }
+            };
+            observedRpc.__icAuditObserved = true;
+            client.rpc = observedRpc;
+        } catch (err) {
+            console.warn('RPC observer skipped:', err);
+        }
+    }
+
+    // Bọc window.showToast để tạm chặn toast báo thành công giả khi RPC thất bại
+    if (typeof window.showToast === 'function' && !window.showToast.__icAuditWrapped) {
+        const wrappedToast = function (msg, type) {
+            if (activeGuard && activeGuard.suppressKeyword) {
+                const text = String(msg || '');
+                if (text.includes(activeGuard.suppressKeyword)) {
+                    activeGuard.sawSuccessToast = true;
+                    // Chặn hiển thị tạm thời, wrapper bên dưới sẽ quyết định hiện xanh hoặc đỏ thật
+                    if (!activeGuard.called || !activeGuard.ok) {
+                        return;
+                    }
+                }
+            }
+            return nativeToast(msg, type);
+        };
+        wrappedToast.__icAuditWrapped = true;
+        window.showToast = wrappedToast;
+    }
+
+    // =========================================================================
+    // 1. VÁ LUỒNG TẠO ĐƠN VIETQR: KHÔNG HIỆN MÃ QR GIẢ NẾU SUPABASE RPC LỖI
+    // =========================================================================
+    if (typeof window._icPayCreateOrder === 'function' && !window._icPayCreateOrder.__icHotfix) {
+        const origCreateOrder = window._icPayCreateOrder;
+
+        const patchedCreateOrder = async function (e) {
+            ensureRpcObserver();
+
+            // Lưu lại dữ liệu khách đã nhập để khôi phục nếu RPC lỗi
+            const saved = {
+                name: document.getElementById('pay-st-name')?.value || '',
+                phone: document.getElementById('pay-st-phone')?.value || '',
+                note: document.getElementById('pay-st-note')?.value || '',
+                referrer: document.getElementById('pay-st-referrer')?.value || ''
+            };
+
+            const guard = {
+                target: 'ic_create_online_payment_order',
+                suppressKeyword: 'Đã tạo mã VietQR',
+                called: false,
+                ok: false,
+                sawSuccessToast: false,
+                errorMsg: ''
+            };
+            activeGuard = guard;
+
+            try {
+                await origCreateOrder.call(this, e);
+            } finally {
+                activeGuard = null;
+            }
+
+            // Chỉ can thiệp khi form đã vượt qua kiểm tra đầu vào nhưng tạo đơn cloud thất bại
+            if ((guard.sawSuccessToast || guard.called) && !guard.ok) {
+                if (typeof window._icPayBackToSelect === 'function') {
+                    window._icPayBackToSelect();
+                }
+                const setVal = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = val;
+                };
+                setVal('pay-st-name', saved.name);
+                setVal('pay-st-phone', saved.phone);
+                setVal('pay-st-note', saved.note);
+                setVal('pay-st-referrer', saved.referrer);
+
+                // Gắn khung cảnh báo đỏ rõ ràng ngay đầu form thanh toán
+                const form = document.querySelector('#ic-checkout-body form');
+                if (form) {
+                    const oldErr = document.getElementById('ic-hotfix-order-err');
+                    if (oldErr) oldErr.remove();
+                    const box = document.createElement('div');
+                    box.id = 'ic-hotfix-order-err';
+                    box.className = 'p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold leading-relaxed';
+                    box.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-rose-600 mr-1.5"></i>Chưa tạo được mã đơn trên hệ thống (${esc(guard.errorMsg || 'mất kết nối máy chủ')}). Vui lòng <strong>chưa chuyển khoản vội</strong> — hãy bấm thử lại hoặc liên hệ Zalo/Hotline <strong>${HOTLINE_TEXT}</strong> để được tạo đơn trực tiếp ạ!`;
+                    form.insertBefore(box, form.firstChild);
+                }
+                nativeToast('Chưa tạo được đơn VietQR trên hệ thống. Vui lòng thử lại!', 'error');
+            }
+        };
+        patchedCreateOrder.__icHotfix = true;
+        window._icPayCreateOrder = patchedCreateOrder;
+    }
+
+    // =========================================================================
+    // 2. VÁ XÁC NHẬN "TÔI ĐÃ CHUYỂN KHOẢN XONG" + NÚT THỬ GỬI LẠI TRỰC TIẾP
+    // =========================================================================
+    if (typeof window._icPayConfirmTransferred === 'function' && !window._icPayConfirmTransferred.__icHotfix) {
+        const origConfirm = window._icPayConfirmTransferred;
+
+        const patchedConfirm = async function () {
+            ensureRpcObserver();
+            let prevPassRaw = null;
+            try { prevPassRaw = localStorage.getItem(PASS_KEY); } catch (err) {}
+
+            // Đọc mã đơn & SĐT trực tiếp từ khung QR trước khi origConfirm chuyển màn
+            const qrMemoText = document.querySelector('#ic-checkout-body strong.font-mono.text-xs')?.textContent?.trim() || '';
+            const qrCodeGuess = qrMemoText.split(/\s+/)[0] || '';
+
+            const guard = {
+                target: 'ic_confirm_online_transfer_reported',
+                suppressKeyword: 'Đã xác nhận chuyển khoản',
+                called: false,
+                ok: false,
+                sawSuccessToast: false,
+                errorMsg: '',
+                params: {}
+            };
+            activeGuard = guard;
+
+            try {
+                await origConfirm.call(this);
+            } finally {
+                activeGuard = null;
+            }
+
+            if ((guard.sawSuccessToast || guard.called) && !guard.ok) {
+                // Khôi phục lại số dư localStorage cũ để không cộng quyền lợi ảo khi chưa báo được CMS
+                try {
+                    if (prevPassRaw === null) localStorage.removeItem(PASS_KEY);
+                    else localStorage.setItem(PASS_KEY, prevPassRaw);
+                } catch (err) {}
+
+                const retryCode = guard.params?.p_order_code || qrCodeGuess;
+                const retryPhone = guard.params?.p_phone || '';
+
+                // Chỉnh lại nhãn biên nhận sang màu cảnh báo & gắn nút Thử gửi lại xác nhận
+                const body = document.getElementById('ic-checkout-body');
+                if (body) {
+                    const badge = body.querySelector('span.rounded-full');
+                    if (badge && /ĐÃ GHI NHẬN THANH TOÁN/i.test(badge.textContent || '')) {
+                        badge.className = 'px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold';
+                        badge.textContent = '⚠️ CHƯA GỬI ĐƯỢC THÔNG BÁO LÊN CMS — VUI LÒNG THỬ LẠI';
+                    }
+
+                    const retryWrap = document.createElement('div');
+                    retryWrap.id = 'ic-hotfix-confirm-retry';
+                    retryWrap.className = 'p-3.5 rounded-2xl bg-amber-50 border border-amber-200 max-w-md mx-auto text-xs text-amber-950 space-y-2.5';
+                    retryWrap.innerHTML = `
+                        <p class="font-semibold leading-relaxed">Hệ thống tạm thời chưa nhận được tín hiệu báo chuyển khoản (${esc(guard.errorMsg || 'mất kết nối')}). Đơn hàng của bạn vẫn có thể đối soát theo mã <strong>#${esc(retryCode)}</strong> hoặc gọi <strong>${HOTLINE_TEXT}</strong>.</p>
+                        ${retryCode && retryPhone ? `<button type="button" id="ic-hotfix-retry-confirm-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs shadow-sm">Thử gửi lại xác nhận</button>` : ''}
+                    `;
+                    body.appendChild(retryWrap);
+
+                    const retryBtn = document.getElementById('ic-hotfix-retry-confirm-btn');
+                    if (retryBtn) {
+                        retryBtn.addEventListener('click', async () => {
+                            retryBtn.disabled = true;
+                            retryBtn.textContent = 'Đang gửi lại...';
+                            try {
+                                const client = window.sb;
+                                if (!client) throw new Error('Chưa kết nối Supabase');
+                                const { error } = await client.rpc('ic_confirm_online_transfer_reported', {
+                                    p_order_code: retryCode,
+                                    p_phone: retryPhone
+                                });
+                                if (error) throw error;
+                                retryWrap.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 max-w-md mx-auto text-xs text-emerald-900 font-bold';
+                                retryWrap.textContent = '✅ Đã gửi thông báo đối soát thành công về IC Dalat CMS & Telegram!';
+                                nativeToast('Đã gửi lại xác nhận chuyển khoản thành công! 🎉');
+                            } catch (err) {
+                                retryBtn.disabled = false;
+                                retryBtn.textContent = 'Thử gửi lại xác nhận';
+                                nativeToast('Vẫn chưa gửi được, bạn vui lòng nhắn Zalo/Hotline kèm mã #' + retryCode, 'error');
+                            }
+                        });
+                    }
+                }
+                nativeToast('Chưa gửi được xác nhận lên CMS — hãy bấm Thử gửi lại hoặc nhắn Hotline!', 'error');
+            }
+        };
+        patchedConfirm.__icHotfix = true;
+        window._icPayConfirmTransferred = patchedConfirm;
+    }
+
+    // =========================================================================
+    // 3. VÁ ĐẶT LỊCH Q&A 15P/30P: KHÔNG BÁO GIẢ + ĐỒNG BỘ BIẾN userXp THẬT
+    // =========================================================================
+    if (typeof window._ssSubmitQaBooking === 'function' && !window._ssSubmitQaBooking.__icHotfix) {
+        const origSubmitQa = window._ssSubmitQaBooking;
+
+        const patchedSubmitQa = async function (e) {
+            ensureRpcObserver();
+
+            let prevTicketsRaw = null;
+            try { prevTicketsRaw = localStorage.getItem(QA_KEY); } catch (err) {}
+            const prevXpText = document.getElementById('portal-xp')?.textContent || '1,250 XP';
+            const saved = {
+                name: document.getElementById('qa-student-name')?.value || '',
+                phone: document.getElementById('qa-student-phone')?.value || '',
+                question: document.getElementById('qa-question-text')?.value || '',
+                topic: document.getElementById('qa-lesson-topic')?.value || '',
+                lessonId: document.getElementById('qa-lesson-id')?.value || '',
+                slot: document.getElementById('qa-slot-display')?.value || '',
+                attachment: document.getElementById('qa-attachment-url')?.value || '',
+                duration: document.querySelector('input[name="qa-duration"]:checked')?.value || '15'
+            };
+
+            const guard = {
+                target: 'ic_create_qa_booking',
+                suppressKeyword: 'Đã lưu phiếu hỏi đáp',
+                called: false,
+                ok: false,
+                sawSuccessToast: false,
+                errorMsg: ''
+            };
+            activeGuard = guard;
+
+            try {
+                await origSubmitQa.call(this, e);
+            } finally {
+                activeGuard = null;
+            }
+
+            if (guard.called && guard.ok) {
+                // Script 5 đã cộng +30 lên DOM rồi -> đồng bộ biến userXp thật (tránh bị Script 1 ghi đè về 1250)
+                try {
+                    if (typeof userXp === 'number') {
+                        userXp += 30;
+                        const xpEl = document.getElementById('portal-xp');
+                        if (xpEl) xpEl.textContent = formatXpText(userXp);
+                    }
+                } catch (err) {}
+                return;
+            }
+
+            if ((guard.sawSuccessToast || guard.called) && !guard.ok) {
+                // Hoàn tác XP & localStorage khi đặt lịch cloud thất bại
+                const xpEl = document.getElementById('portal-xp');
+                if (xpEl) xpEl.textContent = prevXpText;
+                try {
+                    if (prevTicketsRaw === null) localStorage.removeItem(QA_KEY);
+                    else localStorage.setItem(QA_KEY, prevTicketsRaw);
+                } catch (err) {}
+
+                // Đánh dấu rõ phiếu cục bộ chưa gửi được (không gây hiểu nhầm đã đặt xong)
+                document.querySelectorAll('#ss-qa-tickets-list span').forEach((sp) => {
+                    if (/Đã lưu cục bộ/i.test(sp.textContent || '')) {
+                        sp.className = 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold';
+                        sp.textContent = 'Chưa gửi được CRM';
+                    }
+                });
+
+                // Mở lại hộp thoại & điền lại toàn bộ thông tin khách vừa gõ
+                if (typeof window._ssOpenQaModal === 'function') {
+                    window._ssOpenQaModal(saved.topic, saved.lessonId || null);
+                }
+                const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+                setVal('qa-student-name', saved.name);
+                setVal('qa-student-phone', saved.phone);
+                setVal('qa-question-text', saved.question);
+                setVal('qa-slot-display', saved.slot);
+                setVal('qa-attachment-url', saved.attachment);
+                const radio = document.querySelector(`input[name="qa-duration"][value="${saved.duration}"]`);
+                if (radio) radio.checked = true;
+
+                nativeToast(
+                    `Chưa gửi được lịch Q&A lên hệ thống (${guard.errorMsg || 'lỗi kết nối'}). Vui lòng thử lại hoặc gọi ${HOTLINE_TEXT}!`,
+                    'error'
+                );
+            }
+        };
+        patchedSubmitQa.__icHotfix = true;
+        window._ssSubmitQaBooking = patchedSubmitQa;
+    }
+
+    // Cộng thật +20 XP (chống bấm lặp nhiều lần cùng 1 câu) khi làm Quiz Góc Tự học
+    if (typeof window._ssPickQuiz === 'function' && !window._ssPickQuiz.__icHotfix) {
+        const origPickQuiz = window._ssPickQuiz;
+        const patchedPickQuiz = function (qid, ok) {
+            const result = origPickQuiz.call(this, qid, ok);
+            if (ok) {
+                const title = document.getElementById('ss-player-title')?.textContent?.trim() || 'lesson';
+                const uniqueKey = `${title}::${qid}`;
+                if (!rewardedQuizQuestions.has(uniqueKey)) {
+                    rewardedQuizQuestions.add(uniqueKey);
+                    syncAddXp(20);
+                }
+            }
+            return result;
+        };
+        patchedPickQuiz.__icHotfix = true;
+        window._ssPickQuiz = patchedPickQuiz;
+    }
+
+    // =========================================================================
+    // 4. VÁ TOAST BÁO XANH GIẢ CỦA TRỢ LÝ AI TUYỂN SINH 24/7
+    // =========================================================================
+    if (typeof window._icAgentSubmitLead === 'function' && !window._icAgentSubmitLead.__icHotfix) {
+        const origAgentSubmit = window._icAgentSubmitLead;
+        const patchedAgentSubmit = async function (e) {
+            ensureRpcObserver();
+            const guard = {
+                target: 'ic_submit_placement_lead',
+                suppressKeyword: 'Đã gửi yêu cầu tư vấn về IC Dalat CRM',
+                called: false,
+                ok: false,
+                sawSuccessToast: false,
+                errorMsg: ''
+            };
+            activeGuard = guard;
+
+            try {
+                await origAgentSubmit.call(this, e);
+            } finally {
+                activeGuard = null;
+            }
+
+            if ((guard.sawSuccessToast || guard.called) && !guard.ok) {
+                nativeToast(`Tạm chưa lưu được online — Anh/Chị gọi giúp Hotline ${HOTLINE_TEXT} nhé!`, 'error');
+            }
+        };
+        patchedAgentSubmit.__icHotfix = true;
+        window._icAgentSubmitLead = patchedAgentSubmit;
+    }
+
+    // =========================================================================
+    // 5. CẢNH BÁO SỚM LỖI DƯ DẤU CHẤM ".@" KHI GIÁO VIÊN ĐĂNG NHẬP PHÒNG HỌC
+    // =========================================================================
+    if (typeof window._lcSubmitLogin === 'function' && !window._lcSubmitLogin.__icHotfix) {
+        const origLogin = window._lcSubmitLogin;
+        const patchedLogin = async function (e) {
+            const emailEl = document.getElementById('lc-login-email');
+            const errEl = document.getElementById('lc-login-err');
+            const rawEmail = (emailEl?.value || '').trim().toLowerCase();
+
+            if (rawEmail.includes('.@')) {
+                if (e && typeof e.preventDefault === 'function') e.preventDefault();
+                const fixed = rawEmail.replace(/\.+@/g, '@');
+                if (errEl) {
+                    errEl.textContent = `Email bị dư dấu chấm trước "@"! Hãy sửa thành: ${fixed}`;
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+            if (emailEl) emailEl.value = rawEmail;
+            return origLogin.call(this, e);
+        };
+        patchedLogin.__icHotfix = true;
+        window._lcSubmitLogin = patchedLogin;
+    }
+
+    // =========================================================================
+    // 6. FALLBACK ẢNH MÃ VIETQR (NẾU MẠNG / ADBLOCK CHẶN img.vietqr.io)
+    // =========================================================================
+    function attachQrImageFallback() {
+        const qrImg = document.querySelector('#ic-checkout-body img[alt="Mã VietQR IC Dalat"]');
+        if (!qrImg || qrImg.dataset.icFallbackBound === '1') return;
+        qrImg.dataset.icFallbackBound = '1';
+        qrImg.addEventListener('error', () => {
+            const holder = qrImg.parentElement;
+            if (!holder) return;
+            holder.innerHTML = `
+                <div class="w-48 sm:w-52 py-6 px-3 text-center space-y-2 text-xs text-slate-700">
+                    <i class="fa-solid fa-building-columns text-3xl text-sky-600"></i>
+                    <p class="font-extrabold text-slate-900">Không tải được ảnh QR</p>
+                    <p class="text-[11px] text-slate-500">Vui lòng chuyển khoản thủ công theo <strong>Số TK VietinBank 114002975689</strong> &amp; Nội dung CK bên cạnh.</p>
+                </div>
+            `;
+        });
+    }
+
+    // =========================================================================
+    // 7. TINH CHỈNH HEADER GỌN ĐẸP (360px & 768px) + THÊM NÚT "GÓI HỌC" MOBILE
+    // =========================================================================
+    function polishResponsiveHeader() {
+        try {
+            const header = document.querySelector('header');
+            if (!header) return;
+
+            // Cho phép tên "IC Dalat Online" cắt gọn (truncate) trên điện thoại nhỏ 360px
+            const brandName = Array.from(header.querySelectorAll('button[onclick="navigateView(\'home\')"] span'))
+                .find((sp) => /IC Dalat Online/i.test(sp.textContent || ''));
+            if (brandName) {
+                brandName.classList.add('truncate');
+                if (brandName.parentElement) brandName.parentElement.classList.add('min-w-0');
+            }
+
+            // Thu gọn padding menu Desktop ở màn hình 768px (iPad dọc) để 5 nút luôn gọn 1 dòng
+            const nav = header.querySelector('nav');
+            if (nav) {
+                nav.querySelectorAll('button[data-nav]').forEach((btn) => {
+                    btn.classList.remove('px-2');
+                    btn.classList.add('px-1.5', 'lg:px-2', 'xl:px-3');
+                });
+            }
+
+            // Thêm nút "Gói học" (mở cổng VietQR) ngay trên thanh cuộn Mobile (< 640px)
+            const mobileStrip = header.querySelector('.md\\:hidden');
+            if (mobileStrip && !document.getElementById('mobile-btn-pricing')) {
+                const mPayBtn = document.createElement('button');
+                mPayBtn.id = 'mobile-btn-pricing';
+                mPayBtn.type = 'button';
+                mPayBtn.className = 'sm:hidden px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0 whitespace-nowrap bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold';
+                mPayBtn.innerHTML = '<i class="fa-solid fa-qrcode"></i><span>Gói học</span>';
+                mPayBtn.addEventListener('click', () => {
+                    if (typeof window.openIcCheckoutModal === 'function') {
+                        window.openIcCheckoutModal('selfstudy');
+                    }
+                });
+                const mTest = mobileStrip.querySelector('button[data-nav-mobile="test"]');
+                mobileStrip.insertBefore(mPayBtn, mTest || null);
+            }
+        } catch (err) {
+            console.warn('Header polish skipped:', err);
+        }
+    }
+
+    function bootHotfix() {
+        ensureRpcObserver();
+        polishResponsiveHeader();
+        // Chạy lại sau Script 8 (150ms & 500ms) để giữ nguyên padding gọn trên iPad 768px
+        setTimeout(polishResponsiveHeader, 220);
+        setTimeout(polishResponsiveHeader, 650);
+
+        if (window.MutationObserver && document.body) {
+            new MutationObserver(() => {
+                attachQrImageFallback();
+            }).observe(document.body, { childList: true, subtree: true });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootHotfix);
+    } else {
+        bootHotfix();
+    }
+})();
 </script>
 </body>
 </html>
