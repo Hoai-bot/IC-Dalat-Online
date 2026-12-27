@@ -316,7 +316,7 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" onclick="filterTeachers('all')" data-tier="all" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">All Tiers (8)</button>
+                    <button type="button" onclick="filterTeachers('all')" data-tier="all" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">All Tiers (9)</button>
                     <button type="button" onclick="filterTeachers('vn')" data-tier="vn" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">🇻🇳 Vietnamese Faculty</button>
                     <button type="button" onclick="filterTeachers('ph')" data-tier="ph" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">🇵🇭 Philippine TESOL</button>
                     <button type="button" onclick="filterTeachers('native')" data-tier="native" class="tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">🇬🇧🇺🇸🇦🇺 Native (UK/US/AU)</button>
@@ -646,6 +646,18 @@
             return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysFromNow, utcHour, 0, 0)).toISOString();
         }
 
+        // Compute the next upcoming occurrence of a UTC weekday (1=Mon, 2=Tue, 3=Wed, 5=Fri) at utcHour
+        // Note: 08:00 ICT (UTC+7) = 01:00 UTC | 14:00 ICT (UTC+7) = 07:00 UTC
+        function makeNextWeekdayUtcISO(targetUtcDay, utcHour) {
+            const now = new Date();
+            const diff = (targetUtcDay - now.getUTCDay() + 7) % 7;
+            const candidate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + diff, utcHour, 0, 0));
+            if (candidate.getTime() <= now.getTime()) {
+                candidate.setUTCDate(candidate.getUTCDate() + 7);
+            }
+            return candidate.toISOString();
+        }
+
         function formatIsoTZ(iso, tz) {
             const d = new Date(iso);
             try {
@@ -690,6 +702,32 @@
                 slots: [makeUtcISO(1, 11), makeUtcISO(1, 12), makeUtcISO(1, 13)]
             },
             { id: 't_gary_ziebarth', name: 'Teacher Gary Ziebarth', flag: '🇺🇸', origin: 'United States (UTC-5) • Vietnam', tier: 'native', tierLabel: 'Native (US) • Verified', cert: 'CELTA • M.A. English', focus: 'Native Speaking, Fluency & Academic English', rating: 'New', verified: true, price: '$20–22 / 45m (hybrid)', bg: 'from-blue-600 to-indigo-700', init: 'GZ', slots: [makeUtcISO(1, 11), makeUtcISO(1, 12), makeUtcISO(1, 13)] },
+            {
+                id: 't_nguyen_quynh_anh',
+                name: 'Ms. Nguyen Quynh Anh',
+                flag: '🇻🇳',
+                origin: 'Vietnam (UTC+7)',
+                tier: 'vn',
+                tierLabel: 'Vietnamese Faculty • Verified',
+                cert: 'B.A. English Literature • 4 yrs exp.',
+                focus: 'Phonics for Kids, Teens, Beginners & Foundations (Mon/Wed/Fri 08:00 • Mon–Wed 14:00 ICT)',
+                rating: 'New',
+                verified: true,
+                price: '$11 / 45m (in pack)',
+                bg: 'from-pink-500 to-indigo-600',
+                init: 'QA',
+                avatarUrl: '/quynh%20anh.jpg',
+                avatarFallback: '/quynh-anh.jpg',
+                avatarPos: 'object-[50%_30%]',
+                slots: [
+                    makeNextWeekdayUtcISO(1, 1), // Mon 08:00 ICT
+                    makeNextWeekdayUtcISO(1, 7), // Mon 14:00 ICT
+                    makeNextWeekdayUtcISO(2, 7), // Tue 14:00 ICT
+                    makeNextWeekdayUtcISO(3, 1), // Wed 08:00 ICT
+                    makeNextWeekdayUtcISO(3, 7), // Wed 14:00 ICT
+                    makeNextWeekdayUtcISO(5, 1)  // Fri 08:00 ICT
+                ].sort()
+            },
             { id: 't1', name: 'Ms. Thu Ha', flag: '🇻🇳', origin: 'Da Lat, Vietnam', tier: 'vn', tierLabel: 'Vietnamese Faculty', cert: 'IELTS 8.0 • 7 yrs exp.', focus: 'Cambridge Kids, Grammar, Foundations', rating: '4.9', price: '$11 / 45m (in pack)', bg: 'from-indigo-500 to-blue-600', init: 'TH', slots: [makeUtcISO(1, 10), makeUtcISO(1, 11), makeUtcISO(1, 12)] },
             { id: 't2', name: 'Teacher Mia S.', flag: '🇵🇭', origin: 'Manila, Philippines', tier: 'ph', tierLabel: 'Philippine TESOL', cert: 'TESOL • Kids Specialist', focus: 'Pre-School Phonics, High-Energy Speaking', rating: '4.9', price: '$11 / 45m (in pack)', bg: 'from-emerald-500 to-teal-600', init: 'MS', slots: [makeUtcISO(1, 9), makeUtcISO(1, 10), makeUtcISO(1, 12)] },
             { id: 't3', name: 'Teacher Oliver G.', flag: '🇬🇧', origin: 'London, UK', tier: 'native', tierLabel: 'Native (UK)', cert: 'CELTA Cambridge', focus: 'IELTS Speaking, Teen Debate & Fluency', rating: '5.0', price: '$20–22 / 45m (hybrid)', bg: 'from-violet-600 to-purple-700', init: 'OG', slots: [makeUtcISO(1, 11), makeUtcISO(1, 12), makeUtcISO(1, 13)] },
